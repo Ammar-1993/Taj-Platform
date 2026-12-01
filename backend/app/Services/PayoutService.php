@@ -2,12 +2,16 @@
 
 namespace App\Services;
 
+use App\Enums\PayoutStatus;
+use App\Enums\WalletTransactionType;
+use App\Exceptions\DomainException;
+use App\Exceptions\InsufficientBalanceException;
+use App\Exceptions\InvalidPayoutStateException;
 use App\Models\PayoutRequest;
 use App\Models\User;
 use App\Notifications\PayoutApprovedNotification;
 use App\Notifications\PayoutProcessedNotification;
 use App\Notifications\PayoutRejectedNotification;
-use Exception;
 use Illuminate\Support\Facades\DB;
 
 class PayoutService
@@ -22,18 +26,18 @@ class PayoutService
     /**
      * إنشاء طلب سحب جديد وتجميد رصيد المحفظة داخل معاملة ذرية متزامنة.
      *
-     * @throws Exception
+     * @throws DomainException
      */
     public function requestPayout(User $user, float $amount, string $bankName, string $iban): PayoutRequest
     {
         if (! $user->hasRole('teacher')) {
-            throw new Exception('عذراً، هذه الخدمة متاحة للمعلمين فقط.');
+            throw new DomainException('عذراً، هذه الخدمة متاحة للمعلمين فقط.', 403);
         }
 
         // احتساب المبلغ بدقة الهللات لمنع عيوب الفاصلة العائمة
         $amountHalalas = (int) round($amount * 100);
         if ($amountHalalas <= 0) {
-            throw new Exception('يجب أن يكون مبلغ السحب أكبر من صفر.');
+            throw new InvalidPayoutStateException('يجب أن يكون مبلغ السحب أكبر من صفر.');
         }
         $normalizedAmount = $amountHalalas / 100;
 
@@ -45,7 +49,7 @@ class PayoutService
             $requestHalalas = (int) round($normalizedAmount * 100);
 
             if (! $wallet || $balanceHalalas < $requestHalalas) {
-                throw new Exception('رصيدك الحالي غير كافٍ لسحب هذا المبلغ.');
+                throw new InsufficientBalanceException('رصيدك الحالي غير كافٍ لسحب هذا المبلغ.');
             }
 
             // إنشاء سجل طلب السحب
@@ -54,14 +58,14 @@ class PayoutService
                 'amount' => $normalizedAmount,
                 'bank_name' => $bankName,
                 'iban' => $iban,
-                'status' => 'pending',
+                'status' => PayoutStatus::PENDING->value,
             ]);
 
             // تجميد الرصيد من المحفظة مع مرجع فريد
             $this->walletService->processTransaction(
                 $user,
                 -$normalizedAmount,
-                'withdrawal',
+                WalletTransactionType::WITHDRAWAL,
                 'تجميد رصيد لطلب سحب أرباح رقم #'.$payout->id,
                 null,
                 "payout_freeze:{$payout->id}"
@@ -74,7 +78,7 @@ class PayoutService
     /**
      * اعتماد طلب السحب (موافقة مبدئية) بأمان وتحقق ذري من الحالة.
      *
-     * @throws Exception
+     * @throws InvalidPayoutStateException
      */
     public function approvePayout(PayoutRequest|int $payout): PayoutRequest
     {
@@ -84,11 +88,12 @@ class PayoutService
             /** @var PayoutRequest $lockedPayout */
             $lockedPayout = PayoutRequest::where('id', $payoutId)->lockForUpdate()->firstOrFail();
 
-            if ($lockedPayout->status !== 'pending') {
-                throw new Exception("لا يمكن اعتماد طلب السحب في حالته الحالية ({$lockedPayout->status}). يجب أن يكون معلقاً.");
+            $currentStatus = PayoutStatus::tryFrom((string) $lockedPayout->status);
+            if ($currentStatus !== PayoutStatus::PENDING || ! $currentStatus->canTransitionTo(PayoutStatus::APPROVED)) {
+                throw new InvalidPayoutStateException("لا يمكن اعتماد طلب السحب في حالته الحالية ({$lockedPayout->status}). يجب أن يكون معلقاً.");
             }
 
-            $lockedPayout->update(['status' => 'approved']);
+            $lockedPayout->update(['status' => PayoutStatus::APPROVED->value]);
 
             DB::afterCommit(static function () use ($lockedPayout): void {
                 $lockedPayout->user->notify(new PayoutApprovedNotification($lockedPayout));
@@ -101,7 +106,7 @@ class PayoutService
     /**
      * رفض طلب السحب وإرجاع الرصيد بشكل ذري وغير قابل للتكرار (Idempotent Refund).
      *
-     * @throws Exception
+     * @throws InvalidPayoutStateException
      */
     public function rejectPayout(PayoutRequest|int $payout, string $adminNotes): PayoutRequest
     {
@@ -111,20 +116,22 @@ class PayoutService
             /** @var PayoutRequest $lockedPayout */
             $lockedPayout = PayoutRequest::where('id', $payoutId)->lockForUpdate()->firstOrFail();
 
-            if ($lockedPayout->status === 'rejected') {
-                throw new Exception('تم رفض هذا الطلب وإرجاع رصيده مسبقاً.');
+            $currentStatus = PayoutStatus::tryFrom((string) $lockedPayout->status);
+
+            if ($currentStatus === PayoutStatus::REJECTED) {
+                throw new InvalidPayoutStateException('تم رفض هذا الطلب وإرجاع رصيده مسبقاً.');
             }
 
-            if ($lockedPayout->status === 'transferred') {
-                throw new Exception('لا يمكن رفض طلب تم تحويله بنكياً بالفعل.');
+            if ($currentStatus === PayoutStatus::TRANSFERRED) {
+                throw new InvalidPayoutStateException('لا يمكن رفض طلب تم تحويله بنكياً بالفعل.');
             }
 
-            if (! in_array($lockedPayout->status, ['pending', 'approved'], true)) {
-                throw new Exception("لا يمكن رفض طلب بحالته الحالية ({$lockedPayout->status}).");
+            if (! $currentStatus || ! $currentStatus->canTransitionTo(PayoutStatus::REJECTED)) {
+                throw new InvalidPayoutStateException("لا يمكن رفض طلب بحالته الحالية ({$lockedPayout->status}).");
             }
 
             $lockedPayout->update([
-                'status' => 'rejected',
+                'status' => PayoutStatus::REJECTED->value,
                 'admin_notes' => $adminNotes,
             ]);
 
@@ -136,7 +143,7 @@ class PayoutService
                 'استرجاع مبلغ طلب سحب مرفوض. السبب: '.$adminNotes,
                 $refundReference,
                 [],
-                'refund'
+                WalletTransactionType::REFUND
             );
 
             DB::afterCommit(static function () use ($lockedPayout, $adminNotes): void {
@@ -150,7 +157,7 @@ class PayoutService
     /**
      * تأكيد التحويل البنكي وإغلاق الطلب.
      *
-     * @throws Exception
+     * @throws InvalidPayoutStateException
      */
     public function markAsTransferred(PayoutRequest|int $payout): PayoutRequest
     {
@@ -160,16 +167,18 @@ class PayoutService
             /** @var PayoutRequest $lockedPayout */
             $lockedPayout = PayoutRequest::where('id', $payoutId)->lockForUpdate()->firstOrFail();
 
-            if ($lockedPayout->status === 'transferred') {
+            $currentStatus = PayoutStatus::tryFrom((string) $lockedPayout->status);
+
+            if ($currentStatus === PayoutStatus::TRANSFERRED) {
                 return $lockedPayout;
             }
 
-            if ($lockedPayout->status !== 'approved') {
-                throw new Exception("لا يمكن تحويل طلب السحب في حالته الحالية ({$lockedPayout->status}). يجب أن يكون معتمداً أولاً.");
+            if (! $currentStatus || ! $currentStatus->canTransitionTo(PayoutStatus::TRANSFERRED)) {
+                throw new InvalidPayoutStateException("لا يمكن تحويل طلب السحب في حالته الحالية ({$lockedPayout->status}). يجب أن يكون معتمداً أولاً.");
             }
 
             $lockedPayout->update([
-                'status' => 'transferred',
+                'status' => PayoutStatus::TRANSFERRED->value,
             ]);
 
             DB::afterCommit(static function () use ($lockedPayout): void {

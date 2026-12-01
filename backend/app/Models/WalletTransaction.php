@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\WalletTransactionType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Cache;
@@ -63,12 +64,12 @@ class WalletTransaction extends Model
 
     public function isCredit(): bool
     {
-        return in_array($this->type, self::CREDIT_TYPES, true);
+        return WalletTransactionType::tryFrom((string) $this->type)?->isCredit() ?? false;
     }
 
     public function isDebit(): bool
     {
-        return in_array($this->type, self::DEBIT_TYPES, true);
+        return WalletTransactionType::tryFrom((string) $this->type)?->isDebit() ?? false;
     }
 
     public function wallet(): BelongsTo

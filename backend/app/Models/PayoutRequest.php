@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PayoutStatus;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -40,6 +41,11 @@ class PayoutRequest extends Model
             'amount' => 'decimal:2',
             'iban' => 'encrypted', // تشفير وفك تشفير تلقائي عبر Laravel
         ];
+    }
+
+    public function statusEnum(): ?PayoutStatus
+    {
+        return PayoutStatus::tryFrom((string) $this->status);
     }
 
     public function user(): BelongsTo

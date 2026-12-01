@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Booking\StoreBookingRequest;
 use App\Models\Booking;
@@ -46,6 +47,11 @@ class BookingController extends Controller
                 'data' => $booking,
             ], 201);
 
+        } catch (DomainException $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage(),
+            ], $e->statusCode());
         } catch (Exception $e) {
             return response()->json([
                 'status' => 'error',
@@ -116,6 +122,11 @@ class BookingController extends Controller
                 'data' => $completedBooking,
             ]);
 
+        } catch (DomainException $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage(),
+            ], $e->statusCode());
         } catch (Exception $e) {
             return response()->json([
                 'status' => 'error',
@@ -174,6 +185,8 @@ class BookingController extends Controller
                     ? 'تم إلغاء الحصة وإرجاع المبلغ لمحفظة الطالب بنجاح.'
                     : 'تم إلغاء حجزك وإرجاع المبلغ لمحفظتك بنجاح.',
             ]);
+        } catch (DomainException $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], $e->statusCode());
         } catch (Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 400);
         }

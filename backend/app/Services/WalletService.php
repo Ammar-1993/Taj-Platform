@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use App\Enums\WalletTransactionType;
 use App\Events\WalletUpdated;
+use App\Exceptions\DomainException;
+use App\Exceptions\InsufficientBalanceException;
 use App\Models\User;
 use App\Models\Wallet;
 use App\Models\WalletTransaction;
-use Exception;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
@@ -18,29 +20,34 @@ class WalletService
     public function processTransaction(
         User $user,
         float $amount,
-        string $type,
+        WalletTransactionType|string $type,
         string $description,
         ?int $bookingId = null,
         ?string $providerReference = null
     ): WalletTransaction {
         $amountHalalas = (int) round($amount * 100);
         if ($amountHalalas === 0) {
-            throw new Exception('قيمة العملية المالية يجب أن لا تساوي صفراً.');
+            throw new DomainException('قيمة العملية المالية يجب أن لا تساوي صفراً.');
         }
 
-        if (in_array($type, WalletTransaction::CREDIT_TYPES, true)) {
+        $rawType = $type instanceof WalletTransactionType ? $type->value : $type;
+        $txType = $type instanceof WalletTransactionType ? $type : WalletTransactionType::tryFrom($type);
+
+        if (! $txType) {
+            throw new DomainException("نوع العملية المالية غير مدعوم ({$rawType}).");
+        }
+
+        if ($txType->isCredit()) {
             if ($amountHalalas <= 0) {
-                throw new Exception('قيمة عمليات الإيداع يجب أن تكون موجبة.');
+                throw new DomainException('قيمة عمليات الإيداع يجب أن تكون موجبة.');
             }
-        } elseif (in_array($type, WalletTransaction::DEBIT_TYPES, true)) {
+        } elseif ($txType->isDebit()) {
             if ($amountHalalas >= 0) {
-                throw new Exception('قيمة عمليات السحب يجب أن تكون سالبة.');
+                throw new DomainException('قيمة عمليات السحب يجب أن تكون سالبة.');
             }
-        } else {
-            throw new Exception("نوع العملية المالية غير مدعوم ({$type}).");
         }
 
-        return DB::transaction(function () use ($user, $amountHalalas, $type, $description, $bookingId, $providerReference) {
+        return DB::transaction(function () use ($user, $amountHalalas, $txType, $description, $bookingId, $providerReference) {
             // lockForUpdate يمنع أي عملية أخرى من تعديل رصيد هذا المستخدم حتى تنتهي هذه العملية
             $wallet = $this->lockOrCreateWallet($user);
 
@@ -49,7 +56,7 @@ class WalletService
             $newHalalas = $currentHalalas + $amountHalalas;
 
             if ($newHalalas < 0) {
-                throw new Exception('عفواً، رصيد المحفظة غير كافٍ لإتمام العملية.');
+                throw new InsufficientBalanceException('عفواً، رصيد المحفظة غير كافٍ لإتمام العملية.');
             }
 
             $wallet->balance = $newHalalas / 100;
@@ -60,7 +67,7 @@ class WalletService
             $transaction = $wallet->transactions()->create([
                 'booking_id' => $bookingId,
                 'amount' => abs($amountHalalas) / 100,
-                'type' => $type,
+                'type' => $txType->value,
                 'description' => $description,
                 'provider_reference' => $providerReference,
             ]);
@@ -86,20 +93,23 @@ class WalletService
         string $description,
         string $providerReference,
         array $legacyIds = [],
-        string $type = 'deposit',
+        WalletTransactionType|string $type = WalletTransactionType::DEPOSIT,
         ?int $bookingId = null
     ): ?WalletTransaction {
         $amountHalalas = (int) round($amount * 100);
         if ($amountHalalas <= 0) {
-            throw new Exception('قيمة الإيداع يجب أن تكون أكبر من صفر.');
+            throw new DomainException('قيمة الإيداع يجب أن تكون أكبر من صفر.');
         }
 
-        if (! in_array($type, WalletTransaction::CREDIT_TYPES, true)) {
-            throw new Exception("نوع عملية الإيداع غير صالح ({$type}).");
+        $rawType = $type instanceof WalletTransactionType ? $type->value : $type;
+        $txType = $type instanceof WalletTransactionType ? $type : WalletTransactionType::tryFrom($type);
+
+        if (! $txType || ! $txType->isCredit()) {
+            throw new DomainException("نوع عملية الإيداع غير صالح ({$rawType}).");
         }
 
         try {
-            return DB::transaction(function () use ($user, $amountHalalas, $description, $providerReference, $legacyIds, $type, $bookingId) {
+            return DB::transaction(function () use ($user, $amountHalalas, $description, $providerReference, $legacyIds, $txType, $bookingId) {
                 $wallet = $this->lockOrCreateWallet($user);
 
                 if (WalletTransaction::where('provider_reference', $providerReference)->exists()) {
@@ -109,7 +119,7 @@ class WalletService
                 foreach (array_filter($legacyIds) as $legacyId) {
                     $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $legacyId);
                     $legacyExists = WalletTransaction::where('wallet_id', $wallet->id)
-                        ->where('type', $type)
+                        ->where('type', $txType->value)
                         ->whereRaw("description LIKE ? ESCAPE '!'", ['%'.$escaped.'%'])
                         ->exists();
 
@@ -127,7 +137,7 @@ class WalletService
                 $transaction = $wallet->transactions()->create([
                     'booking_id' => $bookingId,
                     'amount' => $amountHalalas / 100,
-                    'type' => $type,
+                    'type' => $txType->value,
                     'description' => $description,
                     'provider_reference' => $providerReference,
                 ]);
@@ -259,10 +269,11 @@ class WalletService
 
         foreach ($wallet->transactions()->select(['type', 'amount'])->cursor() as $tx) {
             $halalas = (int) round(((float) $tx->amount) * 100);
+            $txType = WalletTransactionType::tryFrom((string) $tx->type);
 
-            if (in_array($tx->type, WalletTransaction::CREDIT_TYPES, true)) {
+            if ($txType?->isCredit()) {
                 $totalHalalas += $halalas;
-            } elseif (in_array($tx->type, WalletTransaction::DEBIT_TYPES, true)) {
+            } elseif ($txType?->isDebit()) {
                 $totalHalalas -= $halalas;
             }
         }
