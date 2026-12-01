@@ -36,12 +36,14 @@ class AppServiceProvider extends ServiceProvider
         // 🔢 استخدام الأرقام الإنجليزية (Western) في جميع الأرقام والعملات
         Number::useLocale('en');
 
-        if (env('APP_ENV') === 'production') {
+        if ($this->app->environment('production')) {
             URL::forceScheme('https');
         }
 
         ResetPassword::createUrlUsing(function ($user, string $token) {
-            return env('FRONTEND_URL', config('app.url')).'/reset-password?token='.urlencode($token).'&email='.urlencode($user->email);
+            $frontendUrl = rtrim((string) (config('app.frontend_url') ?: config('app.url')), '/');
+
+            return $frontendUrl.'/reset-password?token='.urlencode($token).'&email='.urlencode($user->email);
         });
 
         // تقييد عام للـ API: 60 طلب في الدقيقة لكل IP
@@ -52,6 +54,18 @@ class AppServiceProvider extends ServiceProvider
         // 🛑 تقييد صارم لمحاولات تسجيل الدخول (5 محاولات فقط كل دقيقة)
         RateLimiter::for('login', function (Request $request) {
             return Limit::perMinute(5)->by($request->ip());
+        });
+
+        RateLimiter::for('payments', function (Request $request) {
+            return Limit::perMinute(10)->by($request->user()?->id ?: $request->ip());
+        });
+
+        RateLimiter::for('payouts', function (Request $request) {
+            return Limit::perMinute(5)->by($request->user()?->id ?: $request->ip());
+        });
+
+        RateLimiter::for('bookings', function (Request $request) {
+            return Limit::perMinute(20)->by($request->user()?->id ?: $request->ip());
         });
 
         // ⚡ تهيئة مشغل Predis بدعم إعادة المحاولة التلقائية (Retry Backoff) لمنع أخطاء Stream is already at the end

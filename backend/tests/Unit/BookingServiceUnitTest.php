@@ -25,7 +25,7 @@ class BookingServiceUnitTest extends TestCase
 
         $slot = TeacherSlot::create([
             'teacher_id' => $teacher->id,
-            'slot_date' => now()->subHour(),
+            'slot_date' => now()->subDay(),
             'start_time' => '12:00:00',
             'end_time' => '13:00:00',
             'status' => 'booked',
@@ -72,7 +72,7 @@ class BookingServiceUnitTest extends TestCase
 
         $slot = TeacherSlot::create([
             'teacher_id' => $teacher->id,
-            'slot_date' => now()->subHour(),
+            'slot_date' => now()->subDay(),
             'start_time' => '12:00:00',
             'end_time' => '13:00:00',
             'status' => 'booked',
@@ -294,7 +294,10 @@ class BookingServiceUnitTest extends TestCase
 
     protected function tearDown(): void
     {
-        Mockery::close();
-        parent::tearDown();
+        try {
+            parent::tearDown();
+        } finally {
+            Mockery::close();
+        }
     }
 }

@@ -4,19 +4,17 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\ClassroomController;
 use App\Http\Controllers\Api\DiscoveryController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\ParentController;
 use App\Http\Controllers\Api\PaymentController;
+use App\Http\Controllers\Api\PayoutRequestController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\SessionSummaryController;
 use App\Http\Controllers\Api\SupportChatController;
+use App\Http\Controllers\Api\SupportTicketController;
 use App\Http\Controllers\Api\TeacherSlotController;
 use App\Http\Controllers\Api\WalletController;
-use App\Http\Controllers\PayoutRequestController;
-use App\Models\Booking;
-use App\Models\Subject;
-use App\Models\SupportTicket;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -51,11 +49,6 @@ Route::prefix('v1')->group(function () {
     });
 
     // 3. مسارات عامة أخرى
-    Route::get('/public/subjects', function () {
-        return response()->json([
-            'data' => Subject::where('is_active', true)->get(),
-        ]);
-    });
     Route::post('/webhooks/payment', [PaymentController::class, 'webhook']);
 
     // 4. مساعد تاج الذكي للدعم الفني (Taj AI Support Assistant)
@@ -80,13 +73,17 @@ Route::prefix('v1')->group(function () {
         // 3. المحفظة والمالية (Wallet & Payouts)
         Route::get('/wallet', [WalletController::class, 'index']);
         Route::get('/wallet/payouts', [PayoutRequestController::class, 'index']);
-        Route::post('/wallet/payouts', [PayoutRequestController::class, 'store']);
-        Route::post('/payments/create', [PaymentController::class, 'create']);
-        Route::post('/payments/verify', [PaymentController::class, 'verify']);
+        Route::post('/wallet/payouts', [PayoutRequestController::class, 'store'])
+            ->middleware('throttle:payouts');
+        Route::post('/payments/create', [PaymentController::class, 'create'])
+            ->middleware('throttle:payments');
+        Route::post('/payments/verify', [PaymentController::class, 'verify'])
+            ->middleware('throttle:payments');
 
         // 4. الحجوزات والحصص (Bookings)
         Route::get('/bookings', [BookingController::class, 'index']);
-        Route::post('/bookings', [BookingController::class, 'store']);
+        Route::post('/bookings', [BookingController::class, 'store'])
+            ->middleware('throttle:bookings');
         Route::get('/bookings/{id}/classroom', [ClassroomController::class, 'getAccessDetails'])
             ->middleware('throttle:10,1');
         Route::get('/bookings/{id}/classroom/whiteboard-status', [ClassroomController::class, 'getWhiteboardStatus']);
@@ -95,8 +92,10 @@ Route::prefix('v1')->group(function () {
             ->middleware('throttle:12,1');
 
         Route::get('/bookings/{id}/refresh-token', [ClassroomController::class, 'refreshToken']);
-        Route::patch('/bookings/{id}/complete', [BookingController::class, 'complete']);
-        Route::patch('/bookings/{id}/cancel', [BookingController::class, 'cancel']);
+        Route::patch('/bookings/{id}/complete', [BookingController::class, 'complete'])
+            ->middleware('throttle:bookings');
+        Route::patch('/bookings/{id}/cancel', [BookingController::class, 'cancel'])
+            ->middleware('throttle:bookings');
 
         // 4.1 ملخصات الجلسات والاختبارات الذكية (AI Session Summaries & Quizzes)
         Route::get('/bookings/{id}/summary', [SessionSummaryController::class, 'show']);
@@ -121,56 +120,12 @@ Route::prefix('v1')->group(function () {
         Route::get('/parent/dashboard', [ParentController::class, 'getDashboardData']);
 
         // 8. الإشعارات (Notifications)
-        Route::get('/notifications', function (Request $request) {
-            return response()->json(['data' => $request->user()->unreadNotifications]);
-        });
-        Route::post('/notifications/{id}/read', function (Request $request, $id) {
-            $request->user()->notifications()->findOrFail($id)->markAsRead();
-
-            return response()->json(['status' => 'success']);
-        });
+        Route::get('/notifications', [NotificationController::class, 'index']);
+        Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead']);
 
         // 9. الدعم الفني (Support Tickets)
-        Route::post('/support-tickets', function (Request $request) {
-            $request->validate([
-                'subject' => 'required|string|max:255',
-                'description' => 'required|string',
-                'booking_id' => 'nullable|exists:bookings,id',
-            ]);
-
-            $bookingId = $request->booking_id;
-            if ($bookingId) {
-                $booking = Booking::find($bookingId);
-                $userId = $request->user()->id;
-                if ($booking && $booking->student_id !== $userId && $booking->teacher_id !== $userId && $booking->booked_by_id !== $userId) {
-                    return response()->json([
-                        'status' => 'error',
-                        'message' => 'الحجز المحدد لا يتبع لحسابك.',
-                    ], 403);
-                }
-            }
-
-            SupportTicket::create([
-                'user_id' => $request->user()->id,
-                'booking_id' => $bookingId,
-                'subject' => $request->subject,
-                'description' => $request->description,
-                'status' => 'open',
-            ]);
-
-            return response()->json(['status' => 'success', 'message' => 'تم استلام تذكرتك بنجاح، سيقوم فريق الدعم بمراجعتها والرد عليك قريباً.']);
-        });
-
-        Route::get('/support-tickets', function (Request $request) {
-            $tickets = SupportTicket::where('user_id', $request->user()->id)
-                ->latest()
-                ->paginate(10);
-
-            return response()->json([
-                'status' => 'success',
-                'data' => $tickets,
-            ]);
-        });
+        Route::post('/support-tickets', [SupportTicketController::class, 'store']);
+        Route::get('/support-tickets', [SupportTicketController::class, 'index']);
 
     }); // نهاية مجموعة auth:sanctum
 
