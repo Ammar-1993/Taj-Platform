@@ -167,4 +167,36 @@ class WhiteboardServiceTest extends TestCase
         $this->assertSame($newToken, Cache::get($cacheKey));
         Http::assertSentCount(1);
     }
+
+    #[Test]
+    public function test_unconfigured_service_instantiates_safely_and_serves_cached_tokens(): void
+    {
+        config(['services.whiteboard.sdk_token' => null]);
+        config(['services.whiteboard.region' => null]);
+
+        $unconfiguredService = new WhiteboardService;
+
+        $uuid = 'cached-without-sdk-token';
+        Cache::put("whiteboard_token_{$uuid}_admin", 'cached-admin-token', now()->addHour());
+
+        Http::fake();
+
+        $this->assertSame('cached-admin-token', $unconfiguredService->getRoomToken($uuid, 'admin'));
+        Http::assertNothingSent();
+    }
+
+    #[Test]
+    public function test_unconfigured_service_throws_clean_exception_when_api_call_attempted(): void
+    {
+        config(['services.whiteboard.sdk_token' => null]);
+
+        $unconfiguredService = new WhiteboardService;
+
+        Http::fake();
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Whiteboard configuration missing');
+
+        $unconfiguredService->createRoom('غرفة بدون إعدادات');
+    }
 }

@@ -7,6 +7,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use Tests\TestCase;
 
 class Phase1RoutingHardeningTest extends TestCase
@@ -87,5 +89,74 @@ class Phase1RoutingHardeningTest extends TestCase
         }
 
         $this->postJson('/api/v1/payments/create', [])->assertStatus(429);
+    }
+
+    #[Test]
+    public function zero_env_calls_exist_outside_config_directory(): void
+    {
+        $directories = [
+            base_path('app'),
+            base_path('routes'),
+            base_path('bootstrap'),
+        ];
+
+        $violations = [];
+
+        foreach ($directories as $directory) {
+            $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory));
+
+            foreach ($iterator as $file) {
+                if (! $file->isFile() || $file->getExtension() !== 'php') {
+                    continue;
+                }
+
+                $path = $file->getPathname();
+                if (str_starts_with($path, base_path('bootstrap/cache'))) {
+                    continue;
+                }
+
+                $tokens = token_get_all((string) file_get_contents($path));
+                $count = count($tokens);
+
+                for ($i = 0; $i < $count; $i++) {
+                    if (! is_array($tokens[$i]) || $tokens[$i][0] !== T_STRING || strtolower($tokens[$i][1]) !== 'env') {
+                        continue;
+                    }
+
+                    $prev = $i - 1;
+                    while ($prev >= 0 && is_array($tokens[$prev]) && in_array($tokens[$prev][0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)) {
+                        $prev--;
+                    }
+
+                    if ($prev >= 0 && is_array($tokens[$prev]) && in_array($tokens[$prev][0], [T_OBJECT_OPERATOR, T_NULLSAFE_OBJECT_OPERATOR, T_DOUBLE_COLON, T_FUNCTION], true)) {
+                        continue;
+                    }
+
+                    $next = $i + 1;
+                    while ($next < $count && is_array($tokens[$next]) && in_array($tokens[$next][0], [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)) {
+                        $next++;
+                    }
+
+                    if ($next < $count && $tokens[$next] === '(') {
+                        $violations[] = str_replace(base_path().'/', '', $path).':'.$tokens[$i][2];
+                    }
+                }
+            }
+        }
+
+        $this->assertSame([], $violations, 'Found forbidden env() calls outside config/: '.implode(', ', $violations));
+    }
+
+    #[Test]
+    public function trusted_proxies_are_configured_via_app_config(): void
+    {
+        $this->assertSame('*', config('app.trusted_proxies'));
+
+        $response = $this->withServerVariables([
+            'REMOTE_ADDR' => '10.0.0.5',
+            'HTTP_X_FORWARDED_PROTO' => 'https',
+        ])->get('/');
+
+        $response->assertStatus(200);
     }
 }

@@ -7,6 +7,7 @@ use App\Support\CustomPredisConnector;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Database\LostConnectionDetector;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
@@ -35,6 +36,13 @@ class AppServiceProvider extends ServiceProvider
     {
         // 🔢 استخدام الأرقام الإنجليزية (Western) في جميع الأرقام والعملات
         Number::useLocale('en');
+
+        $trustedProxies = trim((string) config('app.trusted_proxies', '*'));
+        TrustProxies::at(
+            $trustedProxies === '*' || $trustedProxies === ''
+                ? '*'
+                : array_values(array_filter(array_map('trim', explode(',', $trustedProxies))))
+        );
 
         if ($this->app->environment('production')) {
             URL::forceScheme('https');

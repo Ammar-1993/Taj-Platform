@@ -12,7 +12,7 @@ use Sentry\SentrySdk;
 
 class WhiteboardService
 {
-    protected string $sdkToken;
+    protected ?string $sdkToken;
 
     protected string $region;
 
@@ -30,16 +30,21 @@ class WhiteboardService
 
     public function __construct()
     {
-        $this->sdkToken = config('services.whiteboard.sdk_token') ?? env('WHITEBOARD_SDK_TOKEN');
-        $this->region = config('services.whiteboard.region') ?? env('WHITEBOARD_REGION', 'sg');
+        $sdkToken = config('services.whiteboard.sdk_token');
+        $this->sdkToken = is_string($sdkToken) && $sdkToken !== '' ? $sdkToken : null;
+        $this->region = (string) (config('services.whiteboard.region', 'sg') ?: 'sg');
     }
 
     /**
      * Build a pre-configured HTTP client with auth headers, timeout, and
      * exponential back-off retries on 5xx / connection failures.
+     *
+     * @throws Exception
      */
     private function http(): PendingRequest
     {
+        $this->ensureConfigured();
+
         return Http::withHeaders([
             'token' => $this->sdkToken,
             'Content-Type' => 'application/json',
@@ -171,5 +176,17 @@ class WhiteboardService
             \Sentry\captureException(new Exception($errorMessage));
         }
         throw new Exception($errorMessage);
+    }
+
+    /**
+     * Ensure the Netless SDK token is configured before making HTTP requests.
+     *
+     * @throws Exception
+     */
+    protected function ensureConfigured(): void
+    {
+        if (! $this->sdkToken) {
+            throw new Exception('Whiteboard configuration missing');
+        }
     }
 }
