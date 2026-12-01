@@ -114,17 +114,7 @@ class BookingService
             $discountAmount = $discountHalalas / 100;
             $netPrice = $netHalalas / 100;
 
-            // 2. خصم المبلغ من الممول ذرياً داخل القفل (WalletService يتحقق من كفاية الرصيد) 💰
-            if ($netHalalas > 0) {
-                $this->walletService->processTransaction(
-                    $payer,
-                    -$netPrice,
-                    WalletTransactionType::WITHDRAWAL->value,
-                    "خصم لحجز موعد رقم #{$slot->id} للطالب: {$student->name}"
-                );
-            }
-
-            // 4. إنشاء الحجز باسم الطالب 🎓
+            // 1. إنشاء الحجز باسم الطالب 🎓
             $booking = Booking::create([
                 'student_id' => $student->id,
                 'teacher_id' => $slot->teacher_id,
@@ -139,10 +129,22 @@ class BookingService
                 'agora_channel' => 'taj_'.bin2hex(random_bytes(16)),
             ]);
 
-            // 5. تحديث حالة الموعد
+            // 2. تحديث حالة الموعد
             $slot->update(['status' => 'booked']);
 
-            // 6. تنفيذ الإشعار والبث والتجهيز المسبق للغرفة بعد التثبيت النهائي للمعاملة
+            // 3. خصم المبلغ من الممول ذرياً داخل القفل مع ربط معرف الحجز ومرجع حتمي فريد 💰
+            if ($netHalalas > 0) {
+                $this->walletService->processTransaction(
+                    $payer,
+                    -$netPrice,
+                    WalletTransactionType::WITHDRAWAL->value,
+                    "خصم لحجز موعد رقم #{$slot->id} للطالب: {$student->name}",
+                    $booking->id,
+                    "booking_payment:{$booking->id}"
+                );
+            }
+
+            // 4. تنفيذ الإشعار والبث والتجهيز المسبق للغرفة بعد التثبيت النهائي للمعاملة
             DB::afterCommit(static function () use ($booking): void {
                 $booking->teacher->notify(new NewBookingNotification($booking));
                 event(new BookingCreated($booking));

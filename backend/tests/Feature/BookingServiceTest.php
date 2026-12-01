@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Exceptions\InsufficientBalanceException;
 use App\Jobs\ProvisionVirtualClassroom;
 use App\Models\GradeLevel;
 use App\Models\PromoCode;
@@ -190,5 +191,82 @@ class BookingServiceTest extends TestCase
 
         // محاولة حجز موعد محجوز مسبقاً
         $this->bookingService->createBooking($student, $slot->id);
+    }
+
+    public function test_paid_booking_links_booking_id_and_provider_reference_on_wallet_debit(): void
+    {
+        $grade = GradeLevel::create(['name' => 'ثانوي متقدم', 'session_price' => 120.00, 'is_active' => true]);
+        $student = User::create(['name' => 'طالب رابط الحجز', 'email' => 's_link@taj.com', 'phone' => '0577777771', 'password' => '123']);
+        $student->assignRole('student');
+        $student->studentProfile()->create(['grade_level_id' => $grade->id]);
+        $this->walletService->processTransaction($student, 200.00, 'deposit', 'شحن رصيد');
+
+        $teacher = User::create(['name' => 'معلم رابط الحجز', 'email' => 't_link@taj.com', 'phone' => '0577777772', 'password' => '123']);
+        $slot = TeacherSlot::create([
+            'teacher_id' => $teacher->id,
+            'slot_date' => now()->addDay()->toDateString(),
+            'start_time' => '18:00:00',
+            'end_time' => '19:00:00',
+            'status' => 'available',
+        ]);
+
+        $booking = $this->bookingService->createBooking($student, $slot->id);
+
+        $this->assertDatabaseHas('wallet_transactions', [
+            'wallet_id' => $student->wallet->id,
+            'booking_id' => $booking->id,
+            'type' => 'withdrawal',
+            'amount' => 120.00,
+            'provider_reference' => "booking_payment:{$booking->id}",
+        ]);
+
+        $walletResponse = $this->actingAs($student)
+            ->getJson('/api/v1/wallet?type=withdrawal');
+
+        $walletResponse->assertStatus(200)
+            ->assertJsonPath('data.transactions.data.0.booking_id', $booking->id)
+            ->assertJsonPath('data.transactions.data.0.provider_reference', "booking_payment:{$booking->id}")
+            ->assertJsonPath('data.transactions.data.0.booking.id', $booking->id);
+    }
+
+    public function test_insufficient_balance_rolls_back_booking_slot_and_promo_atomically(): void
+    {
+        $grade = GradeLevel::create(['name' => 'متوسط تراجع', 'session_price' => 100.00, 'is_active' => true]);
+        $student = User::create(['name' => 'طالب رصيد ناقص', 'email' => 's_roll@taj.com', 'phone' => '0588888881', 'password' => '123']);
+        $student->assignRole('student');
+        $student->studentProfile()->create(['grade_level_id' => $grade->id]);
+        $this->walletService->processTransaction($student, 25.00, 'deposit', 'شحن جزئي');
+
+        $teacher = User::create(['name' => 'معلم تراجع', 'email' => 't_roll@taj.com', 'phone' => '0588888882', 'password' => '123']);
+        $slot = TeacherSlot::create([
+            'teacher_id' => $teacher->id,
+            'slot_date' => now()->addDay()->toDateString(),
+            'start_time' => '19:00:00',
+            'end_time' => '20:00:00',
+            'status' => 'available',
+        ]);
+
+        $promo = PromoCode::create([
+            'code' => 'ROLLBACK10',
+            'discount_percentage' => 10.00,
+            'max_uses' => 5,
+            'used_count' => 0,
+        ]);
+
+        try {
+            $this->bookingService->createBooking($student, $slot->id, 'ROLLBACK10');
+            $this->fail('Expected InsufficientBalanceException was not thrown.');
+        } catch (InsufficientBalanceException $e) {
+            $this->assertSame('عفواً، رصيد المحفظة غير كافٍ لإتمام العملية.', $e->getMessage());
+        }
+
+        $this->assertDatabaseCount('bookings', 0);
+        $this->assertSame('available', $slot->refresh()->status);
+        $this->assertSame(0, $promo->refresh()->used_count);
+        $this->assertEquals(25.00, (float) $student->wallet->fresh()->balance);
+        $this->assertDatabaseMissing('wallet_transactions', [
+            'wallet_id' => $student->wallet->id,
+            'type' => 'withdrawal',
+        ]);
     }
 }
