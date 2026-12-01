@@ -194,7 +194,7 @@ class PaymentController extends Controller
                     return response()->json([
                         'status' => 'success',
                         'message' => 'تم التحقق من الدفع وتحديث الرصيد',
-                        'balance' => $user->wallet()->first()->balance,
+                        'balance' => $result['balance'] ?? (float) ($user->wallet()->value('balance') ?? 0.0),
                     ]);
                 }
 

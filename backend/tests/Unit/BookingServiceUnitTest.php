@@ -6,9 +6,9 @@ use App\Models\Booking;
 use App\Models\TeacherSlot;
 use App\Models\User;
 use App\Models\WalletTransaction;
+use App\Services\AgoraService;
 use App\Services\BookingService;
 use App\Services\WalletService;
-use App\Services\WhiteboardService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
 use Spatie\Permission\Models\Role;
@@ -45,19 +45,22 @@ class BookingServiceUnitTest extends TestCase
         ]);
 
         $walletServiceMock = Mockery::mock(WalletService::class);
-        $whiteboardServiceMock = Mockery::mock(WhiteboardService::class);
-        $walletServiceMock->shouldReceive('processTransaction')
+        $agoraServiceMock = Mockery::mock(AgoraService::class);
+        $agoraServiceMock->shouldReceive('invalidateTokens')->once();
+        $walletServiceMock->shouldReceive('depositOnce')
             ->once()
-            ->withArgs(function ($user, $amount, $type, $description, $bookingId) use ($teacher, $booking) {
+            ->withArgs(function ($user, $amount, $description, $providerReference, $legacyIds, $type, $bookingId) use ($teacher, $booking) {
                 return $user->is($teacher)
                     && abs($amount - 80.0) < 0.001
-                    && $type === 'class_earnings'
                     && $description === 'أرباح حصة منتهية رقم #'.$booking->id
+                    && $providerReference === "booking_earnings:{$booking->id}"
+                    && $legacyIds === []
+                    && $type === 'class_earnings'
                     && $bookingId === $booking->id;
             })
             ->andReturn(new WalletTransaction);
 
-        $service = new BookingService($walletServiceMock, $whiteboardServiceMock);
+        $service = new BookingService($walletServiceMock, $agoraServiceMock);
 
         $result = $service->completeBooking($booking);
 
@@ -92,10 +95,10 @@ class BookingServiceUnitTest extends TestCase
         ]);
 
         $walletServiceMock = Mockery::mock(WalletService::class);
-        $whiteboardServiceMock = Mockery::mock(WhiteboardService::class);
-        $walletServiceMock->shouldNotReceive('processTransaction');
+        $agoraServiceMock = Mockery::mock(AgoraService::class);
+        $walletServiceMock->shouldNotReceive('depositOnce');
 
-        $service = new BookingService($walletServiceMock, $whiteboardServiceMock);
+        $service = new BookingService($walletServiceMock, $agoraServiceMock);
 
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('لا يمكن إكمال الحصة قبل بدئها ودخول المعلم إلى الفصل.');
@@ -130,19 +133,22 @@ class BookingServiceUnitTest extends TestCase
         ]);
 
         $walletServiceMock = Mockery::mock(WalletService::class);
-        $whiteboardServiceMock = Mockery::mock(WhiteboardService::class);
-        $walletServiceMock->shouldReceive('processTransaction')
+        $agoraServiceMock = Mockery::mock(AgoraService::class);
+        $agoraServiceMock->shouldReceive('invalidateTokens')->once();
+        $walletServiceMock->shouldReceive('depositOnce')
             ->once()
-            ->withArgs(function ($user, $amount, $type, $description, $bookingId) use ($student, $booking) {
+            ->withArgs(function ($user, $amount, $description, $providerReference, $legacyIds, $type, $bookingId) use ($student, $booking) {
                 return $user->is($student)
                     && abs($amount - 100.0) < 0.001
-                    && $type === 'refund'
                     && str_contains($description, 'استرجاع مالي لإلغاء الحصة رقم #'.$booking->id)
+                    && $providerReference === "booking_refund:{$booking->id}"
+                    && $legacyIds === []
+                    && $type === 'refund'
                     && $bookingId === $booking->id;
             })
             ->andReturn(new WalletTransaction);
 
-        $service = new BookingService($walletServiceMock, $whiteboardServiceMock);
+        $service = new BookingService($walletServiceMock, $agoraServiceMock);
 
         $result = $service->cancelBooking($booking, $student);
 
@@ -181,19 +187,22 @@ class BookingServiceUnitTest extends TestCase
         ]);
 
         $walletServiceMock = Mockery::mock(WalletService::class);
-        $whiteboardServiceMock = Mockery::mock(WhiteboardService::class);
-        $walletServiceMock->shouldReceive('processTransaction')
+        $agoraServiceMock = Mockery::mock(AgoraService::class);
+        $agoraServiceMock->shouldReceive('invalidateTokens')->once();
+        $walletServiceMock->shouldReceive('depositOnce')
             ->once()
-            ->withArgs(function ($user, $amount, $type, $description, $bookingId) use ($student, $booking) {
+            ->withArgs(function ($user, $amount, $description, $providerReference, $legacyIds, $type, $bookingId) use ($student, $booking) {
                 return $user->is($student)
                     && abs($amount - 150.0) < 0.001
-                    && $type === 'refund'
                     && str_contains($description, 'استرجاع مالي لإلغاء الحصة رقم #'.$booking->id)
+                    && $providerReference === "booking_refund:{$booking->id}"
+                    && $legacyIds === []
+                    && $type === 'refund'
                     && $bookingId === $booking->id;
             })
             ->andReturn(new WalletTransaction);
 
-        $service = new BookingService($walletServiceMock, $whiteboardServiceMock);
+        $service = new BookingService($walletServiceMock, $agoraServiceMock);
 
         $result = $service->cancelBooking($booking, $admin, 'استرجاع إداري لحصة مهجورة');
 
@@ -230,8 +239,8 @@ class BookingServiceUnitTest extends TestCase
         ]);
 
         $walletServiceMock = Mockery::mock(WalletService::class);
-        $whiteboardServiceMock = Mockery::mock(WhiteboardService::class);
-        $service = new BookingService($walletServiceMock, $whiteboardServiceMock);
+        $agoraServiceMock = Mockery::mock(AgoraService::class);
+        $service = new BookingService($walletServiceMock, $agoraServiceMock);
 
         $this->expectException(\Exception::class);
         $this->expectExceptionMessage('هذه الحصة معلقة لدى الإدارة ولا يمكن إلغاؤها إلا من قبل المشرف.');
@@ -270,19 +279,22 @@ class BookingServiceUnitTest extends TestCase
         ]);
 
         $walletServiceMock = Mockery::mock(WalletService::class);
-        $whiteboardServiceMock = Mockery::mock(WhiteboardService::class);
-        $walletServiceMock->shouldReceive('processTransaction')
+        $agoraServiceMock = Mockery::mock(AgoraService::class);
+        $agoraServiceMock->shouldReceive('invalidateTokens')->once();
+        $walletServiceMock->shouldReceive('depositOnce')
             ->once()
-            ->withArgs(function ($user, $amount, $type, $description, $bookingId) use ($teacher, $booking) {
+            ->withArgs(function ($user, $amount, $description, $providerReference, $legacyIds, $type, $bookingId) use ($teacher, $booking) {
                 return $user->is($teacher)
                     && abs($amount - 160.0) < 0.001
-                    && $type === 'class_earnings'
                     && str_contains($description, 'أرباح حصة منتهية رقم #'.$booking->id)
+                    && $providerReference === "booking_earnings:{$booking->id}"
+                    && $legacyIds === []
+                    && $type === 'class_earnings'
                     && $bookingId === $booking->id;
             })
             ->andReturn(new WalletTransaction);
 
-        $service = new BookingService($walletServiceMock, $whiteboardServiceMock);
+        $service = new BookingService($walletServiceMock, $agoraServiceMock);
 
         $result = $service->completeBooking($booking, $admin, 'اعتماد بعد التأكد من الحضور');
 

@@ -6,6 +6,7 @@ use App\Filament\Resources\UserResource\Pages;
 use App\Models\Booking;
 use App\Models\PayoutRequest;
 use App\Models\User;
+use App\Models\WalletTransaction;
 use Filament\Actions\StaticAction;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -197,13 +198,13 @@ class UserResource extends Resource
 
                                     TextEntry::make('total_in')
                                         ->label(fn (User $record) => $record->hasRole('teacher') ? 'إجمالي أرباح الحصص' : 'إجمالي المبالغ المشحونة')
-                                        ->state(fn (User $record): string => number_format((float) ($record->wallet?->transactions()->whereIn('type', ['deposit', 'class_earnings'])->sum('amount') ?? 0), 2).' SAR')
+                                        ->state(fn (User $record): string => number_format((float) ($record->wallet?->transactions()->whereIn('type', [WalletTransaction::TYPE_DEPOSIT, WalletTransaction::TYPE_CLASS_EARNINGS, WalletTransaction::TYPE_WALLET_TOPUP])->sum('amount') ?? 0), 2).' SAR')
                                         ->color('info')
                                         ->icon('heroicon-o-arrow-trending-up'),
 
                                     TextEntry::make('total_out')
                                         ->label(fn (User $record) => $record->hasRole('teacher') ? 'إجمالي الأرباح المسحوبة' : 'إجمالي المدفوع للحصص')
-                                        ->state(fn (User $record): string => number_format((float) ($record->wallet?->transactions()->whereIn('type', ['withdrawal', 'payment'])->sum('amount') ?? 0), 2).' SAR')
+                                        ->state(fn (User $record): string => number_format((float) ($record->wallet?->transactions()->whereIn('type', WalletTransaction::DEBIT_TYPES)->sum('amount') ?? 0), 2).' SAR')
                                         ->color('danger')
                                         ->icon('heroicon-o-arrow-trending-down'),
                                 ])
@@ -222,27 +223,26 @@ class UserResource extends Resource
                                                 ->state(fn ($record) => $record?->type)
                                                 ->badge()
                                                 ->color(fn (?string $state): string => match ($state) {
-                                                    'deposit' => 'success',
-                                                    'class_earnings' => 'primary',
-                                                    'refund' => 'info',
-                                                    'payment' => 'danger',
-                                                    'withdrawal' => 'gray',
+                                                    WalletTransaction::TYPE_DEPOSIT, WalletTransaction::TYPE_WALLET_TOPUP => 'success',
+                                                    WalletTransaction::TYPE_CLASS_EARNINGS => 'primary',
+                                                    WalletTransaction::TYPE_REFUND => 'info',
+                                                    WalletTransaction::TYPE_PAYOUT => 'warning',
+                                                    WalletTransaction::TYPE_WITHDRAWAL => 'gray',
                                                     default => 'gray',
                                                 })
                                                 ->formatStateUsing(fn (?string $state): string => match ($state) {
-                                                    'deposit' => 'شحن محفظة',
-                                                    'class_earnings' => 'أرباح حصة',
-                                                    'refund' => 'استرجاع مالي',
-                                                    'payment' => 'دفع حجز',
-                                                    'withdrawal' => 'سحب أرباح',
+                                                    WalletTransaction::TYPE_DEPOSIT, WalletTransaction::TYPE_WALLET_TOPUP => 'شحن محفظة',
+                                                    WalletTransaction::TYPE_CLASS_EARNINGS => 'أرباح حصة',
+                                                    WalletTransaction::TYPE_REFUND => 'استرجاع مالي',
+                                                    WalletTransaction::TYPE_WITHDRAWAL, WalletTransaction::TYPE_PAYOUT => 'سحب أرباح',
                                                     default => $state ?? '—',
                                                 }),
                                             TextEntry::make('amount')
                                                 ->label('المبلغ')
                                                 ->state(fn ($record) => $record?->amount)
                                                 ->weight('bold')
-                                                ->color(fn ($record) => in_array($record?->type, ['deposit', 'class_earnings', 'refund']) ? 'success' : 'danger')
-                                                ->formatStateUsing(fn ($state, $record) => (in_array($record?->type, ['deposit', 'class_earnings', 'refund']) ? '+' : '-').number_format((float) ($state ?? 0), 2).' SAR'),
+                                                ->color(fn ($record) => in_array($record?->type, WalletTransaction::CREDIT_TYPES, true) ? 'success' : 'danger')
+                                                ->formatStateUsing(fn ($state, $record) => (in_array($record?->type, WalletTransaction::CREDIT_TYPES, true) ? '+' : '-').number_format((float) ($state ?? 0), 2).' SAR'),
                                             TextEntry::make('description')
                                                 ->label('البيان / الوصف')
                                                 ->state(fn ($record) => $record?->description ?? '—')

@@ -19,22 +19,16 @@ use Illuminate\Support\Facades\Log;
 
 class BookingService
 {
-    protected WalletService $walletService;
-
-    protected WhiteboardService $whiteboardService;
-
-    public function __construct(WalletService $walletService, WhiteboardService $whiteboardService)
-    {
-        $this->walletService = $walletService;
-        $this->whiteboardService = $whiteboardService;
-    }
+    public function __construct(
+        protected WalletService $walletService,
+        protected AgoraService $agoraService
+    ) {}
 
     /**
      * إنشاء حجز جديد (عملية معقدة ومحمية ضد الحجز المزدوج)
      */
     public function createBooking(User $user, int $slotId, ?string $promoCode = null, ?int $childId = null)
     {
-        // ... (previous logic)
         if ($user->hasRole('parent')) {
             if (! $childId) {
                 throw new Exception('يجب تحديد الابن لحجز الحصة.');
@@ -74,7 +68,6 @@ class BookingService
         }
 
         return DB::transaction(function () use ($student, $payer, $slotId, $promoCode) {
-            // ... (previous logic)
             // قفل الموعد لمنع الحجز المزدوج
             $slot = TeacherSlot::where('id', $slotId)->lockForUpdate()->first();
 
@@ -88,8 +81,8 @@ class BookingService
                 throw new Exception('يجب تحديد المرحلة الدراسية للطالب أولاً لمعرفة سعر الحصة.');
             }
 
-            $sessionPrice = $gradeLevel->session_price;
-            $discountAmount = 0;
+            $sessionHalalas = (int) round(((float) $gradeLevel->session_price) * 100);
+            $discountHalalas = 0;
             $promoId = null;
 
             if ($promoCode) {
@@ -104,25 +97,28 @@ class BookingService
                     throw new Exception('عفواً، تم استنفاد الحد الأقصى لاستخدام كود الخصم هذا.');
                 }
 
-                $discountAmount = ($sessionPrice * $promo->discount_percentage) / 100;
+                $discountHalalas = min(
+                    (int) round(($sessionHalalas * (float) $promo->discount_percentage) / 100),
+                    $sessionHalalas
+                );
                 $promo->increment('used_count');
                 $promoId = $promo->id;
             }
 
-            $netPrice = $sessionPrice - $discountAmount;
+            $netHalalas = $sessionHalalas - $discountHalalas;
+            $sessionPrice = $sessionHalalas / 100;
+            $discountAmount = $discountHalalas / 100;
+            $netPrice = $netHalalas / 100;
 
-            // 2. التحقق من رصيد محفظة الممول (الأب أو الطالب نفسه)
-            if ($payer->wallet->balance < $netPrice) {
-                throw new Exception('رصيد المحفظة غير كافٍ لإتمام الحجز. يرجى الشحن أولاً.');
+            // 2. خصم المبلغ من الممول ذرياً داخل القفل (WalletService يتحقق من كفاية الرصيد) 💰
+            if ($netHalalas > 0) {
+                $this->walletService->processTransaction(
+                    $payer,
+                    -$netPrice,
+                    'withdrawal',
+                    "خصم لحجز موعد رقم #{$slot->id} للطالب: {$student->name}"
+                );
             }
-
-            // 3. خصم المبلغ من الممول 💰
-            $this->walletService->processTransaction(
-                $payer,
-                -$netPrice,
-                'withdrawal',
-                "خصم لحجز موعد رقم #{$slot->id} للطالب: {$student->name}"
-            );
 
             // 4. إنشاء الحجز باسم الطالب 🎓
             $booking = Booking::create([
@@ -196,24 +192,6 @@ class BookingService
                 throw new Exception('لا يمكن إكمال الحصة قبل حلول موعدها المحدد.');
             }
 
-            $updateData = [
-                'status' => BookingStatus::COMPLETED,
-                'completed_at' => now(),
-            ];
-
-            if ($note || $actor) {
-                $metadata = $booking->metadata ?? [];
-                if ($note) {
-                    $metadata['admin_completion_note'] = $note;
-                }
-                if ($actor) {
-                    $metadata['completed_by_id'] = $actor->id;
-                }
-                $updateData['metadata'] = $metadata;
-            }
-
-            $booking->update($updateData);
-
             // توزيع الأرباح: حساب بدقة الهللات (80% للمعلم و 20% للمنصة)
             $netPaidHalalas = (int) round(((float) $booking->net_paid) * 100);
             $teacherHalalas = (int) round($netPaidHalalas * 0.80);
@@ -222,19 +200,31 @@ class BookingService
             $platformShare = $platformHalalas / 100;
 
             $metadata = $booking->metadata ?? [];
+            if ($note) {
+                $metadata['admin_completion_note'] = $note;
+            }
+            if ($actor) {
+                $metadata['completed_by_id'] = $actor->id;
+            }
             $metadata['teacher_share'] = $teacherShare;
             $metadata['platform_share'] = $platformShare;
             $metadata['commission_rate'] = 0.20;
-            $booking->update(['metadata' => $metadata]);
 
-            if ($teacherShare > 0) {
-                $this->walletService->processTransaction(
+            $booking->update([
+                'status' => BookingStatus::COMPLETED,
+                'completed_at' => now(),
+                'metadata' => $metadata,
+            ]);
+
+            if ($teacherHalalas > 0) {
+                $this->walletService->depositOnce(
                     $booking->teacher,
                     $teacherShare,
-                    'class_earnings',
                     'أرباح حصة منتهية رقم #'.$booking->id,
-                    $booking->id,
-                    "booking_earnings:{$booking->id}"
+                    "booking_earnings:{$booking->id}",
+                    [],
+                    'class_earnings',
+                    $booking->id
                 );
             }
 
@@ -294,17 +284,20 @@ class BookingService
             // 1. تغيير حالة الحجز
             $booking->update($updateData);
 
-            // 2. إعادة الموعد ليكون متاحاً لطلاب آخرين
-            $booking->teacherSlot?->update(['status' => 'available']);
+            // 2. إعادة الموعد ليكون متاحاً فقط إذا كان موعده في المستقبل
+            $this->releaseFutureSlotIfApplicable($booking);
 
-            // 3. استرجاع المبلغ لممول الحصة (الطالب أو ولي الأمر) 💰
+            // 3. استرجاع المبلغ لممول الحصة بشكل Idempotent 💰
+            $netPaidHalalas = (int) round(((float) $booking->net_paid) * 100);
             $payer = User::find($booking->booked_by_id);
-            if ($payer) {
-                $this->walletService->processTransaction(
+            if ($payer && $netPaidHalalas > 0) {
+                $this->walletService->depositOnce(
                     $payer,
-                    $booking->net_paid,
-                    'refund',
+                    $netPaidHalalas / 100,
                     "استرجاع مالي لإلغاء الحصة رقم #{$booking->id} مع الأستاذ {$booking->teacher->name}",
+                    "booking_refund:{$booking->id}",
+                    [],
+                    'refund',
                     $booking->id
                 );
             }
@@ -325,7 +318,7 @@ class BookingService
      */
     private function clearClassroomCacheTokens(Booking $booking): void
     {
-        app(AgoraService::class)->invalidateTokens(
+        $this->agoraService->invalidateTokens(
             $booking->agora_channel ?? '',
             $booking->teacher_id,
             $booking->student_id,
@@ -339,8 +332,19 @@ class BookingService
     }
 
     /**
+     * يُعيد الموعد إلى متاح فقط إذا كان وقت بدئه لا يزال في المستقبل.
+     */
+    private function releaseFutureSlotIfApplicable(Booking $booking): void
+    {
+        $slotStart = $booking->getSessionStartTime();
+        if ($slotStart && $slotStart->isFuture()) {
+            $booking->teacherSlot?->update(['status' => 'available']);
+        }
+    }
+
+    /**
      * يُغلق حصة عالقة في in_progress دون أي نبضة حياة حديثة.
-     * لا يُطلق أي معاملة مالية — فقط يُنهي حالة الحجز ويحرر الموعد ويمسح التوكنات.
+     * لا يُطلق أي معاملة مالية — فقط يُنهي حالة الحجز ويحرر الموعد المستقبلي ويمسح التوكنات.
      */
     public function abandonBooking(Booking $booking): Booking
     {
@@ -353,7 +357,7 @@ class BookingService
             }
 
             $booking->update(['status' => BookingStatus::ABANDONED]);
-            $booking->teacherSlot?->update(['status' => 'available']);
+            $this->releaseFutureSlotIfApplicable($booking);
 
             DB::afterCommit(function () use ($booking): void {
                 $this->clearClassroomCacheTokens($booking);

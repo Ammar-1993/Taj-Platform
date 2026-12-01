@@ -23,16 +23,29 @@ class WalletService
         ?int $bookingId = null,
         ?string $providerReference = null
     ): WalletTransaction {
-        return DB::transaction(function () use ($user, $amount, $type, $description, $bookingId, $providerReference) {
+        $amountHalalas = (int) round($amount * 100);
+        if ($amountHalalas === 0) {
+            throw new Exception('قيمة العملية المالية يجب أن لا تساوي صفراً.');
+        }
+
+        if (in_array($type, WalletTransaction::CREDIT_TYPES, true)) {
+            if ($amountHalalas <= 0) {
+                throw new Exception('قيمة عمليات الإيداع يجب أن تكون موجبة.');
+            }
+        } elseif (in_array($type, WalletTransaction::DEBIT_TYPES, true)) {
+            if ($amountHalalas >= 0) {
+                throw new Exception('قيمة عمليات السحب يجب أن تكون سالبة.');
+            }
+        } else {
+            throw new Exception("نوع العملية المالية غير مدعوم ({$type}).");
+        }
+
+        return DB::transaction(function () use ($user, $amountHalalas, $type, $description, $bookingId, $providerReference) {
             // lockForUpdate يمنع أي عملية أخرى من تعديل رصيد هذا المستخدم حتى تنتهي هذه العملية
-            $wallet = $user->wallet()->lockForUpdate()->firstOrCreate(
-                ['user_id' => $user->id],
-                ['balance' => 0.00]
-            );
+            $wallet = $this->lockOrCreateWallet($user);
 
             // احتساب الرصيد بالهللات لتجنب مشاكل دقة الفاصلة العائمة
             $currentHalalas = (int) round(((float) $wallet->balance) * 100);
-            $amountHalalas = (int) round($amount * 100);
             $newHalalas = $currentHalalas + $amountHalalas;
 
             if ($newHalalas < 0) {
@@ -46,11 +59,12 @@ class WalletService
             // تسجيل الحركة المالية كقيمة مطلقة (موجبة دائماً في السجل)
             $transaction = $wallet->transactions()->create([
                 'booking_id' => $bookingId,
-                'amount' => abs($amount),
+                'amount' => abs($amountHalalas) / 100,
                 'type' => $type,
                 'description' => $description,
                 'provider_reference' => $providerReference,
             ]);
+            $transaction->setRelation('wallet', $wallet);
 
             // بث حدث تحديث المحفظة لحظياً عبر WebSockets بعد التثبيت النهائي للمعاملة
             DB::afterCommit(static function () use ($user, $newBalance, $transaction): void {
@@ -75,12 +89,18 @@ class WalletService
         string $type = 'deposit',
         ?int $bookingId = null
     ): ?WalletTransaction {
+        $amountHalalas = (int) round($amount * 100);
+        if ($amountHalalas <= 0) {
+            throw new Exception('قيمة الإيداع يجب أن تكون أكبر من صفر.');
+        }
+
+        if (! in_array($type, WalletTransaction::CREDIT_TYPES, true)) {
+            throw new Exception("نوع عملية الإيداع غير صالح ({$type}).");
+        }
+
         try {
-            return DB::transaction(function () use ($user, $amount, $description, $providerReference, $legacyIds, $type, $bookingId) {
-                $wallet = $user->wallet()->lockForUpdate()->firstOrCreate(
-                    ['user_id' => $user->id],
-                    ['balance' => 0.00]
-                );
+            return DB::transaction(function () use ($user, $amountHalalas, $description, $providerReference, $legacyIds, $type, $bookingId) {
+                $wallet = $this->lockOrCreateWallet($user);
 
                 if (WalletTransaction::where('provider_reference', $providerReference)->exists()) {
                     return null;
@@ -100,18 +120,18 @@ class WalletService
 
                 // احتساب الرصيد بالهللات
                 $currentHalalas = (int) round(((float) $wallet->balance) * 100);
-                $amountHalalas = (int) round($amount * 100);
                 $wallet->balance = ($currentHalalas + $amountHalalas) / 100;
                 $wallet->save();
                 $newBalance = (float) $wallet->balance;
 
                 $transaction = $wallet->transactions()->create([
                     'booking_id' => $bookingId,
-                    'amount' => abs($amount),
+                    'amount' => $amountHalalas / 100,
                     'type' => $type,
                     'description' => $description,
                     'provider_reference' => $providerReference,
                 ]);
+                $transaction->setRelation('wallet', $wallet);
 
                 DB::afterCommit(static function () use ($user, $newBalance, $transaction): void {
                     event(new WalletUpdated($user, $newBalance, $transaction));
@@ -152,21 +172,16 @@ class WalletService
                 /** @var Wallet $lockedWallet */
                 $lockedWallet = Wallet::whereKey($wallet->id)->lockForUpdate()->firstOrFail();
 
-                // احتساب حركات دفتر الأستاذ من داخل المعاملة المقفلة لمنع القراءات القديمة
-                $credits = (float) $lockedWallet->transactions()
-                    ->whereIn('type', ['deposit', 'class_earnings', 'wallet_topup', 'refund'])
-                    ->sum('amount');
+                $ledgerHalalas = $this->calculateLedgerHalalas($lockedWallet);
+                $previousHalalas = (int) round(((float) $lockedWallet->balance) * 100);
+                $discrepancyHalalas = $previousHalalas - $ledgerHalalas;
 
-                $debits = (float) $lockedWallet->transactions()
-                    ->whereIn('type', ['withdrawal', 'payout'])
-                    ->sum('amount');
-
-                $ledgerBalance = round($credits - $debits, 2);
-                $previousBalance = round((float) $lockedWallet->balance, 2);
-                $discrepancy = round($previousBalance - $ledgerBalance, 2);
+                $ledgerBalance = (float) ($ledgerHalalas / 100);
+                $previousBalance = (float) ($previousHalalas / 100);
+                $discrepancy = (float) ($discrepancyHalalas / 100);
                 $wasCorrected = false;
 
-                if (abs($discrepancy) >= 0.001) {
+                if ($discrepancyHalalas !== 0) {
                     $lockedWallet->balance = $ledgerBalance;
                     $lockedWallet->save();
                     $wasCorrected = true;
@@ -186,17 +201,13 @@ class WalletService
         }
 
         // وضع الفحص فقط (Dry-run / Inspection)
-        $credits = (float) $wallet->transactions()
-            ->whereIn('type', ['deposit', 'class_earnings', 'wallet_topup', 'refund'])
-            ->sum('amount');
+        $ledgerHalalas = $this->calculateLedgerHalalas($wallet);
+        $currentHalalas = (int) round(((float) $wallet->balance) * 100);
+        $discrepancyHalalas = $currentHalalas - $ledgerHalalas;
 
-        $debits = (float) $wallet->transactions()
-            ->whereIn('type', ['withdrawal', 'payout'])
-            ->sum('amount');
-
-        $ledgerBalance = round($credits - $debits, 2);
-        $currentBalance = round((float) $wallet->balance, 2);
-        $discrepancy = round($currentBalance - $ledgerBalance, 2);
+        $ledgerBalance = (float) ($ledgerHalalas / 100);
+        $currentBalance = (float) ($currentHalalas / 100);
+        $discrepancy = (float) ($discrepancyHalalas / 100);
 
         return [
             'user_id' => $user->id,
@@ -205,8 +216,57 @@ class WalletService
             'current_balance' => $currentBalance,
             'ledger_balance' => $ledgerBalance,
             'discrepancy' => $discrepancy,
-            'is_reconciled' => abs($discrepancy) < 0.001,
+            'is_reconciled' => $discrepancyHalalas === 0,
             'was_corrected' => false,
         ];
+    }
+
+    /**
+     * قفل محفظة المستخدم أو إنشاؤها بأمان ضد سباق التزامن (Race-safe).
+     */
+    protected function lockOrCreateWallet(User $user): Wallet
+    {
+        $wallet = Wallet::where('user_id', $user->id)->lockForUpdate()->first();
+        if ($wallet) {
+            return $wallet;
+        }
+
+        $trashed = Wallet::withTrashed()->where('user_id', $user->id)->lockForUpdate()->first();
+        if ($trashed) {
+            $trashed->restore();
+
+            return $trashed;
+        }
+
+        try {
+            Wallet::create([
+                'user_id' => $user->id,
+                'balance' => 0.00,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            // عملية متزامنة أنشأت المحفظة للتو؛ نعيد قراءتها مع القفل أدناه
+        }
+
+        return Wallet::where('user_id', $user->id)->lockForUpdate()->firstOrFail();
+    }
+
+    /**
+     * احتساب رصيد دفتر الأستاذ بالهللات الصحيحة دون أي انحراف عشري.
+     */
+    protected function calculateLedgerHalalas(Wallet $wallet): int
+    {
+        $totalHalalas = 0;
+
+        foreach ($wallet->transactions()->select(['type', 'amount'])->cursor() as $tx) {
+            $halalas = (int) round(((float) $tx->amount) * 100);
+
+            if (in_array($tx->type, WalletTransaction::CREDIT_TYPES, true)) {
+                $totalHalalas += $halalas;
+            } elseif (in_array($tx->type, WalletTransaction::DEBIT_TYPES, true)) {
+                $totalHalalas -= $halalas;
+            }
+        }
+
+        return $totalHalalas;
     }
 }
