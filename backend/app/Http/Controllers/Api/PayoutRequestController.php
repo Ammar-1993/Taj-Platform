@@ -7,7 +7,6 @@ use App\Http\Controllers\Controller;
 use App\Models\PayoutRequest;
 use App\Models\User;
 use App\Services\PayoutService;
-use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -67,10 +66,6 @@ class PayoutRequestController extends Controller
             return response()->json([
                 'message' => $e->getMessage(),
             ], $e->statusCode());
-        } catch (Exception $e) {
-            return response()->json([
-                'message' => $e->getMessage(),
-            ], 400); // Badrequest for logic failure
         }
     }
 }

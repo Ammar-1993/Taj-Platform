@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\PayoutService;
 use App\Services\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use RuntimeException;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -274,5 +275,26 @@ class PayoutRequestTest extends TestCase
 
         // Other teacher's wallet balance must be completely untouched
         $this->assertEquals(350.00, $otherWallet->fresh()->balance);
+    }
+
+    public function test_unexpected_infrastructure_error_on_payout_store_returns_500_without_leaking_details(): void
+    {
+        config(['app.debug' => false]);
+
+        $this->mock(PayoutService::class)
+            ->shouldReceive('requestPayout')
+            ->once()
+            ->andThrow(new RuntimeException('SQLSTATE[40001]: Secret SQL deadlock failure'));
+
+        $response = $this->actingAs($this->teacher)
+            ->postJson('/api/v1/wallet/payouts', [
+                'amount' => 50,
+                'bank_name' => 'Test Bank',
+                'iban' => 'SA1234567890123456789012',
+            ]);
+
+        $response->assertStatus(500)
+            ->assertJsonPath('message', 'Server Error')
+            ->assertDontSee('Secret SQL deadlock failure');
     }
 }

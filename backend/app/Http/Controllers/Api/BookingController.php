@@ -9,7 +9,6 @@ use App\Models\Booking;
 use App\Models\User;
 use App\Services\BookingService;
 use Carbon\Carbon;
-use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -52,11 +51,6 @@ class BookingController extends Controller
                 'status' => 'error',
                 'message' => $e->getMessage(),
             ], $e->statusCode());
-        } catch (Exception $e) {
-            return response()->json([
-                'status' => 'error',
-                'message' => $e->getMessage(),
-            ], 400);
         }
     }
 
@@ -127,11 +121,6 @@ class BookingController extends Controller
                 'status' => 'error',
                 'message' => $e->getMessage(),
             ], $e->statusCode());
-        } catch (Exception $e) {
-            return response()->json([
-                'status' => 'error',
-                'message' => $e->getMessage(),
-            ], 400);
         }
     }
 
@@ -187,8 +176,6 @@ class BookingController extends Controller
             ]);
         } catch (DomainException $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], $e->statusCode());
-        } catch (Exception $e) {
-            return response()->json(['status' => 'error', 'message' => $e->getMessage()], 400);
         }
     }
 }

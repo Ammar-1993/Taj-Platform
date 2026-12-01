@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Exceptions\DomainException;
 use App\Models\Booking;
 use App\Models\Review;
 use App\Models\Subject;
@@ -76,7 +77,7 @@ class ReviewServiceUnitTest extends TestCase
             'status' => 'scheduled',
         ]);
 
-        $this->expectException(\Exception::class);
+        $this->expectException(DomainException::class);
         $this->expectExceptionMessage('لا يمكن تقييم حصة لم تكتمل بعد.');
 
         $service = new ReviewService;
@@ -109,7 +110,7 @@ class ReviewServiceUnitTest extends TestCase
             'status' => 'completed',
         ]);
 
-        $this->expectException(\Exception::class);
+        $this->expectException(DomainException::class);
         $this->expectExceptionMessage('عفواً، سِجل الحجز هذا غير موجود أو لا تملك صلاحية تقييمه.');
 
         $service = new ReviewService;
@@ -149,7 +150,7 @@ class ReviewServiceUnitTest extends TestCase
             'is_published' => true,
         ]);
 
-        $this->expectException(\Exception::class);
+        $this->expectException(DomainException::class);
         $this->expectExceptionMessage('لقد قمت بتقييم هذه الحصة مسبقاً.');
 
         $service = new ReviewService;

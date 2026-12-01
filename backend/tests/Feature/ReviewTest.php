@@ -8,7 +8,9 @@ use App\Models\Subject;
 use App\Models\TeacherProfile;
 use App\Models\TeacherSlot;
 use App\Models\User;
+use App\Services\ReviewService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use RuntimeException;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -126,5 +128,25 @@ class ReviewTest extends TestCase
             ->postJson('/api/v1/reviews', $payload);
 
         $response->assertStatus(400);
+    }
+
+    public function test_unexpected_infrastructure_error_on_review_store_returns_500_without_leaking_details(): void
+    {
+        config(['app.debug' => false]);
+
+        $this->mock(ReviewService::class)
+            ->shouldReceive('submitReview')
+            ->once()
+            ->andThrow(new RuntimeException('SQLSTATE[HY000]: Secret internal review query failure'));
+
+        $response = $this->actingAs($this->student)
+            ->postJson('/api/v1/reviews', [
+                'booking_id' => $this->booking->id,
+                'rating' => 5,
+            ]);
+
+        $response->assertStatus(500)
+            ->assertJsonPath('message', 'Server Error')
+            ->assertDontSee('Secret internal review query failure');
     }
 }
