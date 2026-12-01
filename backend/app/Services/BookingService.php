@@ -73,7 +73,7 @@ class BookingService
             $payer = $user;
         }
 
-        $booking = DB::transaction(function () use ($student, $payer, $slotId, $promoCode) {
+        return DB::transaction(function () use ($student, $payer, $slotId, $promoCode) {
             // ... (previous logic)
             // قفل الموعد لمنع الحجز المزدوج
             $slot = TeacherSlot::where('id', $slotId)->lockForUpdate()->first();
@@ -142,19 +142,15 @@ class BookingService
             // 5. تحديث حالة الموعد
             $slot->update(['status' => 'booked']);
 
-            // 6. إرسال إشعار للمعلم
-            $booking->teacher->notify(new NewBookingNotification($booking));
-
-            // 7. بث حدث الحجز الجديد للوحة تحكم المعلم (Real-time update)
-            event(new BookingCreated($booking));
+            // 6. تنفيذ الإشعار والبث والتجهيز المسبق للغرفة بعد التثبيت النهائي للمعاملة
+            DB::afterCommit(static function () use ($booking): void {
+                $booking->teacher->notify(new NewBookingNotification($booking));
+                event(new BookingCreated($booking));
+                ProvisionVirtualClassroom::dispatch($booking);
+            });
 
             return $booking;
         });
-
-        // 🟢 تفعيل التجهيز المسبق للغرفة الافتراضية في الخلفية
-        ProvisionVirtualClassroom::dispatch($booking);
-
-        return $booking;
     }
 
     /**
@@ -162,7 +158,7 @@ class BookingService
      */
     public function completeBooking(Booking $booking, ?User $actor = null, ?string $note = null): Booking
     {
-        $completedBooking = DB::transaction(function () use ($booking, $actor, $note) {
+        return DB::transaction(function () use ($booking, $actor, $note) {
             $booking = Booking::where('id', $booking->id)->lockForUpdate()->firstOrFail();
 
             $isAdmin = $actor && $actor->hasRole('admin');
@@ -242,20 +238,19 @@ class BookingService
                 );
             }
 
-            // إزالة جميع توكنات الفصل الافتراضي فور اكتمال الحصة لمنع أي وصول لاحق
-            $this->clearClassroomCacheTokens($booking);
+            // إزالة التوكنات وإطلاق مهمة الملخص بعد التثبيت النهائي للمعاملة
+            DB::afterCommit(function () use ($booking): void {
+                $this->clearClassroomCacheTokens($booking);
+
+                try {
+                    GenerateSessionSummaryJob::dispatch($booking);
+                } catch (\Throwable $e) {
+                    Log::warning("Failed to dispatch GenerateSessionSummaryJob for booking #{$booking->id}: ".$e->getMessage());
+                }
+            });
 
             return $booking;
         });
-
-        // 🚀 إطلاق مهمة توليد الملخص والاختبار الذكي في الخلفية بعد اكتمال الحصة
-        try {
-            GenerateSessionSummaryJob::dispatch($completedBooking);
-        } catch (\Throwable $e) {
-            Log::warning("Failed to dispatch GenerateSessionSummaryJob for booking #{$completedBooking->id}: ".$e->getMessage());
-        }
-
-        return $completedBooking;
     }
 
     /**
@@ -314,8 +309,10 @@ class BookingService
                 );
             }
 
-            // 4. إزالة جميع توكنز الفصل الافتراضي (Agora + RTM + السبورة) من الكاش
-            $this->clearClassroomCacheTokens($booking);
+            // 4. إزالة جميع توكنز الفصل الافتراضي (Agora + RTM + السبورة) من الكاش بعد التثبيت النهائي
+            DB::afterCommit(function () use ($booking): void {
+                $this->clearClassroomCacheTokens($booking);
+            });
 
             return $booking;
         });
@@ -358,7 +355,9 @@ class BookingService
             $booking->update(['status' => BookingStatus::ABANDONED]);
             $booking->teacherSlot?->update(['status' => 'available']);
 
-            $this->clearClassroomCacheTokens($booking);
+            DB::afterCommit(function () use ($booking): void {
+                $this->clearClassroomCacheTokens($booking);
+            });
 
             return $booking;
         });

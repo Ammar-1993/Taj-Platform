@@ -23,9 +23,7 @@ class WalletService
         ?int $bookingId = null,
         ?string $providerReference = null
     ): WalletTransaction {
-        $newBalance = 0.00;
-
-        $transaction = DB::transaction(function () use ($user, $amount, $type, $description, $bookingId, $providerReference, &$newBalance) {
+        return DB::transaction(function () use ($user, $amount, $type, $description, $bookingId, $providerReference) {
             // lockForUpdate يمنع أي عملية أخرى من تعديل رصيد هذا المستخدم حتى تنتهي هذه العملية
             $wallet = $user->wallet()->lockForUpdate()->firstOrCreate(
                 ['user_id' => $user->id],
@@ -46,19 +44,21 @@ class WalletService
             $newBalance = (float) $wallet->balance;
 
             // تسجيل الحركة المالية كقيمة مطلقة (موجبة دائماً في السجل)
-            return $wallet->transactions()->create([
+            $transaction = $wallet->transactions()->create([
                 'booking_id' => $bookingId,
                 'amount' => abs($amount),
                 'type' => $type,
                 'description' => $description,
                 'provider_reference' => $providerReference,
             ]);
+
+            // بث حدث تحديث المحفظة لحظياً عبر WebSockets بعد التثبيت النهائي للمعاملة
+            DB::afterCommit(static function () use ($user, $newBalance, $transaction): void {
+                event(new WalletUpdated($user, $newBalance, $transaction));
+            });
+
+            return $transaction;
         });
-
-        // بث حدث تحديث المحفظة لحظياً عبر WebSockets للمستخدم
-        event(new WalletUpdated($user, $newBalance, $transaction));
-
-        return $transaction;
     }
 
     /**
@@ -75,10 +75,8 @@ class WalletService
         string $type = 'deposit',
         ?int $bookingId = null
     ): ?WalletTransaction {
-        $newBalance = 0.00;
-
         try {
-            $transaction = DB::transaction(function () use ($user, $amount, $description, $providerReference, $legacyIds, $type, $bookingId, &$newBalance) {
+            return DB::transaction(function () use ($user, $amount, $description, $providerReference, $legacyIds, $type, $bookingId) {
                 $wallet = $user->wallet()->lockForUpdate()->firstOrCreate(
                     ['user_id' => $user->id],
                     ['balance' => 0.00]
@@ -107,24 +105,24 @@ class WalletService
                 $wallet->save();
                 $newBalance = (float) $wallet->balance;
 
-                return $wallet->transactions()->create([
+                $transaction = $wallet->transactions()->create([
                     'booking_id' => $bookingId,
                     'amount' => abs($amount),
                     'type' => $type,
                     'description' => $description,
                     'provider_reference' => $providerReference,
                 ]);
+
+                DB::afterCommit(static function () use ($user, $newBalance, $transaction): void {
+                    event(new WalletUpdated($user, $newBalance, $transaction));
+                });
+
+                return $transaction;
             });
         } catch (UniqueConstraintViolationException) {
             // سباق تزامن: عملية أخرى سجّلت نفس المرجع قبلنا (تم التراجع عن تعديل الرصيد تلقائياً)
             return null;
         }
-
-        if ($transaction) {
-            event(new WalletUpdated($user, $newBalance, $transaction));
-        }
-
-        return $transaction;
     }
 
     /**

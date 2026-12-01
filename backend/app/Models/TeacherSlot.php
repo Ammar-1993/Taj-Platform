@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class TeacherSlot extends Model
 {
@@ -24,11 +25,13 @@ class TeacherSlot extends Model
     protected static function booted(): void
     {
         static::saved(function (TeacherSlot $slot) {
-            self::clearSlotCache($slot->teacher_id);
+            $teacherId = $slot->teacher_id;
+            DB::afterCommit(static fn () => self::clearSlotCache($teacherId));
         });
 
         static::deleted(function (TeacherSlot $slot) {
-            self::clearSlotCache($slot->teacher_id);
+            $teacherId = $slot->teacher_id;
+            DB::afterCommit(static fn () => self::clearSlotCache($teacherId));
         });
     }
 

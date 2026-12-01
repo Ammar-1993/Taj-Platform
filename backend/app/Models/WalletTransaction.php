@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class WalletTransaction extends Model
 {
@@ -44,9 +45,11 @@ class WalletTransaction extends Model
     protected static function booted(): void
     {
         static::saved(function (WalletTransaction $transaction) {
-            if (Cache::supportsTags()) {
-                Cache::tags(['parent_dashboard'])->flush();
-            }
+            DB::afterCommit(static function (): void {
+                if (Cache::supportsTags()) {
+                    Cache::tags(['parent_dashboard'])->flush();
+                }
+            });
         });
 
         static::updating(function (WalletTransaction $transaction) {

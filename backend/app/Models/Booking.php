@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property int $id
@@ -76,11 +77,11 @@ class Booking extends Model
     protected static function booted(): void
     {
         static::saved(function (Booking $booking) {
-            self::clearBookingCaches($booking);
+            DB::afterCommit(static fn () => self::clearBookingCaches($booking));
         });
 
         static::deleted(function (Booking $booking) {
-            self::clearBookingCaches($booking);
+            DB::afterCommit(static fn () => self::clearBookingCaches($booking));
         });
     }
 

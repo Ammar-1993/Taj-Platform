@@ -90,7 +90,9 @@ class PayoutService
 
             $lockedPayout->update(['status' => 'approved']);
 
-            $lockedPayout->user->notify(new PayoutApprovedNotification($lockedPayout));
+            DB::afterCommit(static function () use ($lockedPayout): void {
+                $lockedPayout->user->notify(new PayoutApprovedNotification($lockedPayout));
+            });
 
             return $lockedPayout;
         });
@@ -137,7 +139,9 @@ class PayoutService
                 'refund'
             );
 
-            $lockedPayout->user->notify(new PayoutRejectedNotification($lockedPayout, $adminNotes));
+            DB::afterCommit(static function () use ($lockedPayout, $adminNotes): void {
+                $lockedPayout->user->notify(new PayoutRejectedNotification($lockedPayout, $adminNotes));
+            });
 
             return $lockedPayout;
         });
@@ -168,7 +172,9 @@ class PayoutService
                 'status' => 'transferred',
             ]);
 
-            $lockedPayout->user->notify(new PayoutProcessedNotification($lockedPayout));
+            DB::afterCommit(static function () use ($lockedPayout): void {
+                $lockedPayout->user->notify(new PayoutProcessedNotification($lockedPayout));
+            });
 
             return $lockedPayout;
         });
