@@ -8,9 +8,9 @@ use App\Models\SessionQuiz;
 use App\Models\SessionSummary;
 use App\Models\TeacherSlot;
 use App\Models\User;
+use App\Services\AgoraService;
 use App\Services\BookingService;
 use App\Services\WalletService;
-use App\Services\WhiteboardService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
@@ -262,10 +262,11 @@ class SessionSummaryApiTest extends TestCase
         Queue::fake();
 
         $walletServiceMock = Mockery::mock(WalletService::class);
-        $whiteboardServiceMock = Mockery::mock(WhiteboardService::class);
-        $walletServiceMock->shouldReceive('processTransaction')->once();
+        $agoraServiceMock = Mockery::mock(AgoraService::class);
+        $agoraServiceMock->shouldReceive('invalidateTokens')->zeroOrMoreTimes();
+        $walletServiceMock->shouldReceive('depositOnce')->once();
 
-        $bookingService = new BookingService($walletServiceMock, $whiteboardServiceMock);
+        $bookingService = new BookingService($walletServiceMock, $agoraServiceMock);
 
         $pendingBooking = Booking::create([
             'student_id' => $this->student->id,

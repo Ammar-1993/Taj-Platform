@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Enums\WalletTransactionType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class WalletTransaction extends Model
 {
@@ -44,9 +46,11 @@ class WalletTransaction extends Model
     protected static function booted(): void
     {
         static::saved(function (WalletTransaction $transaction) {
-            if (Cache::supportsTags()) {
-                Cache::tags(['parent_dashboard'])->flush();
-            }
+            DB::afterCommit(static function (): void {
+                if (Cache::supportsTags()) {
+                    Cache::tags(['parent_dashboard'])->flush();
+                }
+            });
         });
 
         static::updating(function (WalletTransaction $transaction) {
@@ -60,12 +64,12 @@ class WalletTransaction extends Model
 
     public function isCredit(): bool
     {
-        return in_array($this->type, self::CREDIT_TYPES, true);
+        return WalletTransactionType::tryFrom((string) $this->type)?->isCredit() ?? false;
     }
 
     public function isDebit(): bool
     {
-        return in_array($this->type, self::DEBIT_TYPES, true);
+        return WalletTransactionType::tryFrom((string) $this->type)?->isDebit() ?? false;
     }
 
     public function wallet(): BelongsTo

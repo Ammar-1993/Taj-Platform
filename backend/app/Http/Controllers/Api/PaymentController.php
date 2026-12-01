@@ -34,7 +34,7 @@ class PaymentController extends Controller
 
         try {
             // 🟢 تجهيز رابط الواجهة الأمامية مع رابط احتياطي للحماية
-            $frontendUrl = env('FRONTEND_URL', 'http://localhost:3000');
+            $frontendUrl = (string) (config('app.frontend_url') ?: config('services.moyasar.frontend_url', 'http://localhost:3000'));
             // التأكد من إزالة أي / زائدة في نهاية الرابط
             $frontendUrl = rtrim($frontendUrl, '/');
 
@@ -194,7 +194,7 @@ class PaymentController extends Controller
                     return response()->json([
                         'status' => 'success',
                         'message' => 'تم التحقق من الدفع وتحديث الرصيد',
-                        'balance' => $user->wallet()->first()->balance,
+                        'balance' => $result['balance'] ?? (float) ($user->wallet()->value('balance') ?? 0.0),
                     ]);
                 }
 

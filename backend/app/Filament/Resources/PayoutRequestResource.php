@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Enums\PayoutStatus;
 use App\Filament\Resources\PayoutRequestResource\Pages;
 use App\Models\PayoutRequest;
 use App\Services\PayoutService;
@@ -68,19 +69,13 @@ class PayoutRequestResource extends Resource
                     ->label('الحالة')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
-                        'pending' => 'warning',
-                        'approved' => 'info',
-                        'transferred' => 'success',
-                        'rejected' => 'danger',
+                        PayoutStatus::PENDING->value => 'warning',
+                        PayoutStatus::APPROVED->value => 'info',
+                        PayoutStatus::TRANSFERRED->value => 'success',
+                        PayoutStatus::REJECTED->value => 'danger',
                         default => 'gray',
                     })
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'pending' => 'قيد المراجعة',
-                        'approved' => 'معتمد',
-                        'transferred' => 'تم التحويل',
-                        'rejected' => 'مرفوض',
-                        default => $state,
-                    }),
+                    ->formatStateUsing(fn (string $state): string => PayoutStatus::tryFrom($state)?->label() ?? $state),
 
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('تاريخ الطلب')
@@ -91,10 +86,10 @@ class PayoutRequestResource extends Resource
                 Tables\Filters\SelectFilter::make('status')
                     ->label('الحالة')
                     ->options([
-                        'pending' => 'قيد المراجعة',
-                        'approved' => 'معتمد',
-                        'transferred' => 'تم التحويل',
-                        'rejected' => 'مرفوض',
+                        PayoutStatus::PENDING->value => PayoutStatus::PENDING->label(),
+                        PayoutStatus::APPROVED->value => PayoutStatus::APPROVED->label(),
+                        PayoutStatus::TRANSFERRED->value => PayoutStatus::TRANSFERRED->label(),
+                        PayoutStatus::REJECTED->value => PayoutStatus::REJECTED->label(),
                     ]),
             ])
             ->actions([
@@ -105,7 +100,7 @@ class PayoutRequestResource extends Resource
                         ->icon('heroicon-o-check-circle')
                         ->color('info')
                         ->requiresConfirmation()
-                        ->visible(fn (PayoutRequest $record): bool => $record->status === 'pending')
+                        ->visible(fn (PayoutRequest $record): bool => $record->status === PayoutStatus::PENDING->value)
                         ->action(function (PayoutRequest $record) {
                             try {
                                 app(PayoutService::class)->approvePayout($record);
@@ -132,7 +127,7 @@ class PayoutRequestResource extends Resource
                         ->requiresConfirmation()
                         ->modalHeading('تأكيد التحويل البنكي')
                         ->modalDescription('هل قمت بتحويل المبلغ فعلياً لحساب المعلم؟ سيتم إغلاق الطلب وإرسال إشعار للمعلم.')
-                        ->visible(fn (PayoutRequest $record): bool => $record->status === 'approved')
+                        ->visible(fn (PayoutRequest $record): bool => $record->status === PayoutStatus::APPROVED->value)
                         ->action(function (PayoutRequest $record) {
                             try {
                                 app(PayoutService::class)->markAsTransferred($record);
@@ -162,7 +157,7 @@ class PayoutRequestResource extends Resource
                                 ->label('سبب الرفض (سيظهر للمعلم)')
                                 ->required(),
                         ])
-                        ->visible(fn (PayoutRequest $record): bool => $record->status === 'pending')
+                        ->visible(fn (PayoutRequest $record): bool => $record->status === PayoutStatus::PENDING->value)
                         ->action(function (PayoutRequest $record, array $data) {
                             try {
                                 app(PayoutService::class)->rejectPayout($record, $data['admin_notes']);
@@ -196,7 +191,7 @@ class PayoutRequestResource extends Resource
                             $service = app(PayoutService::class);
                             $processedCount = 0;
                             foreach ($records as $record) {
-                                if ($record->status === 'approved') {
+                                if ($record->status === PayoutStatus::APPROVED->value) {
                                     try {
                                         $service->markAsTransferred($record);
                                         $processedCount++;

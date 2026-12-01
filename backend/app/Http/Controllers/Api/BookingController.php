@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Booking\StoreBookingRequest;
 use App\Models\Booking;
@@ -27,17 +28,12 @@ class BookingController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        // تحديد من هو الطالب الفعلي
-        $student = $request->has('parent_student_id') && $user->hasRole('parent')
-            ? User::findOrFail($request->parent_student_id)
-            : $user;
-
         try {
             $booking = $this->bookingService->createBooking(
-                $request->user(),
-                $request->teacher_slot_id,
+                $user,
+                (int) $request->teacher_slot_id,
                 $request->promo_code,
-                $request->child_id // تمرير معرّف الابن هنا
+                $request->child_id !== null ? (int) $request->child_id : null
             );
 
             $booking->load([
@@ -51,6 +47,11 @@ class BookingController extends Controller
                 'data' => $booking,
             ], 201);
 
+        } catch (DomainException $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage(),
+            ], $e->statusCode());
         } catch (Exception $e) {
             return response()->json([
                 'status' => 'error',
@@ -113,7 +114,7 @@ class BookingController extends Controller
         }
 
         try {
-            $completedBooking = $this->bookingService->completeBooking($booking);
+            $completedBooking = $this->bookingService->completeBooking($booking, $user);
 
             return response()->json([
                 'status' => 'success',
@@ -121,6 +122,11 @@ class BookingController extends Controller
                 'data' => $completedBooking,
             ]);
 
+        } catch (DomainException $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage(),
+            ], $e->statusCode());
         } catch (Exception $e) {
             return response()->json([
                 'status' => 'error',
@@ -179,6 +185,8 @@ class BookingController extends Controller
                     ? 'تم إلغاء الحصة وإرجاع المبلغ لمحفظة الطالب بنجاح.'
                     : 'تم إلغاء حجزك وإرجاع المبلغ لمحفظتك بنجاح.',
             ]);
+        } catch (DomainException $e) {
+            return response()->json(['status' => 'error', 'message' => $e->getMessage()], $e->statusCode());
         } catch (Exception $e) {
             return response()->json(['status' => 'error', 'message' => $e->getMessage()], 400);
         }

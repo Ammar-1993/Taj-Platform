@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Predis\Connection\ConnectionException;
 use Predis\Connection\NodeConnectionInterface;
 use Predis\Connection\Resource\Exception\StreamInitException;
+use Predis\Retry\Retry;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -100,12 +101,31 @@ class RedisQueueResilienceTest extends TestCase
             'port' => 6379,
         ];
 
-        // Ensure connect executes parent without throwing when connecting to redis
-        $reflection = new \ReflectionClass($connector);
-        $method = $reflection->getMethod('connect');
+        $prepared = $connector->applyResilienceOptions($config);
 
-        // Verify with mock or dry inspection of configuration parameter transformation
-        $this->assertInstanceOf(CustomPredisConnector::class, $connector);
+        $this->assertTrue($prepared['tcp_nodelay']);
+        $this->assertInstanceOf(Retry::class, $prepared['retry']);
+    }
+
+    #[Test]
+    public function pdo_exception_with_redis_or_generic_socket_messages_is_not_flagged_as_lost_db_connection(): void
+    {
+        $detector = new CustomLostConnectionDetector;
+
+        $this->assertFalse($detector->causedByLostConnection(new \PDOException('Stream is already at the end')));
+        $this->assertFalse($detector->causedByLostConnection(new \PDOException('Connection closed')));
+        $this->assertFalse($detector->causedByLostConnection(new \PDOException('Connection refused')));
+        $this->assertFalse($detector->causedByLostConnection(new \PDOException('Error while reading line from the server')));
+        $this->assertFalse($detector->causedByLostConnection(new \PDOException('Failed to read from the socket')));
+    }
+
+    #[Test]
+    public function pdo_exception_with_genuine_mysql_disconnect_is_still_detected(): void
+    {
+        $detector = new CustomLostConnectionDetector;
+
+        $this->assertTrue($detector->causedByLostConnection(new \PDOException('SQLSTATE[HY000]: General error: 2006 MySQL server has gone away')));
+        $this->assertTrue($detector->causedByLostConnection(new \PDOException('Lost connection to MySQL server during query')));
     }
 
     #[Test]

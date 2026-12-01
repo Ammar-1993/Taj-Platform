@@ -7,15 +7,21 @@ on:
       - 'backend/**'
       - 'docker-compose.prod.yml'
       - '.github/workflows/deploy-backend.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'docker-compose.prod.yml'
+      - '.github/workflows/deploy-backend.yml'
 
 jobs:
   # ==========================================
-  # 🛡️ المرحلة الأولى: فحص واختبار الكود (Testing)
+  # 🛡️ المرحلة الأولى: فحص الجودة والكاش واختبارات الوحدة السريعة
   # ==========================================
-  test:
-    name: 🧪 Run Tests
+  test-unit:
+    name: 🧪 Pint, Cache & Unit Tests
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: ✅ Checkout Code
         uses: actions/checkout@v4
@@ -23,21 +29,34 @@ jobs:
       - name: 🐘 Setup PHP 8.3
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3' # إصدار مشروع Taj
+          php-version: '8.3'
           extensions: pdo, pdo_sqlite, sqlite3, pdo_mysql, intl, fileinfo, gd, bcmath, mbstring, xml, curl, zip
-          
+
+      - name: 📂 Get Composer Cache Directory
+        id: composer-cache
+        working-directory: ./backend
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: 💾 Cache Composer Dependencies
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-composer-
+
       - name: 📦 Install Dependencies
         working-directory: ./backend
         run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
-        
+
       - name: ⚙️ Prepare Test Environment
         working-directory: ./backend
         run: |
           mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/framework/testing
           cp .env.example .env
           php artisan key:generate
-          
-      - name: 🚀 Run Tests (Blocking Gate)
+
+      - name: 🧭 Verify Route & Config Caching (Blocking Gate)
         working-directory: ./backend
         env:
           APP_ENV: testing
@@ -48,22 +67,41 @@ jobs:
           MAIL_MAILER: array
           DB_CONNECTION: sqlite
           DB_DATABASE: ":memory:"
-        # 🔴 بوابة إلزامية: أي فشل في الاختبارات (أو عدم تنفيذ أي اختبار) يوقف الـ Workflow ويمنع النشر
+        run: |
+          php artisan route:cache
+          php artisan config:cache
+          php artisan optimize:clear
+
+      - name: 🎨 Check Code Style (Laravel Pint)
+        working-directory: ./backend
+        run: ./vendor/bin/pint --test
+
+      - name: 🚀 Run Fast Unit Tests (Blocking Gate)
+        working-directory: ./backend
+        env:
+          APP_ENV: testing
+          CACHE_STORE: array
+          QUEUE_CONNECTION: sync
+          SESSION_DRIVER: array
+          BROADCAST_CONNECTION: "null"
+          MAIL_MAILER: array
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ":memory:"
         run: |
           set +e
-          php artisan test --no-ansi 2>&1 | tee /tmp/test.log
+          php artisan test --testsuite=Unit --no-ansi 2>&1 | tee /tmp/test-unit.log
           code=${PIPESTATUS[0]}
           if [ "$code" -ne 0 ]; then
-            msg=$(grep -v '✓' /tmp/test.log | grep -v '^\s*$' | tail -c 3500 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')
-            echo "::error title=Test failure (exit $code)::$msg"
+            msg=$(grep -v '✓' /tmp/test-unit.log | grep -v '^\s*$' | tail -c 3500 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')
+            echo "::error title=Unit test failure (exit $code)::$msg"
           fi
           exit $code
 
   # ==========================================
-  # 🐬 اختبارات التكامل على MySQL الحقيقي (أقفال المحفظة، القيود الفريدة، Idempotency)
+  # 🐬 اختبارات التكامل الكاملة على MySQL 8.0 الحقيقي
   # ==========================================
   test-mysql:
-    name: 🧪 Run Tests (MySQL 8)
+    name: 🧪 Full Suite (MySQL 8)
     runs-on: ubuntu-latest
 
     services:
@@ -90,6 +128,19 @@ jobs:
           php-version: '8.3'
           extensions: pdo, pdo_sqlite, sqlite3, pdo_mysql, intl, fileinfo, gd, bcmath, mbstring, xml, curl, zip
 
+      - name: 📂 Get Composer Cache Directory
+        id: composer-cache
+        working-directory: ./backend
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: 💾 Cache Composer Dependencies
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('backend/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-composer-
+
       - name: 📦 Install Dependencies
         working-directory: ./backend
         run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
@@ -101,7 +152,27 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
-      - name: 🚀 Run Tests on MySQL (Blocking Gate)
+      - name: 🧭 Verify Route & Config Caching
+        working-directory: ./backend
+        env:
+          APP_ENV: testing
+          CACHE_STORE: array
+          QUEUE_CONNECTION: sync
+          SESSION_DRIVER: array
+          BROADCAST_CONNECTION: "null"
+          MAIL_MAILER: array
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: taj_test
+          DB_USERNAME: root
+          DB_PASSWORD: root
+        run: |
+          php artisan route:cache
+          php artisan config:cache
+          php artisan optimize:clear
+
+      - name: 🚀 Run Full Suite on MySQL 8 (Blocking Gate)
         working-directory: ./backend
         env:
           APP_ENV: testing
@@ -118,26 +189,27 @@ jobs:
           DB_PASSWORD: root
         run: |
           set +e
-          php artisan test --no-ansi 2>&1 | tee /tmp/test.log
+          php artisan test --no-ansi 2>&1 | tee /tmp/test-mysql.log
           code=${PIPESTATUS[0]}
           if [ "$code" -ne 0 ]; then
-            msg=$(grep -v '✓' /tmp/test.log | grep -v '^\s*$' | tail -c 3500 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')
-            echo "::error title=Test failure (exit $code)::$msg"
+            msg=$(grep -v '✓' /tmp/test-mysql.log | grep -v '^\s*$' | tail -c 3500 | sed ':a;N;$!ba;s/%/%25/g;s/\r//g;s/\n/%0A/g')
+            echo "::error title=MySQL test failure (exit $code)::$msg"
           fi
           exit $code
 
   # ==========================================
-  # 🚀 المرحلة الثانية: النشر الفعلي (Deployment)
+  # 🚀 المرحلة الثانية: النشر الفعلي (Deployment على push إلى main فقط)
   # ==========================================
   deploy:
     name: Deploy Laravel to VPS
-    needs: [test, test-mysql] # 🔴 لا تقم بالنشر أبداً إلا إذا نجحت اختبارات SQLite و MySQL
+    needs: [test-unit, test-mysql]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-backend-production
+      cancel-in-progress: false
 
     steps:
-      - name: ✅ Checkout Code
-        uses: actions/checkout@v4
-
       - name: 🚀 Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -149,7 +221,7 @@ jobs:
           script: |
             set -e
 
-            echo "📥 [1/6] سحب آخر التحديثات من GitHub..."
+            echo "📥 [1/7] سحب آخر التحديثات من GitHub..."
             cd /opt/taj-platform
             git restore . || true
             git clean -fd || true
@@ -167,21 +239,36 @@ jobs:
             GIT_SSH_COMMAND="ssh -i /root/.ssh/taj_deploy -o UserKnownHostsFile=/root/.ssh/github_known_hosts -o StrictHostKeyChecking=yes" git fetch origin main
             git reset --hard origin/main
 
-            echo "🔨 [2/6] بناء صورة Docker الجديدة (بنية Alpine الخفيفة)..."
+            echo "🔨 [2/7] بناء صورة Docker الجديدة (بنية Alpine الخفيفة)..."
             docker compose -f docker-compose.prod.yml build
 
-            echo "🔧 [3/6] تشغيل التهجيرات بأمان قبل النشر..."
+            echo "🔧 [3/7] تشغيل التهجيرات بأمان قبل النشر..."
             docker compose -f docker-compose.prod.yml run --rm taj_admin_web php artisan migrate --force
 
-            echo "🚀 [4/6] تحديث الحاويات لتشغيل الكود الجديد (Minimal Downtime)..."
+            echo "🚀 [4/7] تحديث الحاويات لتشغيل الكود الجديد (Minimal Downtime)..."
             docker compose -f docker-compose.prod.yml up -d --remove-orphans --timeout 30 taj_redis taj_admin_web taj_queue_worker taj_reverb
 
-
-            echo "⚡ [5/6] تنظيف وبناء الكاش لتحسين الأداء..."
+            echo "⚡ [5/7] تنظيف وبناء الكاش لتحسين الأداء..."
             docker exec taj_admin_web php artisan optimize:clear
             docker exec taj_admin_web php artisan optimize
 
-            echo "🧹 [6/6] تنظيف الصور القديمة لتوفير مساحة القرص (هام جداً للخادم)..."
+            echo "🩺 [6/7] فحص جاهزية التطبيق عبر /up..."
+            healthy=false
+            for i in $(seq 1 15); do
+              if curl -fsS http://127.0.0.1:8082/up > /dev/null; then
+                healthy=true
+                break
+              fi
+              sleep 2
+            done
+
+            if [ "$healthy" != "true" ]; then
+              echo "❌ Healthcheck failed on http://127.0.0.1:8082/up"
+              docker logs --tail 50 taj_admin_web || true
+              exit 1
+            fi
+
+            echo "🧹 [7/7] تنظيف الصور القديمة لتوفير مساحة القرص (هام جداً للخادم)..."
             docker image prune -f
 
             echo "✅ تم النشر بنجاح في $(date '+%Y-%m-%d %H:%M:%S')"

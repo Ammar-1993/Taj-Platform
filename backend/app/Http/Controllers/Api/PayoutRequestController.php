@@ -1,7 +1,9 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
+use App\Exceptions\DomainException;
+use App\Http\Controllers\Controller;
 use App\Models\PayoutRequest;
 use App\Models\User;
 use App\Services\PayoutService;
@@ -61,6 +63,10 @@ class PayoutRequestController extends Controller
                 'data' => $payout,
             ], 201);
 
+        } catch (DomainException $e) {
+            return response()->json([
+                'message' => $e->getMessage(),
+            ], $e->statusCode());
         } catch (Exception $e) {
             return response()->json([
                 'message' => $e->getMessage(),

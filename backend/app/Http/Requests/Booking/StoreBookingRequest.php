@@ -60,7 +60,7 @@ class StoreBookingRequest extends FormRequest
                         ->where('parent_id', $this->user()->id)
                         ->first();
 
-                    if (! $child) {
+                    if (! $child || ! $child->hasRole('student')) {
                         $validator->errors()->add('child_id', 'الابن المختار غير صالح أو لا يتبع لك.');
                     }
                 }

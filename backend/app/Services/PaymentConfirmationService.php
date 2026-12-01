@@ -96,7 +96,10 @@ class PaymentConfirmationService
             'source' => $source,
         ]);
 
-        return ['status' => self::CREDITED, 'balance' => (float) $user->wallet()->value('balance')];
+        return [
+            'status' => self::CREDITED,
+            'balance' => (float) ($transaction->wallet?->balance ?? $user->wallet()->value('balance') ?? 0.0),
+        ];
     }
 
     private function reject(string $reason, ?string $paymentId, ?string $invoiceId): array

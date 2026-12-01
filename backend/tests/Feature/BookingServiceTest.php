@@ -11,6 +11,7 @@ use App\Services\BookingService;
 use App\Services\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class BookingServiceTest extends TestCase
@@ -25,6 +26,7 @@ class BookingServiceTest extends TestCase
     {
         parent::setUp();
         Queue::fake([ProvisionVirtualClassroom::class]);
+        Role::firstOrCreate(['name' => 'student']);
         $this->walletService = app(WalletService::class);
         $this->bookingService = app(BookingService::class);
     }
@@ -35,6 +37,7 @@ class BookingServiceTest extends TestCase
         $grade = GradeLevel::create(['name' => 'ثانوي', 'session_price' => 100.00, 'is_active' => true]);
 
         $student = User::create(['name' => 'طالب', 'email' => 's@taj.com', 'phone' => '1', 'password' => '123']);
+        $student->assignRole('student');
         $student->studentProfile()->create(['grade_level_id' => $grade->id]);
 
         // شحن محفظة الطالب بـ 200 ريال
@@ -81,6 +84,7 @@ class BookingServiceTest extends TestCase
     {
         $grade = GradeLevel::create(['name' => 'ابتدائي', 'session_price' => 100.00, 'is_active' => true]);
         $student = User::create(['name' => 'طالب', 'email' => 's_promo_inv@taj.com', 'phone' => '0511111111', 'password' => '123']);
+        $student->assignRole('student');
         $student->studentProfile()->create(['grade_level_id' => $grade->id]);
         $this->walletService->processTransaction($student, 200.00, 'deposit', 'شحن');
 
@@ -103,6 +107,7 @@ class BookingServiceTest extends TestCase
     {
         $grade = GradeLevel::create(['name' => 'ابتدائي', 'session_price' => 100.00, 'is_active' => true]);
         $student = User::create(['name' => 'طالب', 'email' => 's_promo_exp@taj.com', 'phone' => '0533333333', 'password' => '123']);
+        $student->assignRole('student');
         $student->studentProfile()->create(['grade_level_id' => $grade->id]);
         $this->walletService->processTransaction($student, 200.00, 'deposit', 'شحن');
 
@@ -133,6 +138,7 @@ class BookingServiceTest extends TestCase
     {
         $grade = GradeLevel::create(['name' => 'ابتدائي', 'session_price' => 100.00, 'is_active' => true]);
         $student = User::create(['name' => 'طالب', 'email' => 's_promo_max@taj.com', 'phone' => '0555555555', 'password' => '123']);
+        $student->assignRole('student');
         $student->studentProfile()->create(['grade_level_id' => $grade->id]);
         $this->walletService->processTransaction($student, 200.00, 'deposit', 'شحن');
 
@@ -163,6 +169,7 @@ class BookingServiceTest extends TestCase
         // تجهيز بيانات الطالب
         $grade = GradeLevel::create(['name' => 'ابتدائي', 'session_price' => 50.00, 'is_active' => true]);
         $student = User::create(['name' => 'طالب', 'email' => 's2@taj.com', 'phone' => '3', 'password' => '123']);
+        $student->assignRole('student');
         $student->studentProfile()->create(['grade_level_id' => $grade->id]);
         $this->walletService->processTransaction($student, 500.00, 'deposit', 'شحن');
 
