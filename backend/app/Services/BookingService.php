@@ -35,15 +35,42 @@ class BookingService
     public function createBooking(User $user, int $slotId, ?string $promoCode = null, ?int $childId = null)
     {
         // ... (previous logic)
-        $student = $user;
-        $payer = $user;
-
         if ($user->hasRole('parent')) {
             if (! $childId) {
                 throw new Exception('يجب تحديد الابن لحجز الحصة.');
             }
-            $student = User::findOrFail($childId); // الطالب هو الابن
+
+            $student = User::where('id', $childId)
+                ->where('parent_id', $user->id)
+                ->first();
+
+            if (! $student) {
+                throw new Exception('الابن المختار غير صالح أو لا يتبع لك.');
+            }
+
+            if (! $student->hasRole('student')) {
+                throw new Exception('المستخدم المختار ليس حساب طالب صالح.');
+            }
+
             $payer = $user; // الممول هو الأب
+        } else {
+            if ($childId !== null && (int) $childId !== (int) $user->id) {
+                throw new Exception('غير مصرح لك بالحجز نيابة عن مستخدم آخر.');
+            }
+
+            if (! $user->hasRole('student')) {
+                throw new Exception('عفواً، هذه الخدمة متاحة للطلاب وأولياء الأمور فقط.');
+            }
+
+            if ($user->parent_id !== null) {
+                $profile = $user->studentProfile;
+                if (! ($profile && $profile->can_book_independently)) {
+                    throw new Exception('عفواً، حسابك غير مصرح له بالحجز والدفع المباشر. يرجى الطلب من ولي الأمر تفعيل الصلاحية.');
+                }
+            }
+
+            $student = $user;
+            $payer = $user;
         }
 
         $booking = DB::transaction(function () use ($student, $payer, $slotId, $promoCode) {
@@ -138,6 +165,15 @@ class BookingService
         $completedBooking = DB::transaction(function () use ($booking, $actor, $note) {
             $booking = Booking::where('id', $booking->id)->lockForUpdate()->firstOrFail();
 
+            $isAdmin = $actor && $actor->hasRole('admin');
+            if ($actor !== null) {
+                $isBookingTeacher = (int) $actor->id === (int) $booking->teacher_id;
+
+                if (! $isAdmin && ! $isBookingTeacher) {
+                    throw new Exception('غير مصرح لك بإنهاء هذه الحصة.');
+                }
+            }
+
             if ($booking->status === BookingStatus::COMPLETED) {
                 throw new Exception('تم إغلاق هذه الحصة مسبقاً.');
             }
@@ -146,7 +182,7 @@ class BookingService
                 throw new Exception('لا يمكن إكمال هذه الحصة لأنها ملغاة.');
             }
 
-            if ($booking->status === BookingStatus::ABANDONED && ! ($actor && $actor->hasRole('admin'))) {
+            if ($booking->status === BookingStatus::ABANDONED && ! $isAdmin) {
                 throw new Exception('هذه الحصة معلقة لدى الإدارة ولا يمكن إكمالها إلا من قبل المشرف.');
             }
 
@@ -160,7 +196,6 @@ class BookingService
 
             // 🔒 حماية النزاهة المالية: منع إكمال الحصة وصرف أرباحها قبل حلول وقتها الفعلي
             $sessionStart = $booking->getSessionStartTime();
-            $isAdmin = $actor && $actor->hasRole('admin');
             if ($sessionStart && now()->lessThan($sessionStart) && ! $isAdmin) {
                 throw new Exception('لا يمكن إكمال الحصة قبل حلول موعدها المحدد.');
             }
@@ -231,12 +266,21 @@ class BookingService
         return DB::transaction(function () use ($booking, $canceller, $reason) {
             $booking = Booking::where('id', $booking->id)->lockForUpdate()->firstOrFail();
 
+            $isAdmin = $canceller->hasRole('admin');
+            $isAuthorizedParticipant = (int) $canceller->id === (int) $booking->student_id
+                || (int) $canceller->id === (int) $booking->teacher_id
+                || (int) $canceller->id === (int) $booking->booked_by_id;
+
+            if (! $isAdmin && ! $isAuthorizedParticipant) {
+                throw new Exception('غير مصرح لك بإلغاء هذه الحصة.');
+            }
+
             if (! in_array($booking->status, [BookingStatus::SCHEDULED, BookingStatus::IN_PROGRESS, BookingStatus::ABANDONED], true)
                 || ! BookingStatus::canTransition($booking->status, BookingStatus::CANCELLED)) {
                 throw new Exception('لا يمكن إلغاء هذه الحصة في حالتها الحالية.');
             }
 
-            if ($booking->status === BookingStatus::ABANDONED && ! $canceller->hasRole('admin')) {
+            if ($booking->status === BookingStatus::ABANDONED && ! $isAdmin) {
                 throw new Exception('هذه الحصة معلقة لدى الإدارة ولا يمكن إلغاؤها إلا من قبل المشرف.');
             }
 

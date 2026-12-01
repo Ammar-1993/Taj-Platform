@@ -27,17 +27,12 @@ class BookingController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        // تحديد من هو الطالب الفعلي
-        $student = $request->has('parent_student_id') && $user->hasRole('parent')
-            ? User::findOrFail($request->parent_student_id)
-            : $user;
-
         try {
             $booking = $this->bookingService->createBooking(
-                $request->user(),
-                $request->teacher_slot_id,
+                $user,
+                (int) $request->teacher_slot_id,
                 $request->promo_code,
-                $request->child_id // تمرير معرّف الابن هنا
+                $request->child_id !== null ? (int) $request->child_id : null
             );
 
             $booking->load([
@@ -113,7 +108,7 @@ class BookingController extends Controller
         }
 
         try {
-            $completedBooking = $this->bookingService->completeBooking($booking);
+            $completedBooking = $this->bookingService->completeBooking($booking, $user);
 
             return response()->json([
                 'status' => 'success',
