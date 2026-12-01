@@ -4,7 +4,9 @@ namespace App\Support;
 
 use Illuminate\Contracts\Database\LostConnectionDetector as LostConnectionDetectorContract;
 use Illuminate\Database\LostConnectionDetector;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
+use PDOException;
 use Predis\Connection\ConnectionException as PredisConnectionException;
 use Predis\Connection\Resource\Exception\StreamInitException;
 use Throwable;
@@ -23,6 +25,10 @@ class CustomLostConnectionDetector implements LostConnectionDetectorContract
      */
     public function causedByLostConnection(Throwable $e): bool
     {
+        if ($e instanceof PDOException || $e instanceof QueryException) {
+            return $this->baseDetector->causedByLostConnection($e);
+        }
+
         if ($this->baseDetector->causedByLostConnection($e)) {
             return true;
         }

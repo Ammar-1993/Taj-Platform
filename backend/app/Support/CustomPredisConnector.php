@@ -16,12 +16,21 @@ class CustomPredisConnector extends PredisConnector
      */
     public function connect(array $config, array $options)
     {
+        return parent::connect($this->applyResilienceOptions($config), $options);
+    }
+
+    /**
+     * @param  array<string, mixed>  $config
+     * @return array<string, mixed>
+     */
+    public function applyResilienceOptions(array $config): array
+    {
         if (class_exists(Retry::class)) {
             $config['retry'] = new Retry(new EqualBackoff(150), 3);
         }
 
         $config['tcp_nodelay'] = true;
 
-        return parent::connect($config, $options);
+        return $config;
     }
 }
