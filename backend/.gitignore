@@ -6,6 +6,7 @@
 .env.prod
 .phpactor.json
 .phpunit.result.cache
+coverage.xml
 /.fleet
 /.idea
 /.nova

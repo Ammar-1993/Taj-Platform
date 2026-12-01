@@ -42,6 +42,12 @@ class Phase1RoutingHardeningTest extends TestCase
     }
 
     #[Test]
+    public function root_route_returns_200_without_closure(): void
+    {
+        $this->get('/')->assertStatus(200);
+    }
+
+    #[Test]
     public function unused_public_subjects_closure_route_is_removed(): void
     {
         $this->getJson('/api/v1/public/subjects')->assertStatus(404);
