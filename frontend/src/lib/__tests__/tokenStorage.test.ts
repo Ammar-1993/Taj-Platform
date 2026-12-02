@@ -25,7 +25,7 @@ describe("tokenStorage", () => {
       "new-token",
       expect.objectContaining({
         expires: 7,
-        sameSite: "strict",
+        sameSite: "lax",
       })
     );
   });

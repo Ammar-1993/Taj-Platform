@@ -16,7 +16,7 @@ export const tokenStorage = {
     Cookies.set(AUTH_TOKEN_COOKIE_KEY, token, {
       expires: 7,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
+      sameSite: "lax",
     });
   },
 
