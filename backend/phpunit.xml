@@ -33,6 +33,12 @@
         <env name="TELESCOPE_ENABLED" value="false" force="true"/>
         <env name="NIGHTWATCH_ENABLED" value="false" force="true"/>
         <env name="OPENAI_API_KEY" value="" force="true"/>
+        <env name="LOG_STACK" value="single" force="true"/>
+        <env name="SENTRY_LARAVEL_DSN" value="(null)" force="true"/>
+        <env name="SENTRY_DSN" value="(null)" force="true"/>
+        <env name="SENTRY_ENABLE_LOGS" value="(false)" force="true"/>
+        <env name="SENTRY_TRACES_SAMPLE_RATE" value="0" force="true"/>
+        <env name="SENTRY_PROFILES_SAMPLE_RATE" value="0" force="true"/>
         <env name="AGORA_APP_ID" value="12345678901234567890123456789012" force="true"/>
         <env name="AGORA_APP_CERTIFICATE" value="12345678901234567890123456789012" force="true"/>
     </php>

@@ -27,5 +27,5 @@ return [
     'profiles_sample_rate' => (float) env('SENTRY_PROFILES_SAMPLE_RATE', 0.1),
 
     // تفعيل ميزة إرسال Logs إلى Sentry (يتطلب sentry/sentry-laravel >= 4.15)
-    'enable_logs' => env('SENTRY_ENABLE_LOGS', false),
+    'enable_logs' => (bool) env('SENTRY_ENABLE_LOGS', false),
 ];
