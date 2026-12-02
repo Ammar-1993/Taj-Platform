@@ -168,7 +168,7 @@ flowchart TB
 - **Idempotent Moyasar Webhooks:** Payment webhooks enforce HMAC-SHA256 / secret-token verification, re-query Moyasar's API (`15s` timeout) as the single source of truth, and guarantee once-only crediting via a database unique constraint on `provider_reference`.
 - **Resilient Post-Commit Side-Effect Isolation (`DB::afterCommit`):** Notifications, WebSocket broadcasts (`BookingCreated`, `WalletUpdated`), virtual classroom pre-provisioning (`ProvisionVirtualClassroom`), and Redis cache-tag invalidations run strictly after transaction commit with per-action error isolation so transient infrastructure blips never fail committed financial writes.
 - **Typed Domain Enums & Clean Exception Boundaries:** PHP 8.3 backed enums (`WalletTransactionType`, `PayoutStatus`) and typed `DomainException` subclasses separate predictable `400/403` domain responses from unexpected `500` infrastructure errors captured by Sentry.
-- **Strict MySQL 8 CI/CD Quality Gates:** GitHub Actions runs **Laravel Pint**, **`route:cache` & `config:cache`** verification, fast SQLite Unit tests, and the full **MySQL 8.0** integration suite (`276` tests / `997` assertions) as blocking gates prior to production VPS deployment.
+- **Strict MySQL 8 CI/CD Quality Gates:** GitHub Actions runs **Laravel Pint**, **`route:cache` & `config:cache`** verification, fast SQLite Unit tests, and the full **MySQL 8.0** integration suite (`275+` tests / `1,000+` assertions) as blocking gates prior to production VPS deployment.
 
 ---
 
@@ -225,14 +225,17 @@ docker compose exec laravel.test ./vendor/bin/pint --test
   <p>Architected & Engineered with ❤️ by <b>Eng. Ammar Al-Najjar (م. عمار النجار)</b></p>
 
   <p>
-    <a href="mailto:ammaralnggar@gmail.com">
-      <img src="https://img.shields.io/badge/Call_me_on_Email-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Email">
+    <a href="https://ammar1993.vercel.app/">
+      <img src="https://img.shields.io/badge/Visit_My_Portfolio-3E7FFF?style=for-the-badge&logo=google-chrome&logoColor=white" alt="Portfolio">
+    </a>
+    <a href="https://www.linkedin.com/in/ammar1993/">
+      <img src="https://img.shields.io/badge/Connect_on_LinkedIn-0A66C2?style=for-the-badge&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZmZmZiI%2BPHBhdGggZD0iTTE5IDNhMiAyIDAgMCAxIDIgMnYxNGEyIDIgMCAwIDEtMiAySDVhMiAyIDAgMCAxLTItMlY1YTIgMiAwIDAgMSAyLTJoMTRtLS41IDE1LjV2LTUuM2EzLjI2IDMuMjYgMCAwIDAtMy4yNi0zLjI2Yy0uODUgMC0xLjg0LjUyLTIuMjggMS4zdi0xLjExaC0yLjc5djguMzdoMi43OXYtNC45M2MwLS43Ny42Mi0xLjQgMS4zOS0xLjRhMS40IDEuNCAwIDAgMSAxLjQgMS40djQuOTNoMi43NU02Ljg4IDguNTZhMS42OCAxLjY4IDAgMCAwIDEuNjgtMS42OGMwLS45My0uNzUtMS42OS0xLjY4LTEuNjlhMS42OSAxLjY5IDAgMCAwLTEuNjkgMS42OWMwIC45My43NiAxLjY4IDEuNjkgMS42OG0xLjM5IDkuOTR2LTguMzdINS41djguMzdoMi43N3oiLz48L3N2Zz4%3D&logoColor=white" alt="LinkedIn">
     </a>
     <a href="https://wa.me/967714294340">
       <img src="https://img.shields.io/badge/Call_me_on_WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp">
     </a>
-    <a href="https://ammar1993.vercel.app/">
-      <img src="https://img.shields.io/badge/Visit_My_Portfolio-3E7FFF?style=for-the-badge&logo=google-chrome&logoColor=white" alt="Portfolio">
+    <a href="mailto:ammaralnggar@gmail.com">
+      <img src="https://img.shields.io/badge/Call_me_on_Email-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Email">
     </a>
   </p>
   <div align="center">
