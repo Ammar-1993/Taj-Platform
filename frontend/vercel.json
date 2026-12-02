@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
+  "ignoreCommand": "sh ./scripts/vercel-ignore.sh",
   "installCommand": "unset npm_config_cache_dir NPM_CONFIG_CACHE_DIR && npm install",
   "buildCommand": "unset npm_config_cache_dir NPM_CONFIG_CACHE_DIR && npm run build"
 }
