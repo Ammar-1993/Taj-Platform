@@ -47,9 +47,9 @@ class SupportChatController extends Controller
                         'needs_human_support' => true,
                         'support_options' => [
                             'whatsapp' => [
-                                'phone' => SupportKnowledgeBase::SUPPORT_WHATSAPP_NUMBER,
+                                'phone' => SupportKnowledgeBase::whatsAppNumber(),
                                 'link' => SupportKnowledgeBase::buildWhatsAppLink('مرحباً فريق تاج، أود الاستفسار عن...'),
-                                'label' => 'التحدث مع موظف الدعم عبر واتساب ('.SupportKnowledgeBase::SUPPORT_WHATSAPP_NUMBER.')',
+                                'label' => 'التحدث مع موظف الدعم عبر واتساب ('.SupportKnowledgeBase::whatsAppNumber().')',
                             ],
                             'ticket' => [
                                 'link' => SupportKnowledgeBase::SUPPORT_TICKET_PATH,
@@ -78,9 +78,9 @@ class SupportChatController extends Controller
                     'needs_human_support' => true,
                     'support_options' => [
                         'whatsapp' => [
-                            'phone' => SupportKnowledgeBase::SUPPORT_WHATSAPP_NUMBER,
+                            'phone' => SupportKnowledgeBase::whatsAppNumber(),
                             'link' => SupportKnowledgeBase::buildWhatsAppLink('مرحباً فريق تاج، أود الاستفسار عن...'),
-                            'label' => 'التحدث مع موظف الدعم عبر واتساب ('.SupportKnowledgeBase::SUPPORT_WHATSAPP_NUMBER.')',
+                            'label' => 'التحدث مع موظف الدعم عبر واتساب ('.SupportKnowledgeBase::whatsAppNumber().')',
                         ],
                         'ticket' => [
                             'link' => SupportKnowledgeBase::SUPPORT_TICKET_PATH,
@@ -119,9 +119,9 @@ class SupportChatController extends Controller
                         'needs_human_support' => true,
                         'support_options' => [
                             'whatsapp' => [
-                                'phone' => SupportKnowledgeBase::SUPPORT_WHATSAPP_NUMBER,
+                                'phone' => SupportKnowledgeBase::whatsAppNumber(),
                                 'link' => SupportKnowledgeBase::buildWhatsAppLink('مرحباً فريق تاج، أود الاستفسار عن...'),
-                                'label' => 'التحدث مع موظف الدعم عبر واتساب ('.SupportKnowledgeBase::SUPPORT_WHATSAPP_NUMBER.')',
+                                'label' => 'التحدث مع موظف الدعم عبر واتساب ('.SupportKnowledgeBase::whatsAppNumber().')',
                             ],
                             'ticket' => [
                                 'link' => SupportKnowledgeBase::SUPPORT_TICKET_PATH,
@@ -158,9 +158,9 @@ class SupportChatController extends Controller
                     'needs_human_support' => true,
                     'support_options' => [
                         'whatsapp' => [
-                            'phone' => SupportKnowledgeBase::SUPPORT_WHATSAPP_NUMBER,
+                            'phone' => SupportKnowledgeBase::whatsAppNumber(),
                             'link' => SupportKnowledgeBase::buildWhatsAppLink('مرحباً فريق تاج، أود الاستفسار عن...'),
-                            'label' => 'التحدث مع موظف الدعم عبر واتساب ('.SupportKnowledgeBase::SUPPORT_WHATSAPP_NUMBER.')',
+                            'label' => 'التحدث مع موظف الدعم عبر واتساب ('.SupportKnowledgeBase::whatsAppNumber().')',
                         ],
                         'ticket' => [
                             'link' => SupportKnowledgeBase::SUPPORT_TICKET_PATH,

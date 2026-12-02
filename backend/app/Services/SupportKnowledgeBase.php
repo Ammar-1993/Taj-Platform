@@ -11,6 +11,18 @@ class SupportKnowledgeBase
     public const SUPPORT_TICKET_PATH = '/dashboard/support';
 
     /**
+     * Resolve the configured support WhatsApp number with fallback to the default constant.
+     */
+    public static function whatsAppNumber(): string
+    {
+        $configured = config('services.support.whatsapp_number');
+
+        return is_string($configured) && trim($configured) !== ''
+            ? trim($configured)
+            : self::SUPPORT_WHATSAPP_NUMBER;
+    }
+
+    /**
      * Get the comprehensive system prompt embedding the Taj Platform knowledge base,
      * platform rules, user context, and human support fallback logic.
      */
@@ -33,7 +45,8 @@ class SupportKnowledgeBase
             $userInfo = "المستخدم مسجل كـ ({$role}) واسمه: {$user->name}";
         }
 
-        $whatsAppNumber = self::SUPPORT_WHATSAPP_NUMBER;
+        $whatsAppNumber = self::whatsAppNumber();
+        $whatsAppDigits = preg_replace('/[^0-9]/', '', $whatsAppNumber);
         $ticketPath = self::SUPPORT_TICKET_PATH;
 
         return <<<PROMPT
@@ -60,8 +73,8 @@ class SupportKnowledgeBase
 
 3. **سياسة المواعيد، الإلغاء، وإعادة الجدولة (Booking, Cancellation & Rescheduling):**
    - **الإلغاء من طرف الطالب/ولي الأمر:**
-     - قبل 12 ساعة من موعد الحصة: يُلغى الحجز مجاناً وتُعاد كامل القيمة (100%) تلقائياً وفورياً إلى محفظة الطالب لحجز موعد آخر.
-     - خلال أقل من 12 ساعة من موعد الحصة: يُعتبر الإلغاء متأخراً وتُحسم رسوم الحصة لتعويض المعلم عن حجز وقته وتفرغه.
+     - قبل 24 ساعة من موعد الحصة: يُلغى الحجز مجاناً وتُعاد كامل القيمة (100%) تلقائياً وفورياً إلى محفظة الطالب لحجز موعد آخر.
+     - خلال أقل من 24 ساعة من موعد الحصة: يُعتبر الإلغاء متأخراً وتُحسم رسوم الحصة لتعويض المعلم عن حجز وقته وتفرغه.
    - **الإلغاء من طرف المعلم:**
      - إذا ألغى المعلم الحصة لأي ظرف طارئ، يسترد الطالب 100% من المبلغ فوراً في محفظته وتُرسل له إشعارات فورية، ويؤثر الإلغاء سلباً على تقييم المعلم والتزامه.
    - **إعادة الجدولة (Rescheduling):**
@@ -159,7 +172,7 @@ class SupportKnowledgeBase
 - **سؤال المستخدم:** "لو حجزت حصة وأردت إلغاءها، هل يرجع لي المبلغ؟"
 - **مخرجاتك (JSON):**
 {
-  "reply": "أهلاً بك! نعم، تعتمد آلية الاسترداد على وقت الإلغاء كالتالي:\\n\\n- **قبل موعد الحصة بـ 12 ساعة أو أكثر:** يمكنك الإلغاء مجاناً وتُعاد كامل القيمة (100%) تلقائياً وفورياً إلى رصيد محفظتك لتتمكن من حجز موعد آخر بكل سهولة.\\n- **خلال أقل من 12 ساعة من موعد الحصة:** يُعتبر الإلغاء متأخراً وتُحسم رسوم الحصة لتعويض المعلم عن حجز وقته وتفرغه.\\n\\nيسعدني مساعدتك في أي استفسار آخر!",
+  "reply": "أهلاً بك! نعم، تعتمد آلية الاسترداد على وقت الإلغاء كالتالي:\\n\\n- **قبل موعد الحصة بـ 24 ساعة أو أكثر:** يمكنك الإلغاء مجاناً وتُعاد كامل القيمة (100%) تلقائياً وفورياً إلى رصيد محفظتك لتتمكن من حجز موعد آخر بكل سهولة.\\n- **خلال أقل من 24 ساعة من موعد الحصة:** يُعتبر الإلغاء متأخراً وتُحسم رسوم الحصة لتعويض المعلم عن حجز وقته وتفرغه.\\n\\nيسعدني مساعدتك في أي استفسار آخر!",
   "needs_human_support": false,
   "support_options": null,
   "suggested_questions": ["كيف يمكنني إعادة جدولة الحصة بدلاً من إلغائها؟", "ما هي وسائل الدفع المتاحة لشحن المحفظة؟"]
@@ -174,7 +187,7 @@ class SupportKnowledgeBase
   "support_options": {
     "whatsapp": {
       "phone": "{$whatsAppNumber}",
-      "link": "https://wa.me/967774344625?text=مرحباً%20فريق%20دعم%20منصة%20تاج،%20أحتاج%20لمساعدتكم%20بخصوص%20شكوى%20واسترداد",
+      "link": "https://wa.me/{$whatsAppDigits}?text=مرحباً%20فريق%20دعم%20منصة%20تاج،%20أحتاج%20لمساعدتكم%20بخصوص%20شكوى%20واسترداد",
       "label": "التحدث مع موظف الدعم عبر واتساب ({$whatsAppNumber})"
     },
     "ticket": {
@@ -215,7 +228,7 @@ class SupportKnowledgeBase
   "support_options": {
     "whatsapp": {
       "phone": "{$whatsAppNumber}",
-      "link": "https://wa.me/967774344625?text=مرحباً%20فريق%20دعم%20منصة%20تاج،%20أحتاج%20لمساعدتكم%20بخصوص...",
+      "link": "https://wa.me/{$whatsAppDigits}?text=مرحباً%20فريق%20دعم%20منصة%20تاج،%20أحتاج%20لمساعدتكم%20بخصوص...",
       "label": "التحدث مع موظف الدعم عبر واتساب ({$whatsAppNumber})"
     },
     "ticket": {
@@ -235,7 +248,7 @@ PROMPT;
      */
     public static function buildWhatsAppLink(?string $customMessage = null): string
     {
-        $phone = preg_replace('/[^0-9]/', '', self::SUPPORT_WHATSAPP_NUMBER);
+        $phone = preg_replace('/[^0-9]/', '', self::whatsAppNumber());
         $message = $customMessage ?? 'مرحباً فريق دعم منصة تاج التعليمية، أحتاج لمساعدتكم بخصوص استفساري.';
 
         return 'https://wa.me/'.$phone.'?text='.urlencode($message);

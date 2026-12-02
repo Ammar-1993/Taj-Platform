@@ -274,11 +274,16 @@ class WalletService
      */
     protected function calculateLedgerHalalas(Wallet $wallet): int
     {
+        $totalsByType = $wallet->transactions()
+            ->selectRaw('type, SUM(ROUND(amount * 100)) as total_halalas')
+            ->groupBy('type')
+            ->pluck('total_halalas', 'type');
+
         $totalHalalas = 0;
 
-        foreach ($wallet->transactions()->select(['type', 'amount'])->cursor() as $tx) {
-            $halalas = (int) round(((float) $tx->amount) * 100);
-            $txType = WalletTransactionType::tryFrom((string) $tx->type);
+        foreach ($totalsByType as $type => $rawHalalas) {
+            $halalas = (int) round((float) $rawHalalas);
+            $txType = WalletTransactionType::tryFrom((string) $type);
 
             if ($txType?->isCredit()) {
                 $totalHalalas += $halalas;

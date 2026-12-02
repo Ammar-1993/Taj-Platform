@@ -15,6 +15,7 @@ use App\Services\PaymentConfirmationService;
 use App\Services\WalletService;
 use Exception;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\Test;
@@ -346,5 +347,37 @@ class Phase4FinancialPrecisionAndEdgeCasesTest extends TestCase
         $this->assertSame(PaymentConfirmationService::CREDITED, $result['status']);
         $this->assertSame(60.25, $result['balance']);
         $this->assertNull($wallet->fresh()->deleted_at);
+    }
+
+    #[Test]
+    public function reconcile_balance_aggregates_fractional_halalas_in_single_sql_query(): void
+    {
+        $user = User::factory()->create();
+
+        $this->walletService->processTransaction($user, 10.02, 'deposit', 'd_frac_1');
+        $this->walletService->processTransaction($user, 33.33, 'class_earnings', 'e_frac_1');
+        $this->walletService->processTransaction($user, 0.01, 'refund', 'r_frac_1');
+        $this->walletService->processTransaction($user, 0.01, 'wallet_topup', 't_frac_1');
+        $this->walletService->processTransaction($user, -0.01, 'withdrawal', 'w_frac_1');
+        $this->walletService->processTransaction($user, -10.02, 'payout', 'p_frac_1');
+
+        // 1002 + 3333 + 1 + 1 - 1 - 1002 = 3334 halalas = 33.34 SAR
+        $this->assertEquals(33.34, (float) $user->wallet->fresh()->balance);
+
+        $user->load('wallet');
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        $report = $this->walletService->reconcileBalance($user);
+
+        $queries = DB::getQueryLog();
+        DB::disableQueryLog();
+
+        $this->assertTrue($report['is_reconciled']);
+        $this->assertSame(33.34, $report['ledger_balance']);
+        $this->assertSame(0.0, $report['discrepancy']);
+        $this->assertCount(1, $queries);
+        $this->assertStringContainsString('SUM(ROUND(amount * 100))', $queries[0]['query']);
+        $this->assertStringContainsString('group by', strtolower($queries[0]['query']));
     }
 }

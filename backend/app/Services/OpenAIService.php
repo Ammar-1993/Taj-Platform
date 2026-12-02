@@ -212,9 +212,9 @@ PROMPT;
             if ($needsHuman) {
                 $supportOptions = [
                     'whatsapp' => [
-                        'phone' => SupportKnowledgeBase::SUPPORT_WHATSAPP_NUMBER,
+                        'phone' => SupportKnowledgeBase::whatsAppNumber(),
                         'link' => SupportKnowledgeBase::buildWhatsAppLink(),
-                        'label' => 'التحدث مع موظف الدعم عبر واتساب ('.SupportKnowledgeBase::SUPPORT_WHATSAPP_NUMBER.')',
+                        'label' => 'التحدث مع موظف الدعم عبر واتساب ('.SupportKnowledgeBase::whatsAppNumber().')',
                     ],
                     'ticket' => [
                         'link' => SupportKnowledgeBase::SUPPORT_TICKET_PATH,
@@ -305,9 +305,9 @@ PROMPT;
             if ($needsHuman) {
                 $supportOptions = [
                     'whatsapp' => [
-                        'phone' => SupportKnowledgeBase::SUPPORT_WHATSAPP_NUMBER,
+                        'phone' => SupportKnowledgeBase::whatsAppNumber(),
                         'link' => SupportKnowledgeBase::buildWhatsAppLink(),
-                        'label' => 'التحدث مع موظف الدعم عبر واتساب ('.SupportKnowledgeBase::SUPPORT_WHATSAPP_NUMBER.')',
+                        'label' => 'التحدث مع موظف الدعم عبر واتساب ('.SupportKnowledgeBase::whatsAppNumber().')',
                     ],
                     'ticket' => [
                         'link' => SupportKnowledgeBase::SUPPORT_TICKET_PATH,

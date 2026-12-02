@@ -147,7 +147,8 @@ class SupportKnowledgeBaseTest extends TestCase
         $prompt = SupportKnowledgeBase::getSystemPrompt();
 
         // Cancellation & Rescheduling
-        $this->assertStringContainsString('قبل 12 ساعة', $prompt);
+        $this->assertStringContainsString('قبل 24 ساعة', $prompt);
+        $this->assertStringNotContainsString('قبل 12 ساعة', $prompt);
         $this->assertStringContainsString('إعادة الجدولة', $prompt);
         $this->assertStringContainsString('15 دقيقة', $prompt);
 
@@ -176,5 +177,22 @@ class SupportKnowledgeBaseTest extends TestCase
         $service->chatWithSupportAssistant([
             ['role' => 'user', 'content' => 'مرحبا'],
         ]);
+    }
+
+    public function test_whatsapp_number_can_be_configured_via_services_config(): void
+    {
+        config(['services.support.whatsapp_number' => '+966500001122']);
+
+        $this->assertSame('+966500001122', SupportKnowledgeBase::whatsAppNumber());
+        $this->assertStringStartsWith(
+            'https://wa.me/966500001122?text=',
+            SupportKnowledgeBase::buildWhatsAppLink('اختبار')
+        );
+
+        $prompt = SupportKnowledgeBase::getSystemPrompt();
+        $this->assertStringContainsString('+966500001122', $prompt);
+        $this->assertStringContainsString('https://wa.me/966500001122', $prompt);
+        $this->assertStringNotContainsString('+967774344625', $prompt);
+        $this->assertStringNotContainsString('https://wa.me/967774344625', $prompt);
     }
 }

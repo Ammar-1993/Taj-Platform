@@ -215,4 +215,31 @@ class SupportChatApiTest extends TestCase
         $this->assertStringContainsString('event: done', $content);
         $this->assertStringContainsString('للصيانة', $content);
     }
+
+    public function test_support_chat_uses_configured_whatsapp_number(): void
+    {
+        config(['services.support.whatsapp_number' => '+966500001122']);
+
+        $this->bindFakeOpenAI([
+            'reply' => 'يمكنك التواصل مع فريق الدعم عبر القنوات الرسمية.',
+            'needs_human_support' => true,
+            'support_options' => null,
+            'suggested_questions' => [],
+        ]);
+
+        $response = $this->postJson('/api/v1/support/chat', [
+            'messages' => [
+                ['role' => 'user', 'content' => 'أحتاج مساعدة بشرية'],
+            ],
+        ]);
+
+        $response->assertStatus(200)
+            ->assertJsonPath('data.support_options.whatsapp.phone', '+966500001122')
+            ->assertJsonPath('data.support_options.whatsapp.label', 'التحدث مع موظف الدعم عبر واتساب (+966500001122)');
+
+        $this->assertStringStartsWith(
+            'https://wa.me/966500001122?text=',
+            (string) $response->json('data.support_options.whatsapp.link')
+        );
+    }
 }
