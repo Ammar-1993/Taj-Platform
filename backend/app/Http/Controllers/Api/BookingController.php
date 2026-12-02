@@ -88,7 +88,7 @@ class BookingController extends Controller
         ]);
     }
 
-    // 3. إنهاء الحصة وتحويل الأرباح للمعلم (هذه الدالة كانت خارج الـ Class في كودك)
+    // 3. إنهاء الحصة وتحويل الأرباح للمعلم
     public function complete(Request $request, $id): JsonResponse
     {
         /** @var User $user */

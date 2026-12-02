@@ -3,8 +3,8 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
-use App\Models\Wallet; // 🟢 التعديل الأول
-use App\Services\RecaptchaService; // 🟢 التعديل الثاني
+use App\Models\Wallet;
+use App\Services\RecaptchaService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\Test;
@@ -13,14 +13,13 @@ use Tests\TestCase;
 
 class RegistrationTest extends TestCase
 {
-    // 🟢 التعديل الأول: استخدام هذه السمة لكي لا تُحذف قاعدة بياناتك الحقيقية
     use RefreshDatabase;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        // 🟢 استخدام firstOrCreate لكي لا يحدث خطأ إذا كانت الصلاحية موجودة مسبقاً
+        // تهيئة الأدوار الأساسية للاختبارات بشكل آمن
         Role::firstOrCreate(['name' => 'student']);
         Role::firstOrCreate(['name' => 'teacher']);
         Role::firstOrCreate(['name' => 'parent']);
@@ -31,7 +30,7 @@ class RegistrationTest extends TestCase
         });
     }
 
-    #[Test] // 🟢 التعديل الثاني: استخدام Attribute بدلاً من التعليق
+    #[Test]
     public function a_student_can_register_successfully_and_get_a_wallet()
     {
         $payload = [

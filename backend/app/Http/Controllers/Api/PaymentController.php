@@ -33,7 +33,7 @@ class PaymentController extends Controller
         $amountInHalalas = (int) round($amount * 100);
 
         try {
-            // 🟢 تجهيز رابط الواجهة الأمامية مع رابط احتياطي للحماية
+            // تجهيز رابط الواجهة الأمامية مع رابط احتياطي للحماية
             $frontendUrl = (string) (config('app.frontend_url') ?: config('services.moyasar.frontend_url', 'http://localhost:3000'));
             // التأكد من إزالة أي / زائدة في نهاية الرابط
             $frontendUrl = rtrim($frontendUrl, '/');
@@ -45,7 +45,6 @@ class PaymentController extends Controller
                 'amount' => $amountInHalalas,
                 'currency' => 'SAR',
                 'description' => 'شحن المحفظة - '.$user->name,
-                // 🟢 استخدام المتغير المحمي
                 'success_url' => $frontendUrl.'/dashboard/top-up/success',
                 'back_url' => $frontendUrl.'/dashboard/top-up',
                 'metadata' => [

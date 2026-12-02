@@ -46,7 +46,7 @@ class ParentController extends Controller
                 'name' => $request->name,
                 'email' => $request->email,
                 'password' => Hash::make($request->password),
-                'parent_id' => $user->id, // تم التعديل هنا لتجاوز تحذير VS Code
+                'parent_id' => $user->id,
                 'is_active' => true,
             ]);
 

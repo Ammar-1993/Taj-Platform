@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Storage;
 class ProfileController extends Controller
 {
     // ==========================================
-    // 🟢 1. جلب بيانات الملف الشخصي الحالي للمعلم
+    // 1. جلب بيانات الملف الشخصي الحالي للمعلم
     // ==========================================
     public function getTeacherProfile(Request $request): JsonResponse
     {
@@ -32,7 +32,7 @@ class ProfileController extends Controller
     }
 
     // ==========================================
-    // 🟢 2. استكمال بيانات المعلم ورفع المستندات (الكود المحدث)
+    // 2. استكمال بيانات المعلم ورفع المستندات
     // ==========================================
     public function completeTeacherProfile(Request $request): JsonResponse
     {
@@ -97,7 +97,7 @@ class ProfileController extends Controller
     }
 
     // ==========================================
-    // 🔵 3. استكمال بيانات الطالب (الكود القديم الخاص بك كما هو)
+    // 3. استكمال بيانات الطالب
     // ==========================================
     public function completeStudentProfile(Request $request): JsonResponse
     {

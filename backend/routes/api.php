@@ -35,7 +35,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:6,1');
         Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:6,1');
 
-        // 🟢 التعديل الأمني هنا: إضافة throttle:login لتقييد محاولات الدخول الخاطئة
+        // تقييد محاولات تسجيل الدخول الفاشلة عبر المحدد المخصص throttle:login
         Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
     });
 

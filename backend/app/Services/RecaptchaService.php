@@ -12,7 +12,7 @@ class RecaptchaService
      */
     public function verify(?string $token, ?string $ip = null, ?string $expectedAction = null): bool
     {
-        // 🟢 التعديل: السماح بالتسجيل بدون توكن في البيئة المحلية لتسهيل التطوير
+        // السماح بالتسجيل بدون توكن في البيئة المحلية لتسهيل التطوير
         if (empty($token)) {
             return app()->environment('local');
         }

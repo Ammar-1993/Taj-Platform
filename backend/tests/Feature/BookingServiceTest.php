@@ -174,11 +174,11 @@ class BookingServiceTest extends TestCase
         $student->studentProfile()->create(['grade_level_id' => $grade->id]);
         $this->walletService->processTransaction($student, 500.00, 'deposit', 'شحن');
 
-        // 👈 الحل الجذري: إنشاء معلم حقيقي في قاعدة البيانات
+        // إنشاء معلم في قاعدة البيانات لربط الموعد به
         $teacher = User::create(['name' => 'معلم للاختبار', 'email' => 't2@taj.com', 'phone' => '4', 'password' => '123']);
 
         $slot = TeacherSlot::create([
-            'teacher_id' => $teacher->id, // 👈 استخدام المعرف الحقيقي بدلاً من 999
+            'teacher_id' => $teacher->id,
             'slot_date' => now()->addDay(),
             'start_time' => '10:00:00',
             'end_time' => '11:00:00',

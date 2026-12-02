@@ -94,7 +94,7 @@ class PayoutRequestResource extends Resource
             ])
             ->actions([
                 Tables\Actions\ActionGroup::make([
-                    // 🟢 1. زر الاعتماد (موافقة مبدئية)
+                    // 1. زر الاعتماد (موافقة مبدئية)
                     Action::make('approve')
                         ->label('اعتماد')
                         ->icon('heroicon-o-check-circle')
@@ -119,7 +119,7 @@ class PayoutRequestResource extends Resource
                             }
                         }),
 
-                    // 🟢 2. زر تم التحويل (إغلاق الطلب وإرسال إشعار) - ✨ محدث
+                    // 2. زر تم التحويل (إغلاق الطلب وإرسال إشعار)
                     Action::make('transfer')
                         ->label('تم التحويل البنكي')
                         ->icon('heroicon-o-currency-dollar')
@@ -146,7 +146,7 @@ class PayoutRequestResource extends Resource
                             }
                         }),
 
-                    // 🔴 3. زر الرفض (وإرجاع المال الفعلي)
+                    // 3. زر الرفض (وإرجاع المال الفعلي)
                     Action::make('reject')
                         ->label('رفض وإرجاع الرصيد')
                         ->icon('heroicon-o-x-circle')
@@ -179,7 +179,7 @@ class PayoutRequestResource extends Resource
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    // 🚀 4. الإجراء الجماعي للمحاسبين (تحويل مجموعة طلبات دفعة واحدة) - ✨ جديد
+                    // 4. الإجراء الجماعي للمحاسبين (تحويل مجموعة طلبات دفعة واحدة)
                     Tables\Actions\BulkAction::make('markAsTransferredBulk')
                         ->label('تحديد كـ "تم التحويل"')
                         ->icon('heroicon-o-currency-dollar')

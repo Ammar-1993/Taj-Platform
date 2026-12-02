@@ -14,7 +14,7 @@ return new class extends Migration
             $table->foreignId('booking_id')->unique()->constrained()->cascadeOnDelete();
             $table->foreignId('student_id')->constrained('users')->cascadeOnDelete();
             $table->foreignId('teacher_id')->constrained('users')->cascadeOnDelete();
-            $table->unsignedTinyInteger('rating'); // ممتاز، تم التعديل لمنع القيم السالبة
+            $table->unsignedTinyInteger('rating');
             $table->text('comment')->nullable();
             $table->boolean('is_published')->default(false);
             $table->timestamps();

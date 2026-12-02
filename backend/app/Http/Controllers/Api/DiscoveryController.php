@@ -132,7 +132,7 @@ class DiscoveryController extends Controller
                 $query->where('users.name', 'like', '%'.$request->search.'%');
             }
 
-            // 🟢 التحديث الجديد: الفلترة والترتيب حسب التقييم
+            // الفلترة والترتيب حسب التقييم الأعلى
             if ($request->has('sort_by') && $request->sort_by === 'rating_desc') {
                 // نربط جدول الملف الشخصي لكي نتمكن من الترتيب بناءً على عمود average_rating
                 $query->join('teacher_profiles', 'users.id', '=', 'teacher_profiles.user_id')
