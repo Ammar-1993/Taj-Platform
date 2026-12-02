@@ -33,7 +33,7 @@ RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 # تثبيت التبعيات الأساسية لتشغيل خادم الويب فقط دون أدوات البناء
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-       nginx supervisor ca-certificates zip unzip git \
+       nginx supervisor ca-certificates zip unzip \
        libzip-dev libicu-dev libonig-dev libxml2-dev zlib1g-dev \
        libpng-dev libfreetype6-dev libjpeg62-turbo-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \

@@ -24,9 +24,10 @@ services:
       - "host.docker.internal:host-gateway"
     networks:
       - taj-net
-      - job-platform_default
+      - shared_db_network
     depends_on:
-      - taj_redis
+      taj_redis:
+        condition: service_healthy
     logging: *default-logging
     deploy:
       resources:
@@ -45,10 +46,12 @@ services:
       - "host.docker.internal:host-gateway"
     networks:
       - taj-net
-      - job-platform_default
+      - shared_db_network
     depends_on:
-      - taj_admin_web
-      - taj_redis
+      taj_admin_web:
+        condition: service_started
+      taj_redis:
+        condition: service_healthy
     logging: *default-logging
     deploy:
       resources:
@@ -70,8 +73,10 @@ services:
     networks:
       - taj-net
     depends_on:
-      - taj_admin_web
-      - taj_redis
+      taj_admin_web:
+        condition: service_started
+      taj_redis:
+        condition: service_healthy
     logging: *default-logging
     deploy:
       resources:
@@ -88,6 +93,11 @@ services:
     volumes:
       - taj_redis_data:/data
     command: redis-server --maxmemory 128mb --maxmemory-policy volatile-lru --appendonly yes --appendfsync everysec --save "" --tcp-keepalive 60 --timeout 0
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - taj-net
     logging: *default-logging
@@ -99,7 +109,8 @@ services:
 networks:
   taj-net:
     driver: bridge
-  job-platform_default:
+  shared_db_network:
+    name: ${SHARED_DB_NETWORK:-job-platform_default}
     external: true
 
 volumes:
