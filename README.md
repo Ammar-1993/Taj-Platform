@@ -25,7 +25,7 @@
 
 ## Overview
 
-**Taj Platform** connects students and parents across the MENA region with KYC-verified teachers for live, browser-based 1-on-1 lessons. It combines a decoupled **Next.js 15.3** (App Router) storefront and dashboard with a **Laravel 12** REST API, **Filament v3** admin governance panel, **Laravel Reverb** WebSockets, direct-to-cloud **Agora RTC/RTM + Netless Whiteboard** virtual classrooms, and an escrow-backed **Moyasar** wallet ledger.
+**Taj Platform** connects students and parents in the Middle East region with KYC-verified teachers for live, browser-based 1-on-1 lessons. It combines a decoupled **Next.js 15.3** (App Router) storefront and dashboard with a **Laravel 12** REST API, **Filament v3** admin governance panel, **Laravel Reverb** WebSockets, direct-to-cloud **Agora RTC/RTM + Netless Whiteboard** virtual classrooms, and an escrow-backed **Moyasar** wallet ledger.
 
 | Layer | Technologies |
 | :--- | :--- |
