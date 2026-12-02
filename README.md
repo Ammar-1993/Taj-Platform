@@ -23,7 +23,7 @@
 
 ---
 
-## Overview & Live Architecture
+## Overview
 
 **Taj Platform** connects students and parents across the MENA region with KYC-verified teachers for live, browser-based 1-on-1 lessons. It combines a decoupled **Next.js 15.3** (App Router) storefront and dashboard with a **Laravel 12** REST API, **Filament v3** admin governance panel, **Laravel Reverb** WebSockets, direct-to-cloud **Agora RTC/RTM + Netless Whiteboard** virtual classrooms, and an escrow-backed **Moyasar** wallet ledger.
 
@@ -34,6 +34,130 @@
 | **Data & Real-Time** | MySQL 8.0, Redis 7 (Tagged Cache + Queues), Laravel Reverb (WebSockets) |
 | **Virtual Classroom** | Agora RTC / RTM (direct browser-to-cloud media), Netless Interactive Whiteboard |
 | **Payments, AI & Ops** | Moyasar Payment Gateway, OpenAI `gpt-4o-mini` (Support & Session Summaries), Cloudflare R2, Sentry APM |
+
+---
+
+## 🏗️ System Architecture
+
+The platform operates on a high-performance decoupled monorepo architecture engineered for sub-second page loads, real-time media isolation, and financial integrity:
+
+1. **Edge-Driven Presentation Layer**: Next.js 15.3 App Router & React 19.3 on Vercel combines **Edge React Server Components (RSC)** with multi-tier SWR caching (300s–600s with on-demand tag revalidation) for instant catalog rendering and dynamic OpenGraph SEO, alongside rich client-side state (TanStack Query) for authenticated interactive workflows.
+2. **Direct-to-Cloud Real-Time Media (Zero Server Load)**: The virtual classroom (adaptive HD video, isolated screen sharing, and interactive Netless whiteboard) connects **directly, browser-to-cloud**, via Agora SD-RTN and Netless CDN — keeping the backend API 100% free of heavy media traffic and CPU load.
+3. **Async Queue & WebRTC Token Pre-Provisioning**: A background Redis queue worker (`ProvisionVirtualClassroom`) pre-provisions whiteboard rooms and pre-generates Agora RTC/RTM tokens ahead of time, ensuring `< 1ms` instantaneous cold-join cache hits.
+4. **ACID Financial Ledger & Escrow Economy**: MySQL 8.0 handles overdraft-proof wallet transactions and slot bookings with row-level locks (`lockForUpdate()`) and composite indexing (`idx_bookings_booked_by_status_date`), safely holding funds in escrow until lesson completion (80% teacher / 20% platform revenue split).
+5. **Zero-Egress Cloud Storage & Isolated KYC Privacy**: Cloudflare R2 Object Storage (via S3-compatible API & `league/flysystem-aws-s3-v3`) hosts and streams public user profile avatars through Cloudflare's global edge network with zero egress bandwidth fees. Meanwhile, sensitive teacher KYC credentials (national ID & degrees) are isolated on a dedicated private storage disk (`kyc` / `app/private/kyc`) with attribute serialization masking (`$hidden`), fail-closed ephemeral presigned URLs, and zero direct web exposure.
+6. **Administrative Governance & Operations**: A fully localized FilamentPHP v3 dashboard empowers platform administrators with dynamic avatar customization, teacher KYC audits (national ID & degrees), dispute adjudication, abandoned booking resolution, and automated bank payout reconciliation.
+7. **Multi-Tier Tagged Invalidation & Cloud Security**: Redis 7 cache tags with automated Eloquent lifecycle hooks (`saved`, `deleted`), Moyasar HMAC-signed webhooks, Google reCAPTCHA v3 bot protection, and full-stack Sentry APM observability.
+8. **AI Guidance & Session Intelligence Engine**: OpenAI `gpt-4o-mini` integration with domain knowledge grounding ([`SupportKnowledgeBase`](backend/app/Services/SupportKnowledgeBase.php)), rate-limited REST API (`POST /api/v1/support/chat` with `throttle:15,1`), automated session summary generation, interactive quiz auto-grading, and dual human support escalation (configurable WhatsApp & Support Ticket `/dashboard/support`).
+
+```mermaid
+flowchart TB
+    %% ─────────────────────────────────────────────────────────────
+    %% 1. USERS & ROLES
+    %% ─────────────────────────────────────────────────────────────
+    subgraph Actors ["1. Users & Roles (Arabic RTL)"]
+        direction LR
+        Users(["👥 Students, Parents & Teachers"])
+        Admin(["🛡️ Platform Admin"])
+    end
+
+    %% ─────────────────────────────────────────────────────────────
+    %% 2. FRONTEND & REAL-TIME MEDIA EDGE
+    %% ─────────────────────────────────────────────────────────────
+    subgraph EdgeTier ["2. Presentation & Direct Media Edge"]
+        direction LR
+        Frontend["🖥️ Next.js 15.3 Web App (Edge RSC • React 19.3)"]
+
+        subgraph MediaCloud ["🎥 Direct Browser-to-Cloud Media (Zero Backend Load)"]
+            direction TB
+            Agora["📹 Agora RTC / RTM (HD Video & Screen Share)"]
+            Netless["🎨 Netless Cloud (Collaborative Whiteboard)"]
+        end
+    end
+
+    %% ─────────────────────────────────────────────────────────────
+    %% 3. CORE BACKEND ECOSYSTEM (DOCKER)
+    %% ─────────────────────────────────────────────────────────────
+    subgraph BackendTier ["3. Taj Docker Backend Ecosystem (taj-net)"]
+        direction TB
+        API["⚙️ Laravel 12 REST API & Filament v3 Admin"]
+        Reverb["⚡ Laravel Reverb (WebSockets Server)"]
+        MySQL[("🐬 MySQL 8.0 (ACID Escrow Ledger)")]
+        Redis[("⚡ Redis 7 (Tagged Cache & Job Queue)")]
+        Worker["🔄 Queue Worker (Token Pre-Provisioning & Async Jobs)"]
+    end
+
+    %% ─────────────────────────────────────────────────────────────
+    %% 4. EXTERNAL CLOUD & AI SERVICES
+    %% ─────────────────────────────────────────────────────────────
+    subgraph CloudTier ["4. External Cloud, Payments & AI"]
+        direction LR
+        Moyasar["💳 Moyasar Gateway (Mada, Visa, Apple Pay)"]
+        Storage["☁️ Cloudflare R2 Avatars & Private KYC Disk"]
+        OpenAI["🧠 OpenAI gpt-4o-mini (AI Assistant, Summaries & Quizzes)"]
+        Security["🛡️ reCAPTCHA v3 & Sentry APM"]
+    end
+
+    %% ── 1. USER INGRESS ──
+    Users -->|HTTPS| Frontend
+    Admin -->|HTTPS Admin Panel| API
+
+    %% ── 2. DIRECT MEDIA STREAMS (BROWSER-TO-CLOUD) ──
+    Frontend <-->|"Direct WebRTC"| Agora
+    Frontend <-->|"Direct WebSocket"| Netless
+
+    %% ── 3. FRONTEND TO BACKEND GATEWAY ──
+    Frontend -->|REST API v1 + Sanctum| API
+    Frontend <-->|Real-Time Events| Reverb
+
+    %% ── 4. INTERNAL BACKEND & ASYNC WORKFLOWS ──
+    API -->|Broadcast Events| Reverb
+    API <-->|Pessimistic Locks & ACID| MySQL
+    API <-->|Tagged Cache & Dispatch| Redis
+    Redis <-->|Pre-Sign Tokens & Poll Jobs| Worker
+    Worker -->|Update Session State| MySQL
+
+    %% ── 5. EXTERNAL CLOUD INTEGRATIONS ──
+    API <-->|Invoices & HMAC Webhooks| Moyasar
+    API <-->|Edge CDN & Signed KYC| Storage
+    API -.->|Bot Check & Telemetry| Security
+    Frontend -.->|reCAPTCHA & Sentry Tunnel| Security
+    API -->|24/7 SSE Support Chat| OpenAI
+    Worker -->|Session Summaries & Quizzes| OpenAI
+
+    %% ── VISUAL STYLING ──
+    classDef actor fill:#0f172a,stroke:#38bdf8,stroke-width:2px,color:#f8fafc;
+    classDef frontend fill:#022c22,stroke:#10b981,stroke-width:2px,color:#f8fafc;
+    classDef media fill:#064e3b,stroke:#34d399,stroke-width:2px,color:#f8fafc;
+    classDef gateway fill:#1e1b4b,stroke:#818cf8,stroke-width:2px,color:#f8fafc;
+    classDef data fill:#042f2e,stroke:#14b8a6,stroke-width:2px,color:#f8fafc;
+    classDef redis fill:#450a0a,stroke:#ef4444,stroke-width:2px,color:#f8fafc;
+    classDef worker fill:#1c1917,stroke:#f59e0b,stroke-width:2px,color:#f8fafc;
+    classDef cloud fill:#18181b,stroke:#a1a1aa,stroke-width:1.5px,stroke-dasharray: 4 4,color:#f8fafc;
+    classDef ai fill:#0c2a4a,stroke:#38bdf8,stroke-width:2px,color:#f8fafc;
+
+    class Users,Admin actor;
+    class Frontend frontend;
+    class Agora,Netless media;
+    class API,Reverb gateway;
+    class MySQL data;
+    class Redis redis;
+    class Worker worker;
+    class Moyasar,Storage,Security cloud;
+    class OpenAI ai;
+```
+
+### 📋 Architecture & Data Flow Key
+
+| Layer / Tier | Primary Technologies | Architectural Role & Implementation Details |
+| :--- | :--- | :--- |
+| **0. External Actors & Roles** | RBAC (Student, Teacher, Parent, Admin) | Distinct personas partitioned by Spatie RBAC, accessing tailored functional portals and localized Arabic RTL interfaces. |
+| **1. Presentation & API Gateway Tier** | Next.js 15.3 App Router (React 19.3) & Laravel 12 API / Filament v3 / Laravel Reverb | Hybrid Edge architecture with React Server Components (RSC) and SWR caching on the frontend (`taj-frontend`); REST API v1 with Sanctum Bearer tokens and administrative KYC/dispute dashboard on the backend (`taj_admin_web`), paired with native high-throughput Laravel Reverb WebSockets (`taj_reverb` / port 8080) for instant event push (bookings, wallets, classroom presence). |
+| **2. Asynchronous Queue & Background Worker Tier** | Laravel Queue Worker (`taj_queue_worker` / Redis) | Dedicated background CLI daemon draining priority queues (`--queue=high,default,low`), executing `ProvisionVirtualClassroom` (`high`) to pre-generate Agora RTC/RTM tokens and whiteboard rooms ahead of time, processing escrow releases and refund dispatches (`default`), and generating AI session summaries and quizzes (`low`) via OpenAI. |
+| **3. Distributed State, Caching & Database Tier** | MySQL 8.0 (`taj_mysql`) & Redis 7 (`taj_redis`) | InnoDB ACID financial ledger with Read/Write connection splitting (`sticky: true`), composite indexing (`idx_bookings_booked_by_status_date`), and pessimistic row locking (`lockForUpdate()`), paired with tagged Redis caching (`Cache::tags()`), AOF disk persistence (`appendfsync everysec`), and eviction-proof financial queues via `volatile-lru`. |
+| **Cloud Object Storage & KYC Privacy** | Cloudflare R2 (`league/flysystem-aws-s3-v3`) & Private KYC Disk | S3-compatible cloud bucket streaming public user avatars with zero egress fees, paired with a dedicated private storage disk (`app/private/kyc`) isolating sensitive teacher KYC credentials (national IDs & degrees) via fail-closed ephemeral HMAC-signed URLs. |
+| **Real-Time Media Cloud (Zero Server Load)** | Agora SD-RTN (RTC/RTM) & Netless Cloud | **Direct browser-to-cloud streams**: Real-time 720p/120p simulcast video, independent screen sharing channel (`UID + 1_000_000_000`), WebSocket signaling, and collaborative vector whiteboard canvas. |
+| **Cloud SaaS & Security Integrations** | Moyasar + Google reCAPTCHA v3 + Sentry + OpenAI | Saudi-compliant payment escrow with HMAC-SHA256 signed webhooks, Google reCAPTCHA v3 bot protection, full-stack Sentry APM with first-party `/monitoring` tunneling and automated production source maps, and OpenAI `gpt-4o-mini` for 24/7 SSE-streamed grounded support chat, post-lesson summaries, and auto-graded quizzes. |
 
 ---
 
@@ -92,3 +216,26 @@ docker compose exec laravel.test ./vendor/bin/pint --test
 
 - **[Full Technical Guide, Architecture Diagrams & Benchmarks](docs/TECHNICAL_GUIDE.md)** — Deep-dive system architecture, role sequence diagrams, performance benchmarks, API specs, and release notes.
 - **[Sentry APM & Error Tracking Setup](SENTRY_SETUP.md)** — Backend & Frontend Sentry configuration and monitoring guide.
+
+---
+
+## 👤 Author
+
+<div align="center">
+  <p>Architected & Engineered with ❤️ by <b>Eng. Ammar Al-Najjar (م. عمار النجار)</b></p>
+
+  <p>
+    <a href="mailto:ammaralnggar@gmail.com">
+      <img src="https://img.shields.io/badge/Call_me_on_Email-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Email">
+    </a>
+    <a href="https://wa.me/967714294340">
+      <img src="https://img.shields.io/badge/Call_me_on_WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp">
+    </a>
+    <a href="https://ammar1993.vercel.app/">
+      <img src="https://img.shields.io/badge/Visit_My_Portfolio-3E7FFF?style=for-the-badge&logo=google-chrome&logoColor=white" alt="Portfolio">
+    </a>
+  </p>
+  <div align="center">
+    <sub>All rights reserved © 2026 Engineer Ammar Al-Najjar</sub>
+  </div>
+</div>
