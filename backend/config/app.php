@@ -68,6 +68,8 @@ return [
 
     'frontend_url' => env('FRONTEND_URL'),
 
+    'trusted_proxies' => env('TRUSTED_PROXIES', '*'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

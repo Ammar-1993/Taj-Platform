@@ -17,7 +17,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
-class Phase2BookingAuthorizationTest extends TestCase
+class BookingAuthorizationTest extends TestCase
 {
     use RefreshDatabase;
 

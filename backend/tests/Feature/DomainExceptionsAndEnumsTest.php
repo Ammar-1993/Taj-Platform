@@ -25,7 +25,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
-class Phase5EnumsAndDomainExceptionsTest extends TestCase
+class DomainExceptionsAndEnumsTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -143,7 +143,7 @@ class Phase5EnumsAndDomainExceptionsTest extends TestCase
             'discount_amount' => 0.00,
             'net_paid' => 100.00,
             'status' => 'scheduled',
-            'agora_channel' => 'taj_phase5_test',
+            'agora_channel' => 'taj_domain_enum_test',
         ]);
 
         try {

@@ -335,7 +335,7 @@ class PaymentController extends Controller
 
     private function moyasarGet(string $path)
     {
-        return Http::withHeaders([
+        return Http::timeout(15)->withHeaders([
             'Authorization' => 'Basic '.base64_encode(config('services.moyasar.secret_key').':'),
         ])->get('https://api.moyasar.com/v1/'.$path);
     }

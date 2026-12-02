@@ -13,6 +13,7 @@ use App\Notifications\PayoutApprovedNotification;
 use App\Notifications\PayoutProcessedNotification;
 use App\Notifications\PayoutRejectedNotification;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class PayoutService
 {
@@ -96,7 +97,11 @@ class PayoutService
             $lockedPayout->update(['status' => PayoutStatus::APPROVED->value]);
 
             DB::afterCommit(static function () use ($lockedPayout): void {
-                $lockedPayout->user->notify(new PayoutApprovedNotification($lockedPayout));
+                try {
+                    $lockedPayout->user->notify(new PayoutApprovedNotification($lockedPayout));
+                } catch (\Throwable $e) {
+                    Log::warning("Failed to send PayoutApprovedNotification for payout #{$lockedPayout->id}: ".$e->getMessage());
+                }
             });
 
             return $lockedPayout;
@@ -147,7 +152,11 @@ class PayoutService
             );
 
             DB::afterCommit(static function () use ($lockedPayout, $adminNotes): void {
-                $lockedPayout->user->notify(new PayoutRejectedNotification($lockedPayout, $adminNotes));
+                try {
+                    $lockedPayout->user->notify(new PayoutRejectedNotification($lockedPayout, $adminNotes));
+                } catch (\Throwable $e) {
+                    Log::warning("Failed to send PayoutRejectedNotification for payout #{$lockedPayout->id}: ".$e->getMessage());
+                }
             });
 
             return $lockedPayout;
@@ -182,7 +191,11 @@ class PayoutService
             ]);
 
             DB::afterCommit(static function () use ($lockedPayout): void {
-                $lockedPayout->user->notify(new PayoutProcessedNotification($lockedPayout));
+                try {
+                    $lockedPayout->user->notify(new PayoutProcessedNotification($lockedPayout));
+                } catch (\Throwable $e) {
+                    Log::warning("Failed to send PayoutProcessedNotification for payout #{$lockedPayout->id}: ".$e->getMessage());
+                }
             });
 
             return $lockedPayout;

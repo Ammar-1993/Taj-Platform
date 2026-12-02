@@ -6,9 +6,11 @@ use App\Models\Booking;
 use App\Models\GradeLevel;
 use App\Models\TeacherSlot;
 use App\Models\User;
+use App\Services\BookingService;
 use App\Services\WalletService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use RuntimeException;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -258,5 +260,47 @@ class BookingLifecycleTest extends TestCase
         $response->assertStatus(400)
             ->assertJsonPath('status', 'error')
             ->assertJsonPath('message', 'هذه الحصة معلقة لدى الإدارة للمراجعة ولا يمكن إلغاؤها.');
+    }
+
+    public function test_unexpected_infrastructure_errors_in_booking_endpoints_return_500_without_leaking_details(): void
+    {
+        config(['app.debug' => false]);
+
+        $availableSlot = TeacherSlot::create([
+            'teacher_id' => $this->teacher->id,
+            'slot_date' => now()->addDays(2)->toDateString(),
+            'start_time' => '15:00:00',
+            'end_time' => '16:00:00',
+            'status' => 'available',
+        ]);
+
+        $mock = $this->mock(BookingService::class);
+        $mock->shouldReceive('createBooking')
+            ->once()
+            ->andThrow(new RuntimeException('SQLSTATE[HY000]: Secret SQL store error'));
+        $mock->shouldReceive('completeBooking')
+            ->once()
+            ->andThrow(new RuntimeException('SQLSTATE[HY000]: Secret SQL complete error'));
+        $mock->shouldReceive('cancelBooking')
+            ->once()
+            ->andThrow(new RuntimeException('SQLSTATE[HY000]: Secret SQL cancel error'));
+
+        $this->actingAs($this->student)
+            ->postJson('/api/v1/bookings', ['teacher_slot_id' => $availableSlot->id])
+            ->assertStatus(500)
+            ->assertJsonPath('message', 'Server Error')
+            ->assertDontSee('Secret SQL store error');
+
+        $this->actingAs($this->teacher)
+            ->patchJson("/api/v1/bookings/{$this->booking->id}/complete")
+            ->assertStatus(500)
+            ->assertJsonPath('message', 'Server Error')
+            ->assertDontSee('Secret SQL complete error');
+
+        $this->actingAs($this->teacher)
+            ->patchJson("/api/v1/bookings/{$this->booking->id}/cancel")
+            ->assertStatus(500)
+            ->assertJsonPath('message', 'Server Error')
+            ->assertDontSee('Secret SQL cancel error');
     }
 }

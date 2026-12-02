@@ -17,7 +17,7 @@ class RecaptchaService
             return app()->environment('local');
         }
 
-        $secret = config('services.recaptcha.secret') ?: env('RECAPTCHA_SECRET_KEY');
+        $secret = config('services.recaptcha.secret');
 
         if (empty($secret)) {
             Log::warning('reCAPTCHA secret key is not configured.');

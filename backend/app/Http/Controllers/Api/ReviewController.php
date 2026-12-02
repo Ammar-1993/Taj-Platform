@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Exceptions\DomainException;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\ReviewService;
-use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -43,11 +43,11 @@ class ReviewController extends Controller
                 'data' => $review,
             ]);
 
-        } catch (Exception $e) {
+        } catch (DomainException $e) {
             return response()->json([
                 'status' => 'error',
                 'message' => $e->getMessage(),
-            ], 400); // 400 Bad Request if logic fails
+            ], $e->statusCode());
         }
     }
 }

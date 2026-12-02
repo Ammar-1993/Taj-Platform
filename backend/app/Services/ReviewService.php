@@ -2,11 +2,11 @@
 
 namespace App\Services;
 
+use App\Exceptions\DomainException;
 use App\Models\Booking;
 use App\Models\Review;
 use App\Models\TeacherProfile;
 use App\Models\User;
-use Exception;
 use Illuminate\Support\Facades\DB;
 
 class ReviewService
@@ -14,7 +14,7 @@ class ReviewService
     /**
      * Submit a review for a completed booking and mathematically update the teacher's rating inside an atomic transaction.
      *
-     * @throws Exception
+     * @throws DomainException
      */
     public function submitReview(User $user, int $bookingId, int $rating, ?string $comment = null): Review
     {
@@ -25,15 +25,15 @@ class ReviewService
             })->first();
 
         if (! $booking) {
-            throw new Exception('عفواً، سِجل الحجز هذا غير موجود أو لا تملك صلاحية تقييمه.');
+            throw new DomainException('عفواً، سِجل الحجز هذا غير موجود أو لا تملك صلاحية تقييمه.');
         }
 
         if ($booking->status !== 'completed') {
-            throw new Exception('لا يمكن تقييم حصة لم تكتمل بعد.');
+            throw new DomainException('لا يمكن تقييم حصة لم تكتمل بعد.');
         }
 
         if ($booking->review()->exists()) {
-            throw new Exception('لقد قمت بتقييم هذه الحصة مسبقاً.');
+            throw new DomainException('لقد قمت بتقييم هذه الحصة مسبقاً.');
         }
 
         // 2. Execute Atomic DB Transaction
