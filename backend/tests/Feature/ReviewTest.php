@@ -130,6 +130,41 @@ class ReviewTest extends TestCase
         $response->assertStatus(400);
     }
 
+    public function test_duplicate_review_submission_does_not_corrupt_teacher_rating_metrics(): void
+    {
+        $firstResponse = $this->actingAs($this->student)
+            ->postJson('/api/v1/reviews', [
+                'booking_id' => $this->booking->id,
+                'rating' => 5,
+                'comment' => 'First review',
+            ]);
+
+        $firstResponse->assertStatus(200);
+
+        $duplicateResponse = $this->actingAs($this->student)
+            ->postJson('/api/v1/reviews', [
+                'booking_id' => $this->booking->id,
+                'rating' => 1,
+                'comment' => 'Duplicate attempt',
+            ]);
+
+        $duplicateResponse->assertStatus(400)
+            ->assertJson([
+                'status' => 'error',
+                'message' => 'لقد قمت بتقييم هذه الحصة مسبقاً.',
+            ]);
+
+        $this->assertDatabaseCount('reviews', 1);
+        $this->assertDatabaseHas('reviews', [
+            'booking_id' => $this->booking->id,
+            'rating' => 5,
+        ]);
+
+        $profile = TeacherProfile::where('user_id', $this->teacher->id)->firstOrFail();
+        $this->assertSame(1, $profile->reviews_count);
+        $this->assertEquals(5.0, (float) $profile->average_rating);
+    }
+
     public function test_unexpected_infrastructure_error_on_review_store_returns_500_without_leaking_details(): void
     {
         config(['app.debug' => false]);

@@ -9,7 +9,9 @@ use App\Models\Subject;
 use App\Models\TeacherSlot;
 use App\Models\User;
 use App\Services\ReviewService;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class ReviewServiceUnitTest extends TestCase
@@ -155,5 +157,70 @@ class ReviewServiceUnitTest extends TestCase
 
         $service = new ReviewService;
         $service->submitReview($student, $booking->id, 4, 'Again');
+    }
+
+    public function test_unique_constraint_race_is_converted_to_domain_exception_without_corrupting_metrics(): void
+    {
+        $subject = Subject::factory()->create(['name' => 'Physics']);
+
+        $teacher = User::factory()->create();
+        $student = User::factory()->create();
+
+        $teacher->teacherProfile()->create([
+            'subject_id' => $subject->id,
+            'average_rating' => 4.0,
+            'reviews_count' => 1,
+            'is_verified' => true,
+        ]);
+
+        $slot = TeacherSlot::factory()->create([
+            'teacher_id' => $teacher->id,
+            'status' => 'booked',
+        ]);
+
+        $booking = Booking::factory()->create([
+            'student_id' => $student->id,
+            'teacher_id' => $teacher->id,
+            'booked_by_id' => $student->id,
+            'teacher_slot_id' => $slot->id,
+            'status' => 'completed',
+        ]);
+
+        $injected = false;
+        Review::creating(function () use ($booking, $student, $teacher, &$injected) {
+            if (! $injected) {
+                $injected = true;
+                DB::table('reviews')->insert([
+                    'booking_id' => $booking->id,
+                    'student_id' => $student->id,
+                    'teacher_id' => $teacher->id,
+                    'rating' => 5,
+                    'comment' => 'Concurrent winner',
+                    'is_published' => true,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+        });
+
+        try {
+            $service = new ReviewService;
+
+            try {
+                $service->submitReview($student, $booking->id, 1, 'Concurrent loser');
+                $this->fail('Expected DomainException on duplicate booking_id unique constraint violation.');
+            } catch (DomainException $e) {
+                $this->assertSame('لقد قمت بتقييم هذه الحصة مسبقاً.', $e->getMessage());
+                $this->assertSame(400, $e->statusCode());
+                $this->assertInstanceOf(UniqueConstraintViolationException::class, $e->getPrevious());
+            }
+        } finally {
+            Review::flushEventListeners();
+            Review::boot();
+        }
+
+        $profile = $teacher->teacherProfile->refresh();
+        $this->assertSame(1, $profile->reviews_count);
+        $this->assertEquals(4.0, (float) $profile->average_rating);
     }
 }
