@@ -230,4 +230,83 @@ class Phase3AfterCommitSideEffectsTest extends TestCase
         Notification::assertNothingSentTo($teacher, PayoutApprovedNotification::class);
         $this->assertEquals('pending', $payout->refresh()->status);
     }
+
+    #[Test]
+    public function create_booking_isolates_post_commit_failures_and_still_dispatches_classroom_provisioning(): void
+    {
+        Queue::fake([ProvisionVirtualClassroom::class]);
+
+        $grade = GradeLevel::create(['name' => 'ثانوي عزل', 'session_price' => 100.00, 'is_active' => true]);
+        $student = User::factory()->create();
+        $student->assignRole('student');
+        $student->studentProfile()->create(['grade_level_id' => $grade->id]);
+        app(WalletService::class)->processTransaction($student, 200.00, 'deposit', 'Initial');
+
+        $teacher = User::factory()->create();
+        $teacher->assignRole('teacher');
+        $slot = TeacherSlot::create([
+            'teacher_id' => $teacher->id,
+            'slot_date' => now()->addDay()->toDateString(),
+            'start_time' => '10:00:00',
+            'end_time' => '11:00:00',
+            'status' => 'available',
+        ]);
+
+        Notification::shouldReceive('send')
+            ->once()
+            ->andThrow(new RuntimeException('Simulated SMTP / Notification failure'));
+
+        Event::listen(BookingCreated::class, static function (): void {
+            throw new RuntimeException('Simulated Reverb broadcast disconnect');
+        });
+
+        $booking = app(BookingService::class)->createBooking($student, $slot->id);
+
+        $this->assertInstanceOf(Booking::class, $booking);
+        $this->assertDatabaseHas('bookings', [
+            'id' => $booking->id,
+            'status' => 'scheduled',
+        ]);
+        $this->assertEquals('booked', $slot->refresh()->status);
+        $this->assertEquals(100.00, (float) $student->wallet->fresh()->balance);
+        Queue::assertPushed(
+            ProvisionVirtualClassroom::class,
+            static fn (ProvisionVirtualClassroom $job): bool => $job->booking->id === $booking->id
+        );
+    }
+
+    #[Test]
+    public function wallet_and_payout_post_commit_failures_do_not_crash_committed_transactions(): void
+    {
+        Event::listen(WalletUpdated::class, static function (): void {
+            throw new RuntimeException('Simulated Reverb WebSocket outage');
+        });
+
+        $teacher = User::factory()->create();
+        $teacher->assignRole('teacher');
+
+        $tx = app(WalletService::class)->processTransaction($teacher, 300.00, 'deposit', 'Resilient topup');
+        $this->assertEquals(300.00, (float) $teacher->wallet->fresh()->balance);
+        $this->assertDatabaseHas('wallet_transactions', ['id' => $tx->id]);
+
+        $payout = PayoutRequest::create([
+            'user_id' => $teacher->id,
+            'amount' => 100.00,
+            'bank_name' => 'Al Rajhi',
+            'iban' => 'SA1234567890123456789012',
+            'status' => 'pending',
+        ]);
+
+        Notification::shouldReceive('send')
+            ->once()
+            ->andThrow(new RuntimeException('Simulated payout notification failure'));
+
+        $approved = app(PayoutService::class)->approvePayout($payout);
+
+        $this->assertSame('approved', $approved->status);
+        $this->assertDatabaseHas('payout_requests', [
+            'id' => $payout->id,
+            'status' => 'approved',
+        ]);
+    }
 }

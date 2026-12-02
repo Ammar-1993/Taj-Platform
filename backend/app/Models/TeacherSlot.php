@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class TeacherSlot extends Model
 {
@@ -37,14 +38,18 @@ class TeacherSlot extends Model
 
     public static function clearSlotCache(int $teacherId): void
     {
-        if (Cache::supportsTags()) {
-            Cache::tags(["teacher_{$teacherId}", 'slots'])->flush();
-            Cache::tags(["teacher_{$teacherId}", 'teacher_slots'])->flush();
-            Cache::tags(['teachers', 'discovery'])->flush();
-        } else {
-            Cache::forget("discovery:teacher:{$teacherId}:slots:".now()->toDateString());
-            Cache::forget("teacher_schedule:{$teacherId}:slots:".now()->toDateString());
-            Cache::forget("teacher:{$teacherId}:slots:".now()->toDateString());
+        try {
+            if (Cache::supportsTags()) {
+                Cache::tags(["teacher_{$teacherId}", 'slots'])->flush();
+                Cache::tags(["teacher_{$teacherId}", 'teacher_slots'])->flush();
+                Cache::tags(['teachers', 'discovery'])->flush();
+            } else {
+                Cache::forget("discovery:teacher:{$teacherId}:slots:".now()->toDateString());
+                Cache::forget("teacher_schedule:{$teacherId}:slots:".now()->toDateString());
+                Cache::forget("teacher:{$teacherId}:slots:".now()->toDateString());
+            }
+        } catch (\Throwable $e) {
+            Log::warning("Failed to clear slot caches for teacher #{$teacherId}: ".$e->getMessage());
         }
     }
 

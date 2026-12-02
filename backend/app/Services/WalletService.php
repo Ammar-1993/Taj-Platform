@@ -11,6 +11,7 @@ use App\Models\Wallet;
 use App\Models\WalletTransaction;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class WalletService
 {
@@ -75,7 +76,11 @@ class WalletService
 
             // بث حدث تحديث المحفظة لحظياً عبر WebSockets بعد التثبيت النهائي للمعاملة
             DB::afterCommit(static function () use ($user, $newBalance, $transaction): void {
-                event(new WalletUpdated($user, $newBalance, $transaction));
+                try {
+                    event(new WalletUpdated($user, $newBalance, $transaction));
+                } catch (\Throwable $e) {
+                    Log::warning("Failed to broadcast WalletUpdated for user #{$user->id}: ".$e->getMessage());
+                }
             });
 
             return $transaction;
@@ -144,7 +149,11 @@ class WalletService
                 $transaction->setRelation('wallet', $wallet);
 
                 DB::afterCommit(static function () use ($user, $newBalance, $transaction): void {
-                    event(new WalletUpdated($user, $newBalance, $transaction));
+                    try {
+                        event(new WalletUpdated($user, $newBalance, $transaction));
+                    } catch (\Throwable $e) {
+                        Log::warning("Failed to broadcast WalletUpdated for user #{$user->id}: ".$e->getMessage());
+                    }
                 });
 
                 return $transaction;

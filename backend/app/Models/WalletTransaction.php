@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class WalletTransaction extends Model
 {
@@ -47,8 +48,12 @@ class WalletTransaction extends Model
     {
         static::saved(function (WalletTransaction $transaction) {
             DB::afterCommit(static function (): void {
-                if (Cache::supportsTags()) {
-                    Cache::tags(['parent_dashboard'])->flush();
+                try {
+                    if (Cache::supportsTags()) {
+                        Cache::tags(['parent_dashboard'])->flush();
+                    }
+                } catch (\Throwable $e) {
+                    Log::warning('Failed to clear parent_dashboard cache after WalletTransaction save: '.$e->getMessage());
                 }
             });
         });
