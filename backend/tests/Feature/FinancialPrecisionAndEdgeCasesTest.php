@@ -22,7 +22,7 @@ use PHPUnit\Framework\Attributes\Test;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
-class Phase4FinancialPrecisionAndEdgeCasesTest extends TestCase
+class FinancialPrecisionAndEdgeCasesTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -338,8 +338,8 @@ class Phase4FinancialPrecisionAndEdgeCasesTest extends TestCase
             5025,
             'SAR',
             ['type' => 'wallet_topup', 'user_id' => $user->id],
-            'pay_phase4_1',
-            'inv_phase4_1',
+            'pay_reconcile_1',
+            'inv_reconcile_1',
             $user->id,
             'manual'
         );

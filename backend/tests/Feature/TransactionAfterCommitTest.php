@@ -26,7 +26,7 @@ use RuntimeException;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
-class Phase3AfterCommitSideEffectsTest extends TestCase
+class TransactionAfterCommitTest extends TestCase
 {
     use RefreshDatabase;
 

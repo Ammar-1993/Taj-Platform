@@ -11,7 +11,7 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use Tests\TestCase;
 
-class Phase1RoutingHardeningTest extends TestCase
+class ApiRoutingHardeningTest extends TestCase
 {
     use RefreshDatabase;
 
