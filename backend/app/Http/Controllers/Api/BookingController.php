@@ -153,8 +153,9 @@ class BookingController extends Controller
             $startTime = optional($booking->teacherSlot)->start_time ?? '00:00:00';
 
             if ($slotDate) {
+                $dateStr = $slotDate instanceof Carbon ? $slotDate->toDateString() : (string) $slotDate;
                 // دمج التاريخ والوقت للحصول على لحظة بدء الحصة الدقيقة
-                $sessionStart = Carbon::parse("{$slotDate} {$startTime}");
+                $sessionStart = Carbon::parse("{$dateStr} {$startTime}");
                 $hoursUntil = now()->diffInHours($sessionStart, absolute: false);
 
                 if ($hoursUntil < 24) {

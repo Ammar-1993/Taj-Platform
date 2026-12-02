@@ -6,6 +6,7 @@ use App\Models\TeacherSlot;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreBookingRequest extends FormRequest
 {
@@ -42,7 +43,7 @@ class StoreBookingRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'teacher_slot_id' => ['required', 'exists:teacher_slots,id'],
+            'teacher_slot_id' => ['required', Rule::exists('teacher_slots', 'id')->whereNull('deleted_at')],
             'promo_code' => ['nullable', 'string', 'exists:promo_codes,code'],
             'child_id' => ['nullable', 'exists:users,id'], // إضافة حقل الابن
         ];

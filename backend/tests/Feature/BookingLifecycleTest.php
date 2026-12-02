@@ -303,4 +303,26 @@ class BookingLifecycleTest extends TestCase
             ->assertJsonPath('message', 'Server Error')
             ->assertDontSee('Secret SQL cancel error');
     }
+
+    public function test_student_cancellation_enforces_24_hour_window_cleanly(): void
+    {
+        // $this->slot is 20 hours away (2026-10-13 14:00 -> 2026-10-14 10:00) => rejected with 422
+        $this->actingAs($this->student)
+            ->patchJson("/api/v1/bookings/{$this->booking->id}/cancel")
+            ->assertStatus(422)
+            ->assertJsonPath('message', 'لا يمكن إلغاء الحجز قبل أقل من 24 ساعة من موعد الحصة. يرجى التواصل مع المعلم.');
+
+        $this->assertSame('scheduled', $this->booking->refresh()->status);
+
+        // Move slot >= 24 hours ahead => student cancels cleanly and receives 100% refund
+        $this->slot->update(['slot_date' => now()->addDays(2)->toDateString()]);
+
+        $this->actingAs($this->student)
+            ->patchJson("/api/v1/bookings/{$this->booking->id}/cancel")
+            ->assertStatus(200)
+            ->assertJsonPath('status', 'success');
+
+        $this->assertSame('cancelled', $this->booking->refresh()->status);
+        $this->assertEquals(200.00, (float) $this->student->wallet->refresh()->balance);
+    }
 }

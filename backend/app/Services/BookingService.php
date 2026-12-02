@@ -365,7 +365,7 @@ class BookingService
     private function releaseFutureSlotIfApplicable(Booking $booking): void
     {
         $slotStart = $booking->getSessionStartTime();
-        if ($slotStart && $slotStart->isFuture()) {
+        if ($slotStart && $slotStart->isFuture() && ! $booking->teacherSlot?->trashed()) {
             $booking->teacherSlot?->update(['status' => 'available']);
         }
     }

@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Booking;
 use App\Models\TeacherSlot;
 use App\Models\User;
+use App\Support\BookingStatus;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -151,17 +153,46 @@ class TeacherSlotController extends Controller
             ], 403);
         }
 
-        $slot = TeacherSlot::where('teacher_id', $user->id)->findOrFail($id);
+        $result = DB::transaction(function () use ($user, $id): array {
+            $slot = TeacherSlot::where('teacher_id', $user->id)
+                ->lockForUpdate()
+                ->findOrFail($id);
 
-        // حماية: لا يمكن حذف موعد محجوز أو منتهي
-        if ($slot->status !== 'available') {
+            $hasActiveBooking = Booking::where('teacher_slot_id', $slot->id)
+                ->whereIn('status', [
+                    BookingStatus::PENDING_PAYMENT,
+                    BookingStatus::SCHEDULED,
+                    BookingStatus::IN_PROGRESS,
+                ])
+                ->exists();
+
+            // حماية: لا يمكن حذف موعد محجوز أو منتهي
+            if ($slot->status !== 'available' || $hasActiveBooking) {
+                return [
+                    'forbidden' => true,
+                    'message' => 'لا يمكن حذف هذا الموعد لأنه '.($slot->status === 'booked' || $hasActiveBooking ? 'محجوز من قبل طالب' : 'غير متاح').'.',
+                ];
+            }
+
+            $hasHistoricalBookings = Booking::withTrashed()
+                ->where('teacher_slot_id', $slot->id)
+                ->exists();
+
+            if ($hasHistoricalBookings) {
+                $slot->delete();
+            } else {
+                $slot->forceDelete();
+            }
+
+            return ['forbidden' => false];
+        });
+
+        if ($result['forbidden']) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'لا يمكن حذف هذا الموعد لأنه '.($slot->status === 'booked' ? 'محجوز من قبل طالب' : 'غير متاح').'.',
+                'message' => $result['message'],
             ], 403);
         }
-
-        $slot->delete();
 
         return response()->json([
             'status' => 'success',

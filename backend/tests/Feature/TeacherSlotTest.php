@@ -6,7 +6,9 @@ use App\Models\GradeLevel;
 use App\Models\Subject;
 use App\Models\TeacherSlot;
 use App\Models\User;
+use App\Services\WalletService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -222,5 +224,84 @@ class TeacherSlotTest extends TestCase
 
         $response->assertStatus(422)
             ->assertJsonFragment(['status' => 'error']);
+    }
+
+    public function test_teacher_can_delete_reopened_slot_after_cancelled_booking_while_preserving_booking_history(): void
+    {
+        Queue::fake();
+        Role::firstOrCreate(['name' => 'student']);
+
+        $grade = GradeLevel::firstOrFail();
+        $student = User::factory()->create();
+        $student->assignRole('student');
+        $student->studentProfile()->create(['grade_level_id' => $grade->id]);
+        app(WalletService::class)->processTransaction($student, 200.00, 'deposit', 'شحن للاختبار');
+
+        $slotDate = now()->addDays(3)->toDateString();
+        $slot = TeacherSlot::create([
+            'teacher_id' => $this->teacher->id,
+            'slot_date' => $slotDate,
+            'start_time' => '18:00:00',
+            'end_time' => '19:00:00',
+            'status' => 'available',
+        ]);
+
+        // 1. الطالب يحجز الموعد ثم يلغي الحجز قبل أكثر من 24 ساعة فيعود الموعد available
+        $bookingResponse = $this->actingAs($student)
+            ->postJson('/api/v1/bookings', ['teacher_slot_id' => $slot->id])
+            ->assertStatus(201);
+
+        $bookingId = $bookingResponse->json('data.id');
+
+        $this->actingAs($student)
+            ->patchJson("/api/v1/bookings/{$bookingId}/cancel")
+            ->assertStatus(200);
+
+        $this->assertSame('available', $slot->fresh()->status);
+
+        // 2. المعلم يحذف الموعد المتاح رغم ارتباطه بحجز ملغى سابق (بدون خطأ SQL 1451)
+        $this->actingAs($this->teacher)
+            ->deleteJson("/api/v1/teacher/slots/{$slot->id}")
+            ->assertStatus(200)
+            ->assertJson([
+                'status' => 'success',
+                'message' => 'تم حذف الموعد بنجاح.',
+            ]);
+
+        $this->assertSoftDeleted('teacher_slots', ['id' => $slot->id]);
+
+        // 3. الموعد يختفي من جدول المعلم ومن بحث الطلاب ويرفض الحجز عليه
+        $teacherSchedule = $this->actingAs($this->teacher)
+            ->getJson('/api/v1/teacher/slots')
+            ->assertStatus(200);
+        $this->assertEmpty($teacherSchedule->json('data'));
+
+        $discoverySlots = $this->getJson("/api/v1/discovery/teachers/{$this->teacher->id}/slots")
+            ->assertStatus(200);
+        $this->assertEmpty($discoverySlots->json('data'));
+
+        $this->actingAs($student)
+            ->postJson('/api/v1/bookings', ['teacher_slot_id' => $slot->id])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['teacher_slot_id']);
+
+        // 4. يستطيع المعلم إضافة موعد جديد في نفس الوقت دون تضارب مع السجل المحذوف ناعماً
+        $this->actingAs($this->teacher)
+            ->postJson('/api/v1/teacher/slots', [
+                'slot_date' => $slotDate,
+                'start_time' => '18:00',
+                'end_time' => '19:00',
+            ])
+            ->assertStatus(201);
+
+        // 5. سجل الحجز الملغى التاريخي يظل محتفظاً ببيانات وقت الموعد الأصلي كاملة
+        $bookingsHistory = $this->actingAs($student)
+            ->getJson('/api/v1/bookings?status=cancelled')
+            ->assertStatus(200);
+
+        $bookingsHistory->assertJsonPath('data.data.0.id', $bookingId)
+            ->assertJsonPath('data.data.0.teacher_slot.id', $slot->id)
+            ->assertJsonPath('data.data.0.teacher_slot.start_time', '18:00:00')
+            ->assertJsonPath('data.data.0.teacher_slot.end_time', '19:00:00');
     }
 }

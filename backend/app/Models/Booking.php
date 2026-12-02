@@ -132,7 +132,7 @@ class Booking extends Model
 
     public function teacherSlot(): BelongsTo
     {
-        return $this->belongsTo(TeacherSlot::class);
+        return $this->belongsTo(TeacherSlot::class)->withTrashed();
     }
 
     public function promoCode(): BelongsTo
