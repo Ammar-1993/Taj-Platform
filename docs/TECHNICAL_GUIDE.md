@@ -909,7 +909,7 @@ sequenceDiagram
 | **🛡️ Security**           | Next.js Edge Middleware + Sanctum tokens + Spatie RBAC + rate limiting |
 | **🧪 Backend Tests**      | 225 tests · 754 assertions (PHPUnit)                             |
 | **🧪 Frontend Tests**     | 94 tests · 17 suites (Jest + React Testing Library)              |
-| **📦 Deployment**         | Backend → DigitalOcean VPS / Render · Frontend → Vercel          |
+| **📦 Deployment**         | Backend → DigitalOcean VPS (Docker) · Frontend → Vercel          |
 
 ---
 

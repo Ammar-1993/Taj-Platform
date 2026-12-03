@@ -35,6 +35,6 @@ To enable Application Performance Monitoring (APM) and Error Tracking across the
 - **Video/Audio Call Failures**: Track errors in `AgoraCall.tsx` related to track creation, token renewal, and adaptive encoder failures.
 
 ## 4. Environment Variables Checklist
-Ensure these variables are set with their actual values in your production dashboards, not just masked placeholders in `.env.example`:
-- **Backend (Render):** `SENTRY_LARAVEL_DSN`
-- **Frontend (Vercel):** `NEXT_PUBLIC_SENTRY_DSN` and `SENTRY_AUTH_TOKEN`
+Ensure these variables are set with their actual values in your production environments, not just masked placeholders in `.env.example`:
+- **Backend (DigitalOcean VPS — `backend/.env.prod`):** `SENTRY_LARAVEL_DSN`
+- **Frontend (Vercel):** `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, and `SENTRY_AUTH_TOKEN`
