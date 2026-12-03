@@ -58,7 +58,7 @@ class PayoutRequestResource extends Resource
                 Tables\Columns\TextColumn::make('bank_name')
                     ->label('البنك'),
 
-                // 🟢 تم الإخفاء الافتراضي للآيبان لتجنب شريط التمرير المزعج
+                // مخفي افتراضياً لتجنب شريط التمرير الأفقي
                 Tables\Columns\TextColumn::make('iban')
                     ->label('الآيبان (IBAN)')
                     ->copyable()

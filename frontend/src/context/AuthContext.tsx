@@ -14,7 +14,7 @@ interface AuthContextType {
     setUser: (user: User) => void;
 }
 
-// 🟢 التحديث 1: إعطاء قيمة افتراضية undefined لحماية الـ Context لاحقاً
+// قيمة افتراضية undefined لضمان استخدام الـ Context داخل AuthProvider فقط
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
@@ -32,7 +32,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             }
 
             try {
-                // 🟢 التحديث 2: استخدام مسارات V1 الموحدة
+                // استخدام مسارات API v1 الموحدة
                 const response = await authService.getMe();
                 setUser(response.data);
             } catch (error) {
@@ -41,7 +41,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 disconnectEcho();
                 setUser(null);
             } finally {
-                // 🟢 التحديث 3: ضمان إيقاف التحميل سواء نجح الطلب أو فشل
+                // ضمان إيقاف التحميل سواء نجح الطلب أو فشل
                 setLoading(false);
             }
         };
@@ -50,7 +50,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }, []);
 
     const login = (token: string, userData: User) => {
-        // 🟢 تحصين الكوكي (Security Hardening)
+        // تحصين الكوكي (Security Hardening)
         tokenStorage.setToken(token);
         
         setUser(userData);
@@ -81,7 +81,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     );
 };
 
-// 🟢 التحديث 4: حماية الـ Hook من الاستخدام الخاطئ
+// حماية الـ Hook من الاستخدام خارج AuthProvider
 export const useAuth = () => {
     const context = useContext(AuthContext);
     if (context === undefined) {

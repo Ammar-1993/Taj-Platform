@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { tokenStorage } from './tokenStorage';
 
-// 🟢 التعديل الذكي: تحديد الرابط بناءً على البيئة (الإنتاج أو المحلي)
+// ديد رابط الـ API بناءً على البيئة (الإنتاج أو المحلي)
 // إذا وجد المتغير في Vercel سيستخدمه، وإلا سيستخدم الرابط المحلي
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
 

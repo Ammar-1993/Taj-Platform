@@ -69,7 +69,7 @@ class SupportTicketResource extends Resource
     {
         return $table
             ->columns([
-                // 🟢 مخفي افتراضياً لتوفير المساحة
+                // مخفي افتراضياً لتوفير المساحة
                 Tables\Columns\TextColumn::make('id')
                     ->label('رقم التذكرة')
                     ->sortable()
@@ -113,7 +113,7 @@ class SupportTicketResource extends Resource
                     })
                     ->toggleable(),
 
-                // 🟢 مخفي افتراضياً
+                // مخفي افتراضياً
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('وقت الفتح')
                     ->since()

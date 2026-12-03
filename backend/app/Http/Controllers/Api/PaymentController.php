@@ -101,7 +101,7 @@ class PaymentController extends Controller
         $user = $request->user();
 
         try {
-            // 🟢 المحاولة الأولى: التحقق كعملية دفع (Payment) لأن ميسر يرسل رقم الدفع غالباً في الرابط
+            // المحاولة الأولى: التحقق كعملية دفع (Payment) لأن ميسر يرسل رقم الدفع غالباً في الرابط
             $response = Http::timeout(15)->withHeaders([
                 'Authorization' => 'Basic '.base64_encode(config('services.moyasar.secret_key').':'),
             ])->get("https://api.moyasar.com/v1/payments/{$id}");
@@ -146,7 +146,7 @@ class PaymentController extends Controller
                     ];
                 }
             } else {
-                // 🟢 المحاولة الثانية: التحقق كفاتورة مباشرة (Invoice)
+                // المحاولة الثانية: التحقق كفاتورة مباشرة (Invoice)
                 $response = Http::timeout(15)->withHeaders([
                     'Authorization' => 'Basic '.base64_encode(config('services.moyasar.secret_key').':'),
                 ])->get("https://api.moyasar.com/v1/invoices/{$id}");

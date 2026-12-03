@@ -255,7 +255,7 @@ class BookingResource extends Resource
                         ->modalHeading('تفاصيل الحجز')
                         ->modalWidth('3xl'),
 
-                    // 🟢 اعتماد وصرف الأرباح للمعلم (يظهر في القائمة للحصص المهجورة فقط)
+                    // اعتماد وصرف الأرباح للمعلم (يظهر في القائمة للحصص المهجورة فقط)
                     Action::make('approve_abandoned')
                         ->label('اعتماد للمعلم')
                         ->icon('heroicon-o-check-badge')

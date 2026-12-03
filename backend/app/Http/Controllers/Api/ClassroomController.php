@@ -70,14 +70,14 @@ class ClassroomController extends Controller
         $agoraRole = $this->classroomPolicy->agoraRole($user, $booking);
         $role = ($agoraRole === 'publisher') ? 'host' : 'audience';
 
-        // 🟢 1. جلب التوكنات بشكل ذري ومخزن مؤقتاً عبر AgoraService
+        // 1. جلب التوكنات بشكل ذري ومخزن مؤقتاً عبر AgoraService
         $token = $this->agoraService->getRtcToken($booking->agora_channel, $user->id, $agoraRole, $booking->id);
         $rtmToken = $this->agoraService->getRtmToken($user->id, $booking->id);
         $screenToken = $this->classroomPolicy->isTeacher($user, $booking)
             ? $this->agoraService->getScreenToken($booking->agora_channel, $user->id, $booking->id)
             : null;
 
-        // 🟢 تجهيز بيانات السبورة التفاعلية
+        // تجهيز بيانات السبورة التفاعلية
         $whiteboardRoomUuid = $booking->whiteboard_room_uuid;
         $whiteboardToken = null;
 

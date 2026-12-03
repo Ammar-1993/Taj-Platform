@@ -99,14 +99,14 @@ class UserResource extends Resource
                     ->searchable()
                     ->weight('bold'),
 
-                // 🟢 مخفي افتراضياً لمنع شريط التمرير الأفقي
+                // مخفي افتراضياً لمنع شريط التمرير الأفقي
                 Tables\Columns\TextColumn::make('email')
                     ->label('البريد الإلكتروني')
                     ->searchable()
                     ->copyable()
                     ->visibleFrom('md'),
 
-                // 🟢 مخفي افتراضياً
+                // مخفي افتراضياً
                 Tables\Columns\TextColumn::make('phone')
                     ->label('الجوال')
                     ->searchable()

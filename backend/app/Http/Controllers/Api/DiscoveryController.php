@@ -86,7 +86,7 @@ class DiscoveryController extends Controller
         $cacheKey = 'teachers:search:'.md5(json_encode($cacheParams));
 
         $queryCallback = function () use ($request, $gradeLevelId) {
-            // 🟢 تحديد select('users.*') مهم جداً لتجنب تداخل حقل الـ id عند استخدام join لاحقاً
+            // تحديد select('users.*') مهم جداً لتجنب تداخل حقل الـ id عند استخدام join لاحقاً
             $query = User::select('users.*')
                 ->role('teacher')
                 ->where('users.is_active', true)

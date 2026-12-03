@@ -107,7 +107,7 @@ export default function ClassroomPage({ params: _params }: ClassroomPageProps) {
   const [isMicEnabled, setIsMicEnabled] = useState(true);
   const [mediaStream, setMediaStream] = useState<MediaStream | null>(null);
 
-  // 🟢 حالات مشاركة الشاشة (العميل المزدوج)
+  // حالات مشاركة الشاشة (العميل المزدوج)
   const [isSharing, setIsSharing] = useState(false);
   const [isRemoteSharing, setIsRemoteSharing] = useState(false); // remote screen share detected by AgoraCall
   const [screenClient, setScreenClient] = useState<IAgoraRTCClient | null>(
@@ -418,7 +418,7 @@ export default function ClassroomPage({ params: _params }: ClassroomPageProps) {
     setTimeout(() => setBannerShake(false), 600);
   };
 
-  // 💻 🟢 دالة مشاركة الشاشة السحرية (العميل المزدوج)
+  // دالة مشاركة الشاشة (العميل المزدوج)
   const toggleScreenShare = async () => {
     // استدعاء المكتبة داخلياً لتجنب مشاكل Vercel SSR
     const AgoraRTC = (await import("agora-rtc-sdk-ng")).default;
