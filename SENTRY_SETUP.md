@@ -36,5 +36,5 @@ To enable Application Performance Monitoring (APM) and Error Tracking across the
 
 ## 4. Environment Variables Checklist
 Ensure these variables are set with their actual values in your production environments, not just masked placeholders in `.env.example`:
-- **Backend (DigitalOcean VPS — `backend/.env.prod`):** `SENTRY_LARAVEL_DSN`
+- **Backend (DigitalOcean VPS):** `SENTRY_LARAVEL_DSN`
 - **Frontend (Vercel):** `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_ORG`, `SENTRY_PROJECT`, and `SENTRY_AUTH_TOKEN`
