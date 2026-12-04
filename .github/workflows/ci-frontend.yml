@@ -1,0 +1,61 @@
+name: 🎨 Frontend CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - '!frontend/**/*.md'
+      - '!frontend/**/*.docx'
+      - '.github/workflows/ci-frontend.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - '!frontend/**/*.md'
+      - '!frontend/**/*.docx'
+      - '.github/workflows/ci-frontend.yml'
+
+concurrency:
+  group: ci-frontend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gate:
+    name: 🧪 Types, Lint, Tests & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
+
+    steps:
+      - name: ✅ Checkout Code
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: 📦 Install Dependencies (honors frontend/.npmrc)
+        run: npm ci
+
+      - name: 🧭 TypeScript Check
+        run: npx tsc --noEmit
+
+      - name: 🎨 ESLint
+        run: npm run lint
+
+      - name: 🧪 Jest Tests
+        run: CI=true npm test -- --watchAll=false
+
+      - name: 🏗️ Production Build
+        env:
+          NEXT_PUBLIC_API_URL: https://api.taj-edu.online/api/v1
+          NEXT_PUBLIC_REVERB_APP_KEY: ci-placeholder
+          NEXT_PUBLIC_AGORA_APP_ID: ci-placeholder
+          NEXT_PUBLIC_WHITEBOARD_APP_IDENTIFIER: ci-placeholder
+          SENTRY_PROJECT: ''
+        run: npm run build
