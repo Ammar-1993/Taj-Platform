@@ -13,7 +13,10 @@ import FloatingVideoWidget from "@/components/classroom/FloatingVideoWidget";
 import LobbyPreview from "@/components/classroom/LobbyPreview";
 import ClassroomControlDock from "@/components/classroom/ClassroomControlDock";
 import { showApiError } from "@/hooks/useApiError";
-import type { IAgoraRTCClient, ILocalVideoTrack } from "agora-rtc-sdk-ng";
+import { useClassroomAccess } from "@/hooks/classroom/useClassroomAccess";
+import { useMediaDevices } from "@/hooks/classroom/useMediaDevices";
+import { useScreenShare } from "@/hooks/classroom/useScreenShare";
+import { useClassroomIdleUi } from "@/hooks/classroom/useClassroomIdleUi";
 import {
   Video,
   Lock,
@@ -69,56 +72,16 @@ export default function ClassroomPage({ params: _params }: ClassroomPageProps) {
   const queryClient = useQueryClient();
 
   const bookingId = (routeParams?.id as string) || "";
+  const isTeacher = user?.roles?.some((r) => r.name === "teacher");
 
-  const [channelName, setChannelName] = useState("");
-  const [agoraToken, setAgoraToken] = useState<string | null>(null);
-  const [rtmToken, setRtmToken] = useState<string | null>(null);
-  const [screenToken, setScreenToken] = useState<string | null>(null);
-  const [whiteboardData, setWhiteboardData] = useState<{
-    room_uuid: string;
-    room_token: string;
-  } | null>(null);
-  const [whiteboardPending, setWhiteboardPending] = useState(false);
-  const [whiteboardRegion, setWhiteboardRegion] = useState<string>(WHITEBOARD_REGION || "sg");
-  const [uid, setUid] = useState<number>(0);
-  const [userRole, setUserRole] = useState<"host" | "audience">("audience");
-
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [inCall, setInCall] = useState(false);
   const [isEnding, setIsEnding] = useState(false);
   const [showWhiteboard, setShowWhiteboard] = useState(false);
-  const [permBannerDismissed, setPermBannerDismissed] = useState(false);
-  const [bannerShake, setBannerShake] = useState(false);
-
-  // 🧭 Auto-hide & Focus UI states
-  const [isIdle, setIsIdle] = useState(false);
-  const [absoluteFocusMode, setAbsoluteFocusMode] = useState(false);
-  const idleTimerRef = useRef<NodeJS.Timeout | null>(null);
-
-  // 🔐 حالات صلاحيات الميديا
-  const [cameraStatus, setCameraStatus] = useState<
-    "pending" | "granted" | "denied"
-  >("pending");
-  const [micStatus, setMicStatus] = useState<"pending" | "granted" | "denied">(
-    "pending",
-  );
-  const [isCameraEnabled, setIsCameraEnabled] = useState(true);
-  const [isMicEnabled, setIsMicEnabled] = useState(true);
-  const [mediaStream, setMediaStream] = useState<MediaStream | null>(null);
-
-  // حالات مشاركة الشاشة (العميل المزدوج)
-  const [isSharing, setIsSharing] = useState(false);
-  const [isRemoteSharing, setIsRemoteSharing] = useState(false); // remote screen share detected by AgoraCall
-  const [screenClient, setScreenClient] = useState<IAgoraRTCClient | null>(
-    null,
-  );
-  const [screenTrack, setScreenTrack] = useState<ILocalVideoTrack | null>(null);
+  const [showEndConfirm, setShowEndConfirm] = useState(false);
 
   // Ref for the full-screen screen-share background div (used by AgoraCall via externalScreenRef)
   const screenBgRef = useRef<HTMLDivElement>(null);
-
-  const isTeacher = user?.roles?.some((r) => r.name === "teacher");
+  const leaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -127,126 +90,87 @@ export default function ClassroomPage({ params: _params }: ClassroomPageProps) {
   }, [user, authLoading, router]);
 
   useEffect(() => {
-    const fetchAccess = async () => {
-      try {
-        const res = await bookingService.getClassroomAccess(Number(bookingId));
-        const data = res.data;
-
-        setChannelName(data.channel_name);
-        setUid(data.uid);
-        setUserRole(data.role === "host" ? "host" : "audience");
-
-        if (data.token) {
-          setAgoraToken(data.token);
-        }
-
-        if (data.rtm_token) {
-          setRtmToken(data.rtm_token);
-        }
-
-        if (data.screen_token) {
-          setScreenToken(data.screen_token);
-        }
-
-        if (data.whiteboard_region) {
-          setWhiteboardRegion(data.whiteboard_region);
-        }
-
-        if (data.whiteboard?.room_uuid && data.whiteboard?.room_token) {
-          setWhiteboardData(data.whiteboard);
-          setWhiteboardPending(false);
-        } else {
-          setWhiteboardData(null);
-          setWhiteboardPending(true);
-        }
-
-        setLoading(false);
-      } catch {
-        setError("فشل الاتصال بالغرفة الافتراضية أو غير مصرح لك.");
-        setLoading(false);
-      }
-    };
-
-    if (user && bookingId) fetchAccess();
-  }, [bookingId, user]);
-
-  // 🔄 Polling for Whiteboard Data if pending
-  // Uses the lightweight /whiteboard-status endpoint (no DB side effects,
-  // no Agora token generation) instead of the full getClassroomAccess call.
-  useEffect(() => {
-    let interval: NodeJS.Timeout;
-
-    if (whiteboardPending && !whiteboardData && !loading && !error && bookingId) {
-      interval = setInterval(async () => {
-        try {
-          const res = await bookingService.getWhiteboardStatus(Number(bookingId));
-
-          if (res.status === 'ready' && res.whiteboard?.room_uuid && res.whiteboard?.room_token) {
-            setWhiteboardData(res.whiteboard);
-            if (res.whiteboard_region) {
-              setWhiteboardRegion(res.whiteboard_region);
-            }
-            setWhiteboardPending(false);
-          }
-          // 'pending' → keep polling; 'error' → also keep polling (transient server error)
-        } catch (err) {
-          console.error("Failed to poll whiteboard status:", err);
-        }
-      }, 3000); // 3s — safe since the endpoint is now side-effect-free
-    }
-
     return () => {
-      if (interval) clearInterval(interval);
+      if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current);
     };
-  }, [whiteboardPending, whiteboardData, loading, error, bookingId]);
+  }, []);
 
-  // ── Heartbeat: تُرسَل كل 30 ثانية أثناء الحصة لتفادي إغلاقها تلقائياً كـ"مهجورة" ──
-  useEffect(() => {
-      if (!inCall || !bookingId) return;
+  const enterCallOnDenied = useCallback(() => {
+    setInCall(true);
+  }, []);
 
-      const sendHeartbeat = () => {
-          bookingService.sendHeartbeat(Number(bookingId)).catch(() => {
-              // فشل صامت — انقطاع نبضة واحدة مقبول ضمن فترة السماح في الباك إند
-          });
-      };
+  const {
+    channelName,
+    agoraToken,
+    rtmToken,
+    screenToken,
+    whiteboardData,
+    whiteboardPending,
+    whiteboardRegion,
+    uid,
+    userRole,
+    loading,
+    error,
+  } = useClassroomAccess({
+    bookingId,
+    user,
+    inCall,
+    defaultWhiteboardRegion: WHITEBOARD_REGION || "sg",
+  });
 
-      sendHeartbeat();
-      const interval = setInterval(sendHeartbeat, 30000);
+  const {
+    cameraStatus,
+    micStatus,
+    isCameraEnabled,
+    isMicEnabled,
+    mediaStream,
+    permBannerDismissed,
+    bannerShake,
+    requestMediaPermissions,
+    handleToggleCamera,
+    handleToggleMic,
+    handleDeniedClick,
+    dismissPermBanner,
+    stopMediaStream,
+  } = useMediaDevices({
+    inCall,
+    onEnterCallOnDenied: enterCallOnDenied,
+  });
 
-      return () => clearInterval(interval);
-  }, [inCall, bookingId]);
+  const {
+    isSharing,
+    isRemoteSharing,
+    setIsRemoteSharing,
+    screenTrack,
+    toggleScreenShare,
+    stopScreenShare,
+    handleTokenWillExpire,
+  } = useScreenShare({
+    appId: AGORA_APP_ID,
+    channelName,
+    uid,
+    screenToken,
+    agoraToken,
+  });
 
-  // ── 4.5: Graceful Cleanup on Browser Close ────────────────────────────────
-  useEffect(() => {
-    const handleUnload = () => {
-      if (screenTrack) {
-        screenTrack.close();
-      }
-      // We don't await screenClient.leave() here because the browser is closing
-      // and won't wait for async operations, but closing the track stops the stream immediately.
-    };
-    window.addEventListener('beforeunload', handleUnload);
-    return () => window.removeEventListener('beforeunload', handleUnload);
-  }, [screenTrack]);
+  const {
+    isUiHidden,
+    absoluteFocusMode,
+    setAbsoluteFocusMode,
+    forceHideUi,
+  } = useClassroomIdleUi({ inCall });
 
   // 🚪 دالة المغادرة المؤقتة / العادية
-  const handleLeave = async () => {
-    if (mediaStream) {
-      mediaStream.getTracks().forEach((track) => track.stop());
-    }
-    // إغلاق الشاشة إذا كانت تعمل قبل الخروج
-    if (screenTrack) {
-      screenTrack.close();
-      if (screenClient) await screenClient.leave();
-    }
+  const handleLeave = useCallback(async () => {
+    stopMediaStream();
+    await stopScreenShare();
     setInCall(false);
-    setTimeout(() => router.replace("/dashboard"), 1000);
-  };
+    if (leaveTimerRef.current) clearTimeout(leaveTimerRef.current);
+    leaveTimerRef.current = setTimeout(() => router.replace("/dashboard"), 1000);
+  }, [stopMediaStream, stopScreenShare, router]);
 
   // 🔴 دالة إنهاء الحصة
-  const [showEndConfirm, setShowEndConfirm] = useState(false);
-
-  const handleCompleteClass = async () => {
+  const handleCompleteClass = useCallback(async () => {
     setShowEndConfirm(false);
     setIsEnding(true);
     try {
@@ -266,268 +190,70 @@ export default function ClassroomPage({ params: _params }: ClassroomPageProps) {
       showApiError(err, "حدث خطأ أثناء إنهاء الحصة");
       setIsEnding(false);
     }
-  };
+  }, [bookingId, queryClient, handleLeave]);
 
-  // ... (permission logic)
   // 🔐 طلب الصلاحيات
-  const handleJoinRequest = () => {
+  const handleJoinRequest = useCallback(() => {
     if (cameraStatus === "granted" && micStatus === "granted") {
-      // 🚀 Hardware Track Reusability (Task 4): 
+      // 🚀 Hardware Track Reusability (Task 4):
       // We DON'T stop the tracks here anymore. We pass them to AgoraCall.
       setInCall(true);
       return;
     }
-    // Instead of showing modal, just request directly
-    requestMediaPermissions();
-  };
+    void requestMediaPermissions();
+  }, [cameraStatus, micStatus, requestMediaPermissions]);
 
-  // ── Auto-hide UI Logic (Task 4 & Focus Mode) ──
-  useEffect(() => {
-    if (!inCall) return;
-
-    const handlePointerMove = (e: Event) => {
-      // 1. If absolute focus mode is active, keep UI hidden
-      if (absoluteFocusMode) return;
-
-      let clientY = 0;
-      if (e instanceof MouseEvent) {
-        clientY = e.clientY;
-      } else if (window.TouchEvent && e instanceof TouchEvent) {
-        clientY = e.touches[0].clientY;
+  // 🛡️ Memoized callbacks so Whiteboard & ClassroomControlDock keep React.memo stability across isIdle toggles
+  const handleToggleFocusMode = useCallback((targetState?: boolean) => {
+    setAbsoluteFocusMode((prev) => {
+      const next = typeof targetState === "boolean" ? targetState : !prev;
+      if (next) {
+        setShowWhiteboard(true);
       }
+      return next;
+    });
+  }, [setAbsoluteFocusMode]);
 
-      // 2. Smart auto-show: If mouse/touch is near the top (80px) or bottom (120px) edges, show UI immediately
-      if (clientY < 80 || clientY > window.innerHeight - 120) {
-        setIsIdle(false);
-        if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
-        return;
-      }
-
-      resetIdleTimer();
-    };
-
-    const resetIdleTimer = () => {
-      if (absoluteFocusMode) return;
-      setIsIdle(false);
-      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
-      // Auto-hide after 3 seconds of inactivity
-      idleTimerRef.current = setTimeout(() => setIsIdle(true), 3000);
-    };
-
-    // Initial timer start
-    resetIdleTimer();
-
-    window.addEventListener("mousemove", handlePointerMove);
-    window.addEventListener("mousedown", resetIdleTimer);
-    window.addEventListener("touchstart", handlePointerMove, { passive: true });
-    window.addEventListener("keydown", resetIdleTimer);
-
-    return () => {
-      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
-      window.removeEventListener("mousemove", handlePointerMove);
-      window.removeEventListener("mousedown", resetIdleTimer);
-      window.removeEventListener("touchstart", handlePointerMove);
-      window.removeEventListener("keydown", resetIdleTimer);
-    };
-  }, [inCall, absoluteFocusMode]);
-
-  const isUiHidden = isIdle || absoluteFocusMode;
-
-  const requestMediaPermissions = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: 1280, height: 720 },
-        audio: true,
+  const handleRemoteFocusModeToggle = useCallback((isFocus: boolean) => {
+    setAbsoluteFocusMode(isFocus);
+    if (isFocus) {
+      setShowWhiteboard(true);
+      toast.success("قام المعلم بتفعيل وضع التركيز المطلق 🎯", {
+        id: "focus-mode-toggle",
+        duration: 3500,
+        icon: "🎯",
       });
-
-      setCameraStatus("granted");
-      setMicStatus("granted");
-      setMediaStream(stream);
-      setIsCameraEnabled(true);
-      setIsMicEnabled(true);
-
-      // Note: We DON'T set inCall(true) yet. We let them see the preview first.
-    } catch (err: unknown) {
-      console.error("Permission request failed:", err);
-      const errorName = err instanceof Error ? err.name : "";
-
-      if (
-        errorName === "NotAllowedError" ||
-        errorName === "PermissionDeniedError"
-      ) {
-        setCameraStatus("denied");
-        setMicStatus("denied");
-        setIsCameraEnabled(false);
-        setIsMicEnabled(false);
-
-        // Allow entering even if denied. Banner will surface automatically — no toast needed.
-        setPermBannerDismissed(false);
-        setInCall(true);
-      } else {
-        toast.error("حدث خطأ أثناء محاولة الوصول للكاميرا والميكروفون.");
-      }
-    }
-  };
-
-  const handleToggleCamera = async () => {
-    if (!inCall) {
-      if (isCameraEnabled) {
-        // Turn OFF camera hardware (stop track and remove from stream)
-        if (mediaStream) {
-          mediaStream.getVideoTracks().forEach((track) => {
-            track.stop();
-            mediaStream.removeTrack(track);
-          });
-        }
-        setIsCameraEnabled(false);
-      } else {
-        // Turn ON camera hardware (fetch new video track and add to existing stream)
-        try {
-          const newStream = await navigator.mediaDevices.getUserMedia({
-            video: { width: 1280, height: 720 },
-          });
-          const newVideoTrack = newStream.getVideoTracks()[0];
-
-          if (mediaStream) {
-            mediaStream.addTrack(newVideoTrack);
-          } else {
-            setMediaStream(newStream);
-          }
-          setIsCameraEnabled(true);
-        } catch (err) {
-          console.error("Failed to re-enable camera:", err);
-          toast.error("حدث خطأ أثناء محاولة تشغيل الكاميرا.");
-        }
-      }
-      return;
-    }
-
-    // In-call: we don't stop the hardware track to avoid renegotiation delays.
-    // The AgoraCall component will simply mute the track (setEnabled(false)).
-    setIsCameraEnabled((prev) => !prev);
-  };
-
-  // ... (UI click handlers and screen share)
-  // 🛠 التعامل مع النقر على الأزرار المحظورة
-  const handleDeniedClick = (type: "camera" | "mic") => {
-    // Suppress all toasts — the banner is the sole notification surface for permission errors.
-    // If it was dismissed, bring it back; always shake it as tactile feedback.
-    void type; // consumed only for future extensibility
-    setPermBannerDismissed(false);
-    setBannerShake(true);
-    setTimeout(() => setBannerShake(false), 600);
-  };
-
-  // دالة مشاركة الشاشة (العميل المزدوج)
-  const toggleScreenShare = async () => {
-    // استدعاء المكتبة داخلياً لتجنب مشاكل Vercel SSR
-    const AgoraRTC = (await import("agora-rtc-sdk-ng")).default;
-
-    // حالة إيقاف المشاركة
-    if (isSharing && screenTrack) {
-      screenTrack.close();
-      if (screenClient) await screenClient.leave();
-      setIsSharing(false);
-      setScreenTrack(null);
-      setScreenClient(null);
-      return;
-    }
-
-    // حالة بدء المشاركة
-    try {
-      // 1. طلب إذن مشاركة الشاشة من المتصفح (نطلب الإذن أولاً لتجنب إنشاء عميل معلق إذا تراجع المستخدم)
-      // 🚀 Network Resilience (Task 4): Use 5fps for screen sharing to save bandwidth while keeping text sharp.
-      const track = await AgoraRTC.createScreenVideoTrack(
-        { 
-          encoderConfig: {
-            width: 1920,
-            height: 1080,
-            frameRate: 5,
-            bitrateMax: 1500,
-            bitrateMin: 600
-          }, 
-          optimizationMode: "detail" 
-        },
-        "disable",
-      );
-
-      // 2. إنشاء عميل (مستخدم) جديد مخصص للشاشة فقط
-      // VP9: ضغط أفضل بـ 30% من VP8 بنفس الجودة البصرية
-      const client = AgoraRTC.createClient({ mode: "rtc", codec: "vp9" });
-
-      // Screen UID = uid + 1_000_000_000 (must match the backend's screen token issuer).
-      // Agora UIDs are 32-bit unsigned integers (max 4,294,967,295).
-      // Guard: if uid is abnormally large and the sum would overflow Agora's valid range,
-      // fall back to a fixed reserved value (2,000,000,001) that is guaranteed to be
-      // outside any real user-ID space on this platform.
-      const AGORA_UID_MAX   = 4_294_967_295;
-      const SCREEN_UID_BASE = 1_000_000_000;
-      const screenUid       = (uid + SCREEN_UID_BASE) <= AGORA_UID_MAX
-        ? uid + SCREEN_UID_BASE
-        : 2_000_000_001;
-
-      await client.join(
-        AGORA_APP_ID,
-        channelName,
-        screenToken || agoraToken,
-        screenUid,
-      );
-
-      // ── 3.6: Dual-stream for screen share ──────────────────────────────────
-      // Enable simulcast for screen share so students with very bad connections
-      // can still see the board clearly at a lower resolution (480p, 5fps, 300kbps)
-      // instead of freezing on the 1080p high stream.
-      try {
-        await client.enableDualStream();
-        client.setLowStreamParameter({
-            width: 854,
-            height: 480,
-            framerate: 5,
-            bitrate: 300,
-        });
-      } catch (err) {
-        console.warn("[page] Failed to enable dual stream for screen share:", err);
-      }
-
-      // 3. البث للغرفة
-      await client.publish(track);
-
-      // 4. معالجة قيام المستخدم بالضغط على "إيقاف المشاركة" من شريط المتصفح الافتراضي
-      track.on("track-ended", async () => {
-        track.close();
-        await client.leave();
-        setIsSharing(false);
-        setScreenTrack(null);
-        setScreenClient(null);
+    } else {
+      toast("تم إنهاء وضع التركيز المطلق", {
+        id: "focus-mode-toggle",
+        duration: 2500,
       });
-
-      setScreenClient(client);
-      setScreenTrack(track);
-      setIsSharing(true);
-    } catch (error: unknown) {
-      // نكتفي بتسجيل الخطأ في الكونسول للمطورين بدون إزعاج المعلم برسالة خطأ
-      // لأن الإلغاء (Cancel) يعتبر خطأ في نظر المتصفح
-      console.error("Screen share error:", error);
     }
-  };
+  }, [setAbsoluteFocusMode]);
 
-  // ── 3.4: Screen-share token renewal callback ──────────────────────────────
-  // AgoraCall renews its own main token internally. For the screen-share
-  // client (which lives here in page.tsx as `screenClient` state), we
-  // receive the fresh tokens via this callback and call renewToken() on it.
-  // Using useCallback avoids creating a new function reference on every
-  // render, which would otherwise force AgoraCall to re-render (it is memo'd).
-  const handleTokenWillExpire = useCallback((
-    _freshToken: string,
-    freshScreenToken: string | null,
-  ) => {
-    if (freshScreenToken && screenClient) {
-      screenClient
-        .renewToken(freshScreenToken)
-        .then(() => console.log("[page] Screen token renewed successfully."))
-        .catch((err: unknown) => console.warn("[page] Screen token renewal failed:", err));
+  const handleRemoteWhiteboardToggle = useCallback((isOpen: boolean) => {
+    setShowWhiteboard(isOpen);
+    if (isOpen) {
+      toast.success("قام المعلم بفتح السبورة التفاعلية (وضع المتابعة)", {
+        id: "whiteboard-toggle",
+        duration: 3500,
+        icon: "📋",
+      });
+    } else {
+      toast("أغلق المعلم السبورة التفاعلية", {
+        id: "whiteboard-toggle",
+        duration: 2500,
+      });
     }
-  }, [screenClient]);
+  }, []);
+
+  const handleToggleWhiteboard = useCallback(() => {
+    setShowWhiteboard((prev) => !prev);
+  }, []);
+
+  const handleOpenEndConfirm = useCallback(() => {
+    setShowEndConfirm(true);
+  }, []);
 
   // 🛡️ Memoize rtcProps to prevent AgoraCall from re-rendering on every parent state change (like isIdle)
   const rtcProps = useMemo(() => ({
@@ -572,7 +298,7 @@ export default function ClassroomPage({ params: _params }: ClassroomPageProps) {
       dir="rtl"
     >
       {/* 1. Floating Header — Room Info Badge Only */}
-      <div 
+      <div
         className={`absolute top-0 left-0 w-full p-4 md:p-5 z-40 pointer-events-none transition-all duration-300 ease-in-out ${
           isUiHidden && inCall ? "-translate-y-full opacity-0" : "translate-y-0 opacity-100"
         }`}
@@ -617,7 +343,7 @@ export default function ClassroomPage({ params: _params }: ClassroomPageProps) {
                 </p>
               </div>
               <button
-                onClick={() => setPermBannerDismissed(true)}
+                onClick={dismissPermBanner}
                 aria-label="إغلاق التنبيه"
                 className="flex-shrink-0 p-1 rounded-lg text-amber-500/50 hover:text-amber-200 hover:bg-amber-500/10 transition-colors"
               >
@@ -636,7 +362,7 @@ export default function ClassroomPage({ params: _params }: ClassroomPageProps) {
             isMicEnabled={isMicEnabled}
             mediaStream={mediaStream}
             onToggleCamera={handleToggleCamera}
-            onToggleMic={() => setIsMicEnabled(!isMicEnabled)}
+            onToggleMic={handleToggleMic}
             onRequestPermissions={requestMediaPermissions}
             onJoinClass={handleJoinRequest}
           />
@@ -663,54 +389,11 @@ export default function ClassroomPage({ params: _params }: ClassroomPageProps) {
                   agoraChannel={channelName}
                   rtmToken={rtmToken}
                   isAbsoluteFocusMode={absoluteFocusMode}
-                  onToggleFocusMode={(targetState?: boolean) => {
-                    setAbsoluteFocusMode((prev) => {
-                      const next = typeof targetState === "boolean" ? targetState : !prev;
-                      if (next) {
-                        setShowWhiteboard(true);
-                      }
-                      return next;
-                    });
-                  }}
-                  onRemoteFocusModeToggle={(isFocus) => {
-                    setAbsoluteFocusMode(isFocus);
-                    if (isFocus) {
-                      setShowWhiteboard(true);
-                      toast.success("قام المعلم بتفعيل وضع التركيز المطلق 🎯", {
-                        id: "focus-mode-toggle",
-                        duration: 3500,
-                        icon: "🎯",
-                      });
-                    } else {
-                      toast("تم إنهاء وضع التركيز المطلق", {
-                        id: "focus-mode-toggle",
-                        duration: 2500,
-                      });
-                    }
-                  }}
+                  onToggleFocusMode={handleToggleFocusMode}
+                  onRemoteFocusModeToggle={handleRemoteFocusModeToggle}
                   showWhiteboard={showWhiteboard}
-                  onRemoteToggle={(isOpen) => {
-                    setShowWhiteboard(isOpen);
-                    if (isOpen) {
-                      toast.success("قام المعلم بفتح السبورة التفاعلية (وضع المتابعة)", {
-                        id: "whiteboard-toggle",
-                        duration: 3500,
-                        icon: "📋",
-                      });
-                    } else {
-                      toast("أغلق المعلم السبورة التفاعلية", {
-                        id: "whiteboard-toggle",
-                        duration: 2500,
-                      });
-                    }
-                  }}
-                  onInteract={() => {
-                    // Force UI to hide immediately on whiteboard interaction
-                    if (!absoluteFocusMode) {
-                      setIsIdle(true);
-                      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
-                    }
-                  }}
+                  onRemoteToggle={handleRemoteWhiteboardToggle}
+                  onInteract={forceHideUi}
                 />
               )}
             </div>
@@ -763,15 +446,14 @@ export default function ClassroomPage({ params: _params }: ClassroomPageProps) {
           whiteboardPending={whiteboardPending}
           showWhiteboard={showWhiteboard}
           isSharing={isSharing}
-          onToggleMic={() => setIsMicEnabled(!isMicEnabled)}
+          onToggleMic={handleToggleMic}
           onToggleCamera={handleToggleCamera}
           onDeniedClick={handleDeniedClick}
-          onToggleWhiteboard={() => setShowWhiteboard(!showWhiteboard)}
+          onToggleWhiteboard={handleToggleWhiteboard}
           onToggleScreenShare={toggleScreenShare}
-          onEndOrLeave={isTeacher ? () => setShowEndConfirm(true) : handleLeave}
+          onEndOrLeave={isTeacher ? handleOpenEndConfirm : handleLeave}
         />
       )}
-
 
       <ConfirmDialog
         isOpen={showEndConfirm}

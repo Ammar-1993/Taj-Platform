@@ -38,33 +38,38 @@ describe('TajSupportChatWidget', () => {
   })
 
   it('sends user message and renders AI assistant reply via synchronous fallback', async () => {
-    ;(supportService.streamMessage as jest.Mock).mockRejectedValueOnce(new Error('Network error'))
-    ;(supportService.sendMessage as jest.Mock).mockResolvedValueOnce({
-      status: 'success',
-      data: {
-        reply: 'لحجز أول حصة، يمكنك اختيار المادة والمعلم وتحديد موعد مناسب.',
-        needs_human_support: false,
-        support_options: null,
-        suggested_questions: ['ما هي وسائل الدفع؟'],
-      },
-    })
+    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      ;(supportService.streamMessage as jest.Mock).mockRejectedValueOnce(new Error('Network error'))
+      ;(supportService.sendMessage as jest.Mock).mockResolvedValueOnce({
+        status: 'success',
+        data: {
+          reply: 'لحجز أول حصة، يمكنك اختيار المادة والمعلم وتحديد موعد مناسب.',
+          needs_human_support: false,
+          support_options: null,
+          suggested_questions: ['ما هي وسائل الدفع؟'],
+        },
+      })
 
-    render(<TajSupportChatWidget />)
+      render(<TajSupportChatWidget />)
 
-    // Open chat
-    fireEvent.click(screen.getByRole('button', { name: /فتح المساعد الذكي للدعم الفني/i }))
+      // Open chat
+      fireEvent.click(screen.getByRole('button', { name: /فتح المساعد الذكي للدعم الفني/i }))
 
-    const input = screen.getByPlaceholderText(/اكتب سؤالك هنا/i)
-    fireEvent.change(input, { target: { value: 'كيف أحجز حصة؟' } })
+      const input = screen.getByPlaceholderText(/اكتب سؤالك هنا/i)
+      fireEvent.change(input, { target: { value: 'كيف أحجز حصة؟' } })
 
-    const sendBtn = screen.getByRole('button', { name: /إرسال السؤال/i })
-    fireEvent.click(sendBtn)
+      const sendBtn = screen.getByRole('button', { name: /إرسال السؤال/i })
+      fireEvent.click(sendBtn)
 
-    expect(screen.getByText('كيف أحجز حصة؟')).toBeInTheDocument()
+      expect(screen.getByText('كيف أحجز حصة؟')).toBeInTheDocument()
 
-    await waitFor(() => {
-      expect(screen.getByText('لحجز أول حصة، يمكنك اختيار المادة والمعلم وتحديد موعد مناسب.')).toBeInTheDocument()
-    })
+      await waitFor(() => {
+        expect(screen.getByText('لحجز أول حصة، يمكنك اختيار المادة والمعلم وتحديد موعد مناسب.')).toBeInTheDocument()
+      })
+    } finally {
+      consoleWarnSpy.mockRestore()
+    }
   })
 
   it('streams assistant response in real-time via streamMessage (SSE)', async () => {

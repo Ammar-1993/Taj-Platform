@@ -191,28 +191,33 @@ describe('Whiteboard', () => {
   });
 
   it('renders retry button and allows retrying when room joining fails', async () => {
-    const { WhiteWebSdk } = jest.requireMock('white-web-sdk');
-    const mockJoinRoom = jest.fn().mockRejectedValue(new Error('Connection error'));
-    (WhiteWebSdk as jest.Mock).mockImplementationOnce(() => ({
-      joinRoom: mockJoinRoom,
-    }));
+    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const { WhiteWebSdk } = jest.requireMock('white-web-sdk');
+      const mockJoinRoom = jest.fn().mockRejectedValue(new Error('Connection error'));
+      (WhiteWebSdk as jest.Mock).mockImplementationOnce(() => ({
+        joinRoom: mockJoinRoom,
+      }));
 
-    render(
-      <Whiteboard
-        appIdentifier="app"
-        roomUuid="room"
-        roomToken="token"
-        uid="user"
-        isTeacher={true}
-        bookingId="1"
-      />
-    );
+      render(
+        <Whiteboard
+          appIdentifier="app"
+          roomUuid="room"
+          roomToken="token"
+          uid="user"
+          isTeacher={true}
+          bookingId="1"
+        />
+      );
 
-    await waitFor(() => {
-      expect(screen.getByText('حدث خطأ في السبورة')).toBeInTheDocument();
-      expect(screen.getByText('إعادة محاولة الاتصال بالسبورة')).toBeInTheDocument();
-      expect(screen.getByText('تحديث الصفحة بالكامل')).toBeInTheDocument();
-    }, { timeout: 3500 });
+      await waitFor(() => {
+        expect(screen.getByText('حدث خطأ في السبورة')).toBeInTheDocument();
+        expect(screen.getByText('إعادة محاولة الاتصال بالسبورة')).toBeInTheDocument();
+        expect(screen.getByText('تحديث الصفحة بالكامل')).toBeInTheDocument();
+      }, { timeout: 3500 });
+    } finally {
+      consoleWarnSpy.mockRestore();
+    }
   });
 
   it('synchronizes whiteboard toggle from teacher via globalState and Agora RTM', async () => {

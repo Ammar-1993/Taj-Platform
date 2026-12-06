@@ -366,29 +366,34 @@ describe('ClassroomPage', () => {
 
   describe('نافذة المكالمة (Call View)', () => {
     it('يجب أن يعرض AgoraCall عند الانضمام للمكالمة من الـ Lobby', async () => {
-      const user = userEvent.setup();
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+      try {
+        const user = userEvent.setup();
 
-      (useAuth as jest.Mock).mockReturnValue({
-        user: STUDENT_USER,
-        loading: false,
-      });
-      (bookingService.getClassroomAccess as jest.Mock).mockResolvedValue(
-        CLASSROOM_ACCESS_SUCCESS
-      );
+        (useAuth as jest.Mock).mockReturnValue({
+          user: STUDENT_USER,
+          loading: false,
+        });
+        (bookingService.getClassroomAccess as jest.Mock).mockResolvedValue(
+          CLASSROOM_ACCESS_SUCCESS
+        );
 
-      renderWithClient(<ClassroomPage params={defaultParams} />);
+        renderWithClient(<ClassroomPage params={defaultParams} />);
 
-      // انتظر ظهور الـ Lobby
-      await waitFor(() => {
-        expect(screen.getByTestId('lobby-preview')).toBeInTheDocument();
-      });
+        // انتظر ظهور الـ Lobby
+        await waitFor(() => {
+          expect(screen.getByTestId('lobby-preview')).toBeInTheDocument();
+        });
 
-      // انقر على زر الدخول
-      await user.click(screen.getByRole('button', { name: /دخول/i }));
+        // انقر على زر الدخول
+        await user.click(screen.getByRole('button', { name: /دخول/i }));
 
-      await waitFor(() => {
-        expect(screen.getByTestId('agora-call-mock')).toBeInTheDocument();
-      });
+        await waitFor(() => {
+          expect(screen.getByTestId('agora-call-mock')).toBeInTheDocument();
+        });
+      } finally {
+        consoleErrorSpy.mockRestore();
+      }
     });
   });
 
