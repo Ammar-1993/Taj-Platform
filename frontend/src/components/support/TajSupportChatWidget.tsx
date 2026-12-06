@@ -40,9 +40,10 @@ export const TajSupportChatWidget: React.FC = () => {
       {/* ─── Floating Action Button (FAB) ─────────────────────────────────── */}
       <div className="fixed bottom-6 start-6 z-40 print:hidden">
         <button
+          type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           aria-label="فتح المساعد الذكي للدعم الفني"
-          className={`group relative flex items-center gap-2.5 px-4 py-3 sm:py-3.5 rounded-full shadow-2xl transition-all duration-300 transform active:scale-95 ${
+          className={`group relative flex items-center gap-2.5 px-4 py-3 sm:py-3.5 rounded-full shadow-2xl transition-all duration-300 motion-reduce:transition-none transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 ${
             isOpen
               ? "bg-slate-900 text-white hover:bg-slate-800"
               : "bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 text-white hover:shadow-brand-500/40 hover:-translate-y-1"
@@ -50,28 +51,28 @@ export const TajSupportChatWidget: React.FC = () => {
         >
           {/* Animated Glow on Idle */}
           {!isOpen && (
-            <span className="absolute -inset-0.5 rounded-full bg-gradient-to-r from-brand-500 to-purple-500 opacity-60 blur-xs group-hover:opacity-100 transition duration-300 animate-pulse -z-10" />
+            <span className="absolute -inset-0.5 rounded-full bg-gradient-to-r from-brand-500 to-purple-500 opacity-60 blur-xs group-hover:opacity-100 transition duration-300 motion-reduce:transition-none animate-pulse motion-reduce:animate-none -z-10" />
           )}
 
           {isOpen ? (
             <>
-              <ChevronDown className="w-5 h-5 transition-transform duration-300" />
+              <ChevronDown className="w-5 h-5 transition-transform duration-300 motion-reduce:transition-none" />
               <span className="text-xs sm:text-sm font-bold">إغلاق المساعد</span>
             </>
           ) : (
             <>
               <div className="relative">
                 <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
-                  <Sparkles className="w-4 h-4 text-amber-300 animate-spin-slow" />
+                  <Sparkles className="w-4 h-4 text-amber-300 animate-spin-slow motion-reduce:animate-none" />
                 </div>
                 {hasUnread && (
-                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full ring-2 ring-white animate-ping" />
+                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full ring-2 ring-white animate-ping motion-reduce:animate-none" />
                 )}
               </div>
               <div className="flex flex-col text-start leading-tight">
                 <span className="text-xs sm:text-sm font-black tracking-wide flex items-center gap-1">
                   مساعد تاج الذكي
-                  <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse motion-reduce:animate-none" />
                 </span>
                 <span className="text-[10px] text-white/80 font-medium hidden sm:inline">
                   إجابات فورية 24/7
@@ -86,7 +87,7 @@ export const TajSupportChatWidget: React.FC = () => {
       {isOpen && (
         <div
           dir="rtl"
-          className="fixed bottom-[88px] sm:bottom-24 start-4 sm:start-6 z-[60] w-[calc(100vw-32px)] sm:w-[420px] h-[580px] max-h-[calc(100vh-120px)] bg-white/95 backdrop-blur-2xl rounded-3xl border border-white/80 shadow-2xl shadow-brand-900/20 flex flex-col overflow-hidden ring-1 ring-slate-900/10 animate-fade-in-up"
+          className="fixed bottom-[88px] sm:bottom-24 start-4 sm:start-6 z-[60] w-[calc(100vw-32px)] sm:w-[420px] h-[580px] max-h-[calc(100vh-120px)] bg-white/95 backdrop-blur-2xl rounded-3xl border border-white/80 shadow-2xl shadow-brand-900/20 flex flex-col overflow-hidden ring-1 ring-slate-900/10 animate-fade-in-up motion-reduce:animate-none"
           style={{ bottom: "88px" }}
         >
           {/* Top Decorative Gradient Line */}
@@ -107,7 +108,7 @@ export const TajSupportChatWidget: React.FC = () => {
                   </span>
                 </div>
                 <p className="text-[11px] text-emerald-600 font-semibold flex items-center gap-1 mt-0.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse motion-reduce:animate-none" />
                   متصل الآن • جاهز لمساعدتك
                 </p>
               </div>
@@ -115,16 +116,18 @@ export const TajSupportChatWidget: React.FC = () => {
 
             <div className="flex items-center gap-1">
               <button
+                type="button"
                 onClick={handleClearChat}
                 title="مسح المحادثة والبدء من جديد"
-                className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors"
+                className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
               >
                 <RotateCcw className="w-4 h-4" />
               </button>
               <button
+                type="button"
                 onClick={() => setIsOpen(false)}
                 title="إغلاق النافذة"
-                className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors"
+                className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-xl transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -144,11 +147,11 @@ export const TajSupportChatWidget: React.FC = () => {
 
             {/* Typing indicator */}
             {isLoading && (
-              <div className="flex items-center gap-2 text-slate-400 text-xs ps-9 pt-1 animate-pulse">
+              <div className="flex items-center gap-2 text-slate-400 text-xs ps-9 pt-1 animate-pulse motion-reduce:animate-none">
                 <div className="flex items-center gap-1 bg-white border border-slate-200/80 px-2.5 py-1.5 rounded-xl shadow-2xs">
-                  <span className="w-1.5 h-1.5 rounded-full bg-brand-500 animate-bounce" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-brand-500 animate-bounce [animation-delay:0.2s]" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-brand-500 animate-bounce [animation-delay:0.4s]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-brand-500 animate-bounce motion-reduce:animate-none" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-brand-500 animate-bounce motion-reduce:animate-none [animation-delay:0.2s]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-brand-500 animate-bounce motion-reduce:animate-none [animation-delay:0.4s]" />
                   <span className="text-[11px] text-slate-500 font-medium ms-1.5">المساعد يفكر...</span>
                 </div>
               </div>
@@ -180,7 +183,7 @@ export const TajSupportChatWidget: React.FC = () => {
                 type="submit"
                 disabled={isLoading || !inputValue.trim()}
                 aria-label="إرسال السؤال"
-                className="p-2.5 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white rounded-xl shadow-md shadow-brand-500/20 disabled:opacity-40 disabled:cursor-not-allowed hover:shadow-brand-500/30 transition-all shrink-0 active:scale-95"
+                className="p-2.5 bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-700 hover:to-indigo-700 text-white rounded-xl shadow-md shadow-brand-500/20 disabled:opacity-40 disabled:cursor-not-allowed hover:shadow-brand-500/30 transition-all motion-reduce:transition-none shrink-0 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
               >
                 <Send className="w-4 h-4 rtl:-rotate-90" />
               </button>

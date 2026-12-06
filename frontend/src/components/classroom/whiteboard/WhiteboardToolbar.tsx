@@ -74,7 +74,7 @@ export const WhiteboardToolbar: React.FC<WhiteboardToolbarProps> = React.memo(({
                     {isTouchDevice ? (
                         <ChevronDown className="w-4 h-4 text-slate-400 opacity-70" />
                     ) : (
-                        <div className="w-12 h-1 rounded-full bg-black/20 animate-pulse" />
+                        <div className="w-12 h-1 rounded-full bg-black/20 animate-pulse motion-reduce:animate-none" />
                     )}
                 </div>
             </div>
@@ -101,9 +101,10 @@ export const WhiteboardToolbar: React.FC<WhiteboardToolbarProps> = React.memo(({
                     <div className="flex items-center gap-1 shrink-0">
                         {STROKE_COLORS.map(({ hex, label }) => (
                             <button
+                                type="button"
                                 key={hex} title={label}
                                 onClick={() => { onSetColor(hex); onShowToolbar(); }}
-                                className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 transition-all hover:scale-110 active:scale-95 shrink-0 ${
+                                className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 transition-all motion-reduce:transition-none hover:scale-110 active:scale-95 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
                                     strokeColor === hex ? 'border-blue-400 scale-110 ring-2 ring-blue-400/40' : 'border-white/20'
                                 }`}
                                 style={{ backgroundColor: hex }}
@@ -117,10 +118,11 @@ export const WhiteboardToolbar: React.FC<WhiteboardToolbarProps> = React.memo(({
                     <div className="flex items-center gap-0.5 shrink-0">
                         {STROKE_WIDTHS.map((w) => (
                             <button
+                                type="button"
                                 key={w} title={`سُمك ${w}`}
                                 onClick={() => { onSetWidth(w); onShowToolbar(); }}
                                 disabled={activeTool === 'text'}
-                                className={`w-8 h-7 sm:w-9 sm:h-8 rounded-lg flex items-center justify-center transition-all ${
+                                className={`w-8 h-7 sm:w-9 sm:h-8 rounded-lg flex items-center justify-center transition-all motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
                                     strokeWidth === w ? 'bg-blue-600/20 ring-1 ring-blue-500' : 'hover:bg-white/5'
                                 } ${activeTool === 'text' ? 'opacity-30 cursor-not-allowed' : ''}`}
                             >
@@ -170,11 +172,12 @@ const ToolButton: React.FC<ToolButtonProps> = React.memo(({ icon, active, onClic
 
     return (
         <button
+            type="button"
             onClick={handleClick}
             onTouchStart={handleTouchStart}
             title={label}
             disabled={disabled}
-            className={`p-2 rounded-xl transition-all duration-150 group relative disabled:opacity-30 disabled:cursor-not-allowed ${
+            className={`p-2 rounded-xl transition-all duration-150 motion-reduce:transition-none group relative disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${
                 active
                     ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30'
                     : variant === 'danger'

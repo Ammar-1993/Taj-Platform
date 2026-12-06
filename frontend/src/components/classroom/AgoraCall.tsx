@@ -55,8 +55,9 @@ const AgoraCall = React.memo(({
                     <p className="font-bold">تعذر الاتصال بالغرفة</p>
                     <p className="text-sm text-slate-400">يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى</p>
                     <button
+                        type="button"
                         onClick={handleRetryJoin}
-                        className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg font-bold text-sm transition"
+                        className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg font-bold text-sm transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
                     >
                         إعادة المحاولة
                     </button>
@@ -65,8 +66,8 @@ const AgoraCall = React.memo(({
         }
         return (
             <div className="flex flex-col items-center justify-center h-full text-white space-y-4">
-                <Loader2 className="w-10 h-10 animate-spin text-blue-500" />
-                <p className="animate-pulse">جاري تهيئة الاتصال...</p>
+                <Loader2 className="w-10 h-10 animate-spin motion-reduce:animate-none text-blue-500" />
+                <p className="animate-pulse motion-reduce:animate-none">جاري تهيئة الاتصال...</p>
             </div>
         );
     }
@@ -82,7 +83,7 @@ const AgoraCall = React.memo(({
             {/* ── 4.2: Reconnecting Overlay ── */}
             {isReconnecting && (
                 <div className="absolute inset-0 z-[100] flex flex-col items-center justify-center bg-slate-900/80 backdrop-blur-md">
-                    <Loader2 className="w-12 h-12 text-blue-500 animate-spin mb-4" />
+                    <Loader2 className="w-12 h-12 text-blue-500 animate-spin motion-reduce:animate-none mb-4" />
                     <p className="text-white font-bold text-lg">انقطع الاتصال بالإنترنت</p>
                     <p className="text-slate-300 text-sm mt-1">جاري محاولة إعادة الاتصال تلقائياً...</p>
                 </div>
@@ -153,7 +154,7 @@ const AgoraCall = React.memo(({
                     {visibleRemoteUsers.length === 0 && rtcProps.role !== 'host' && (
                         <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-600">
                             <div className="w-20 h-20 rounded-full bg-slate-800/50 flex items-center justify-center mb-5">
-                                <Loader2 className="w-10 h-10 animate-spin opacity-20" />
+                                <Loader2 className="w-10 h-10 animate-spin motion-reduce:animate-none opacity-20" />
                             </div>
                             <p className="text-sm md:text-base font-medium tracking-wide">بانتظار انضمام المعلم...</p>
                         </div>
@@ -199,7 +200,7 @@ const AgoraCall = React.memo(({
                             {/* Waiting pulse (solo mode only) */}
                             {visibleRemoteUsers.length === 0 && (
                                 <div className="absolute top-4 left-4 flex items-center gap-2 bg-black/30 backdrop-blur-md px-3 py-1.5 rounded-full text-xs text-slate-300 border border-white/5">
-                                    <div className="w-1.5 h-1.5 bg-amber-500 rounded-full animate-pulse" />
+                                    <div className="w-1.5 h-1.5 bg-amber-500 rounded-full animate-pulse motion-reduce:animate-none" />
                                     بانتظار انضمام الطرف الآخر...
                                 </div>
                             )}

@@ -185,3 +185,15 @@
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
   background-color: #a5b4fc;  /* brand-300 */
 }
+
+/* ─── OS Reduced Motion Compliance ───────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

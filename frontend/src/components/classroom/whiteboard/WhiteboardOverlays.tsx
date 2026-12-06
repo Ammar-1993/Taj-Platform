@@ -52,7 +52,7 @@ export const WhiteboardOverlays: React.FC<WhiteboardOverlaysProps> = React.memo(
             {/* ── Loading overlay ── */}
             {loading && (
                 <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-white/90 backdrop-blur-sm">
-                    <Loader2 className="w-10 h-10 animate-spin text-blue-600 mb-3" />
+                    <Loader2 className="w-10 h-10 animate-spin motion-reduce:animate-none text-blue-600 mb-3" />
                     <p className="text-slate-600 font-bold">جاري تحميل السبورة...</p>
                 </div>
             )}
@@ -65,15 +65,17 @@ export const WhiteboardOverlays: React.FC<WhiteboardOverlaysProps> = React.memo(
                     <p className="text-red-600 mb-4 max-w-xs">{error}</p>
                     <div className="flex flex-wrap items-center justify-center gap-3">
                         <button
+                            type="button"
                             onClick={onRetryJoin}
-                            className="bg-blue-600 text-white px-5 py-2.5 rounded-lg font-bold hover:bg-blue-700 transition flex items-center gap-2 shadow-sm"
+                            className="bg-blue-600 text-white px-5 py-2.5 rounded-lg font-bold hover:bg-blue-700 transition motion-reduce:transition-none flex items-center gap-2 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2"
                         >
                             <RefreshCw className="w-4 h-4" />
                             إعادة محاولة الاتصال بالسبورة
                         </button>
                         <button
+                            type="button"
                             onClick={() => window.location.reload()}
-                            className="bg-slate-200 text-slate-700 px-4 py-2.5 rounded-lg font-semibold hover:bg-slate-300 transition text-sm"
+                            className="bg-slate-200 text-slate-700 px-4 py-2.5 rounded-lg font-semibold hover:bg-slate-300 transition motion-reduce:transition-none text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2"
                         >
                             تحديث الصفحة بالكامل
                         </button>
@@ -84,7 +86,7 @@ export const WhiteboardOverlays: React.FC<WhiteboardOverlaysProps> = React.memo(
             {/* ── 2.2f / 2.3: Reconnecting overlay ── */}
             {isReconnecting && (
                 <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/60 backdrop-blur-sm">
-                    <RefreshCw className="w-10 h-10 text-blue-400 animate-spin mb-3" />
+                    <RefreshCw className="w-10 h-10 text-blue-400 animate-spin motion-reduce:animate-none mb-3" />
                     <p className="text-white font-bold text-base">جاري إعادة الاتصال بالسبورة...</p>
                     <p className="text-slate-300 text-xs mt-1">انتظر قليلاً، يتم تجديد الجلسة تلقائياً</p>
                 </div>
@@ -104,8 +106,9 @@ export const WhiteboardOverlays: React.FC<WhiteboardOverlaysProps> = React.memo(
                     {/* Focus Mode Toggle (Available for everyone) */}
                     {hasFocusModeToggle && (
                         <button
+                            type="button"
                             onClick={onToggleFocusMode}
-                            className="p-2 bg-slate-900/60 hover:bg-slate-900/90 text-white rounded-xl backdrop-blur-md transition border border-white/10 shadow-lg pointer-events-auto"
+                            className="p-2 bg-slate-900/60 hover:bg-slate-900/90 text-white rounded-xl backdrop-blur-md transition motion-reduce:transition-none border border-white/10 shadow-lg pointer-events-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                             title={isAbsoluteFocusMode ? "إنهاء وضع التركيز" : "وضع التركيز المطلق"}
                         >
                             {isAbsoluteFocusMode ? <Minimize size={18} /> : <Maximize size={18} />}
@@ -118,12 +121,12 @@ export const WhiteboardOverlays: React.FC<WhiteboardOverlaysProps> = React.memo(
                             <div className="flex items-center gap-1.5 bg-slate-900/80 backdrop-blur-md px-2.5 py-1.5 rounded-xl border border-white/10 shadow-lg">
                                 {isConnected ? (
                                     <>
-                                        <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                                        <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse motion-reduce:animate-none" />
                                         <span className="text-emerald-400 text-[10px] font-bold">متصل</span>
                                     </>
                                 ) : isReconnecting ? (
                                     <>
-                                        <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                                        <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse motion-reduce:animate-none" />
                                         <span className="text-amber-400 text-[10px] font-bold">جاري الاتصال</span>
                                     </>
                                 ) : (
@@ -146,18 +149,19 @@ export const WhiteboardOverlays: React.FC<WhiteboardOverlaysProps> = React.memo(
 
             {/* ── 2.5: Page counter — visible ONLY in focus mode ── */}
             {!loading && !error && isAbsoluteFocusMode && (
-                <div className="absolute bottom-4 right-4 z-40 flex items-center gap-2 bg-slate-900/40 hover:bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-full shadow-lg border border-white/10 transition-colors duration-300">
+                <div className="absolute bottom-4 right-4 z-40 flex items-center gap-2 bg-slate-900/40 hover:bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-full shadow-lg border border-white/10 transition-colors duration-300 motion-reduce:transition-none">
                     <button
+                        type="button"
                         onClick={() => onGoToPage(pageState.current - 1)}
                         disabled={pageState.current === 0}
-                        className="p-1 text-slate-300 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition"
+                        className="p-1 text-slate-300 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition motion-reduce:transition-none rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                     >
                         <ChevronRight size={14} />
                     </button>
 
                     {/* Page indicator — animated flash for students on teacher navigation */}
                     <span
-                        className={`text-slate-200 text-xs font-bold min-w-[50px] text-center transition-all duration-300 ${
+                        className={`text-slate-200 text-xs font-bold min-w-[50px] text-center transition-all duration-300 motion-reduce:transition-none ${
                             pageFlash && !isTeacher ? 'scale-125 text-blue-300' : 'scale-100'
                         }`}
                     >
@@ -165,9 +169,10 @@ export const WhiteboardOverlays: React.FC<WhiteboardOverlaysProps> = React.memo(
                     </span>
 
                     <button
+                        type="button"
                         onClick={() => onGoToPage(pageState.current + 1)}
                         disabled={pageState.current >= pageState.total - 1}
-                        className="p-1 text-slate-300 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition"
+                        className="p-1 text-slate-300 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition motion-reduce:transition-none rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                     >
                         <ChevronLeft size={14} />
                     </button>
@@ -175,7 +180,7 @@ export const WhiteboardOverlays: React.FC<WhiteboardOverlaysProps> = React.memo(
                     {isTeacher && (
                         <>
                             <div className="w-px h-4 bg-white/10" />
-                            <button onClick={onAddPage} title="صفحة جديدة" className="p-1 text-slate-300 hover:text-emerald-400 transition">
+                            <button type="button" onClick={onAddPage} title="صفحة جديدة" className="p-1 text-slate-300 hover:text-emerald-400 transition motion-reduce:transition-none rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
                                 <Plus size={14} />
                             </button>
                         </>

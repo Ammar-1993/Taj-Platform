@@ -39,8 +39,8 @@ const AgoraCall = dynamic(() => import("@/components/classroom/AgoraCall"), {
   ssr: false,
   loading: () => (
     <div className="flex flex-col items-center justify-center h-full space-y-4">
-      <Loader2 className="w-12 h-12 text-blue-500 animate-spin" />
-      <p className="text-white font-bold animate-pulse flex items-center gap-2">
+      <Loader2 className="w-12 h-12 text-blue-500 animate-spin motion-reduce:animate-none" />
+      <p className="text-white font-bold animate-pulse motion-reduce:animate-none flex items-center gap-2">
         جاري تشغيل الكاميرا وإعداد الاتصال... <Video className="w-5 h-5" />
       </p>
     </div>
@@ -52,7 +52,7 @@ const Whiteboard = dynamic(() => import("@/components/classroom/Whiteboard"), {
   ssr: false,
   loading: () => (
     <div className="flex flex-col items-center justify-center h-full space-y-4 bg-white/5 backdrop-blur-md rounded-xl">
-      <Loader2 className="w-10 h-10 text-blue-400 animate-spin" />
+      <Loader2 className="w-10 h-10 text-blue-400 animate-spin motion-reduce:animate-none" />
       <p className="text-blue-100 font-medium">
         جاري إعداد السبورة التفاعلية...
       </p>
@@ -267,7 +267,7 @@ export default function ClassroomPage({ params: _params }: ClassroomPageProps) {
   if (authLoading || loading)
     return (
       <div
-        className="h-[100dvh] flex items-center justify-center font-bold text-xl animate-pulse bg-gray-900 text-white gap-3"
+        className="h-[100dvh] flex items-center justify-center font-bold text-xl animate-pulse motion-reduce:animate-none bg-gray-900 text-white gap-3"
         dir="rtl"
       >
         جاري تجهيز الفصل الافتراضي... <Lock className="w-6 h-6" />
@@ -284,8 +284,9 @@ export default function ClassroomPage({ params: _params }: ClassroomPageProps) {
         <h2 className="font-bold text-2xl mb-2">عذراً، حدث خطأ</h2>
         <p className="text-gray-400 mb-6">{error}</p>
         <button
+          type="button"
           onClick={() => router.replace("/dashboard")}
-          className="bg-blue-600 hover:bg-blue-700 px-6 py-2 rounded-lg font-bold transition"
+          className="bg-blue-600 hover:bg-blue-700 px-6 py-2 rounded-lg font-bold transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900"
         >
           العودة للوحة التحكم
         </button>
@@ -305,7 +306,7 @@ export default function ClassroomPage({ params: _params }: ClassroomPageProps) {
       >
         <div className="inline-flex items-center gap-3 pointer-events-auto bg-black/30 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/5 shadow-lg">
           <div
-            className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${inCall ? "bg-emerald-500 animate-pulse" : "bg-amber-500"}`}
+            className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${inCall ? "bg-emerald-500 animate-pulse motion-reduce:animate-none" : "bg-amber-500"}`}
           />
           <div className="text-right">
             <h1 className="font-bold text-sm md:text-base leading-tight drop-shadow-lg">
@@ -324,8 +325,8 @@ export default function ClassroomPage({ params: _params }: ClassroomPageProps) {
         !permBannerDismissed && (
           <div className="absolute top-14 md:top-[68px] left-0 right-0 flex justify-center px-4 z-[45] pointer-events-none">
             <div
-              className={`pointer-events-auto flex items-start gap-3 w-full max-w-lg bg-amber-950/90 backdrop-blur-xl border border-amber-500/20 rounded-2xl px-4 py-3 shadow-2xl shadow-black/40 transition-transform ${
-                bannerShake ? "animate-[shake_0.5s_ease-in-out]" : ""
+              className={`pointer-events-auto flex items-start gap-3 w-full max-w-lg bg-amber-950/90 backdrop-blur-xl border border-amber-500/20 rounded-2xl px-4 py-3 shadow-2xl shadow-black/40 transition-transform motion-reduce:transition-none ${
+                bannerShake ? "animate-[shake_0.5s_ease-in-out] motion-reduce:animate-none" : ""
               }`}
               dir="rtl"
               role="alert"
@@ -343,9 +344,10 @@ export default function ClassroomPage({ params: _params }: ClassroomPageProps) {
                 </p>
               </div>
               <button
+                type="button"
                 onClick={dismissPermBanner}
                 aria-label="إغلاق التنبيه"
-                className="flex-shrink-0 p-1 rounded-lg text-amber-500/50 hover:text-amber-200 hover:bg-amber-500/10 transition-colors"
+                className="flex-shrink-0 p-1 rounded-lg text-amber-500/50 hover:text-amber-200 hover:bg-amber-500/10 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
               >
                 <X className="w-4 h-4" />
               </button>

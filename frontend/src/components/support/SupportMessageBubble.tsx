@@ -71,7 +71,7 @@ export const SupportMessageBubble: React.FC<SupportMessageBubbleProps> = ({
 
         {/* 🚨 بطاقة التحويل البشري المزدوجة (واتساب + تذكرة الدعم) ──────────────── */}
         {message.needs_human_support && message.support_options && (
-          <div className="p-3 bg-gradient-to-br from-amber-50/80 via-white to-emerald-50/60 border border-amber-200/90 rounded-2xl shadow-xs space-y-2.5 animate-fade-in">
+          <div className="p-3 bg-gradient-to-br from-amber-50/80 via-white to-emerald-50/60 border border-amber-200/90 rounded-2xl shadow-xs space-y-2.5 animate-fade-in motion-reduce:animate-none">
             <div className="flex items-center gap-1.5 text-amber-800 font-bold text-xs">
               <Headphones className="w-3.5 h-3.5 text-amber-600" />
               <span>يتطلب هذا استجابة مباشرة من فريق الدعم</span>
@@ -121,10 +121,11 @@ export const SupportMessageBubble: React.FC<SupportMessageBubbleProps> = ({
           <div className="pt-1 flex flex-wrap gap-1.5">
             {message.suggested_questions.map((q, qIdx) => (
               <button
+                type="button"
                 key={qIdx}
                 onClick={() => onSelectSuggestion(q)}
                 disabled={isLoading}
-                className="text-[11px] font-semibold bg-white border border-slate-200/80 hover:border-brand-300 hover:bg-brand-50/50 text-slate-600 hover:text-brand-700 px-2.5 py-1 rounded-lg shadow-2xs transition-all text-start"
+                className="text-[11px] font-semibold bg-white border border-slate-200/80 hover:border-brand-300 hover:bg-brand-50/50 text-slate-600 hover:text-brand-700 px-2.5 py-1 rounded-lg shadow-2xs transition-all motion-reduce:transition-none text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
               >
                 💡 {q}
               </button>
