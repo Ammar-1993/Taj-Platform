@@ -8,7 +8,7 @@ import ReactQueryProvider from "@/context/ReactQueryProvider";
 
 const cairo = Cairo({
   subsets: ["arabic", "latin"],
-  weight: ["200", "300", "400", "500", "600", "700", "800", "900"],
+  weight: ["300", "400", "500", "600", "700", "800", "900"],
   display: "swap",
   variable: "--font-sans",
   preload: false,
@@ -65,7 +65,6 @@ export function generateMetadata(): Metadata {
 }
 
 import { ViewTransitions } from "@/components/providers/ViewTransitions";
-import React19CompatProvider from "@/components/providers/React19CompatProvider";
 import { TajSupportChatWidget } from "@/components/support/TajSupportChatWidget";
 
 export default function RootLayout({
@@ -79,8 +78,6 @@ export default function RootLayout({
         <ReactQueryProvider>
           <AuthProvider>
             <ViewTransitions>
-              {/* Client-only side-effect: polyfills ReactDOM.render for white-web-sdk (React 19 compat) */}
-              <React19CompatProvider />
               <ToastProvider />
               {children}
               {/* 🤖 مساعد تاج الذكي للدعم الفني الفوري */}
