@@ -174,6 +174,67 @@ describe('TajSupportChatWidget', () => {
     expect(container.querySelector('img[data-testid="xss-img"]')).toBeNull()
     expect(container.querySelector('script[data-testid="xss-script"]')).toBeNull()
   })
+
+  it('does not re-register the open-taj-support-chat window listener on keystrokes', () => {
+    const addListenerSpy = jest.spyOn(window, 'addEventListener')
+
+    try {
+      render(<TajSupportChatWidget />)
+
+      fireEvent.click(screen.getByRole('button', { name: /فتح المساعد الذكي للدعم الفني/i }))
+
+      const input = screen.getByPlaceholderText(/اكتب سؤالك هنا/i)
+      fireEvent.change(input, { target: { value: 'م' } })
+      fireEvent.change(input, { target: { value: 'مر' } })
+      fireEvent.change(input, { target: { value: 'مرح' } })
+      fireEvent.change(input, { target: { value: 'مرحبا' } })
+
+      const supportOpenRegistrations = addListenerSpy.mock.calls.filter(
+        ([eventName]) => eventName === 'open-taj-support-chat'
+      )
+      expect(supportOpenRegistrations).toHaveLength(1)
+    } finally {
+      addListenerSpy.mockRestore()
+    }
+  })
+
+  it('aborts an in-flight stream on clearChat without falling back to sendMessage', async () => {
+    let capturedSignal: AbortSignal | undefined
+
+    ;(supportService.streamMessage as jest.Mock).mockImplementationOnce(
+      (_payload, _callbacks, signal?: AbortSignal) => {
+        capturedSignal = signal
+        return new Promise<void>((_resolve, reject) => {
+          signal?.addEventListener('abort', () => {
+            const abortErr = new Error('The operation was aborted.')
+            abortErr.name = 'AbortError'
+            reject(abortErr)
+          })
+        })
+      }
+    )
+
+    render(<TajSupportChatWidget />)
+
+    fireEvent.click(screen.getByRole('button', { name: /فتح المساعد الذكي للدعم الفني/i }))
+
+    const input = screen.getByPlaceholderText(/اكتب سؤالك هنا/i)
+    fireEvent.change(input, { target: { value: 'سؤال قيد البث' } })
+    fireEvent.click(screen.getByRole('button', { name: /إرسال السؤال/i }))
+
+    expect(capturedSignal).toBeDefined()
+    expect(capturedSignal?.aborted).toBe(false)
+
+    // Clear chat while the SSE stream is still in-flight
+    fireEvent.click(screen.getByTitle('مسح المحادثة والبدء من جديد'))
+
+    expect(capturedSignal?.aborted).toBe(true)
+
+    await waitFor(() => {
+      expect(screen.getByText(/تم مسح المحادثة السابقة/)).toBeInTheDocument()
+    })
+    expect(supportService.sendMessage).not.toHaveBeenCalled()
+  })
 })
 
 
