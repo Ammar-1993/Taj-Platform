@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { authService } from '@/services/api';
 import { tokenStorage } from '@/lib/tokenStorage';
 import { disconnectEcho } from '@/lib/echo';
@@ -10,7 +10,7 @@ interface AuthContextType {
     user: User | null;
     loading: boolean;
     login: (token: string, userData: User) => void;
-    logout: () => void;
+    logout: () => Promise<void>;
     setUser: (user: User) => void;
 }
 
@@ -49,14 +49,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         fetchUser();
     }, []);
 
-    const login = (token: string, userData: User) => {
+    const login = useCallback((token: string, userData: User) => {
         // تحصين الكوكي (Security Hardening)
         tokenStorage.setToken(token);
         
         setUser(userData);
-    };
+    }, []);
 
-    const logout = async () => {
+    const logout = useCallback(async () => {
         try {
             // إتلاف التوكن من جهة الخادم (Best Practice)
             await authService.logout();
@@ -69,13 +69,18 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             
             // إعادة توجيه المستخدم وتفريغ الذاكرة (Full Reload)
             // ملاحظة: لا نقوم باستدعاء setUser(null) هنا لتجنب تضارب التوجيه (InvalidStateError)
-            // بين AuthGuard (الذي يستخدم router.push) و window.location.
+            // بين AuthGuard (الذي يستخدم router.replace) و window.location.
             window.location.href = '/login';
         }
-    };
+    }, []);
+
+    const contextValue = useMemo(
+        () => ({ user, loading, login, logout, setUser }),
+        [user, loading, login, logout]
+    );
 
     return (
-        <AuthContext.Provider value={{ user, loading, login, logout, setUser }}>
+        <AuthContext.Provider value={contextValue}>
             {children}
         </AuthContext.Provider>
     );

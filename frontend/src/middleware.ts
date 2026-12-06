@@ -5,6 +5,10 @@ export function middleware(request: NextRequest) {
 
   if (!token) {
     const loginUrl = new URL("/login", request.url);
+    const intendedPath = `${request.nextUrl.pathname}${request.nextUrl.search}`;
+    if (intendedPath && intendedPath !== "/login") {
+      loginUrl.searchParams.set("redirect", intendedPath);
+    }
     return NextResponse.redirect(loginUrl);
   }
 

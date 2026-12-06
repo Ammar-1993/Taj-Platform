@@ -71,12 +71,11 @@ export const useDashboardData = (user: User | null, isParent: boolean, isTeacher
 
   const refreshAll = useCallback(async () => {
     await Promise.all([
-      fetchDashboardData(),
       queryClient.invalidateQueries({ queryKey: queryKeys.wallet.all }),
       queryClient.invalidateQueries({ queryKey: queryKeys.parentDashboard.all }),
       queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all }),
     ]);
-  }, [fetchDashboardData, queryClient]);
+  }, [queryClient]);
 
   // Handle pending review seeding
   useEffect(() => {
@@ -90,12 +89,14 @@ export const useDashboardData = (user: User | null, isParent: boolean, isTeacher
     }
   }, [dashboardData?.bookings, isTeacher, isParent, pendingReview, dismissedReviewBookingIds]);
 
-  const dismissPendingReview = () => {
+  const dismissPendingReview = useCallback(() => {
     if (pendingReview) {
-      setDismissedReviewBookingIds((prev) => [...prev, pendingReview.id]);
+      setDismissedReviewBookingIds((prev) =>
+        prev.includes(pendingReview.id) ? prev : [...prev, pendingReview.id]
+      );
     }
     setPendingReview(null);
-  };
+  }, [pendingReview]);
 
   // Mutation for notifications
   const markNotificationAsReadMutation = useMutation({
