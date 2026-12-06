@@ -306,4 +306,111 @@ describe('Whiteboard', () => {
       focus: true,
     });
   });
+
+  it('reconnects on a second disconnect after a previous reconnect', async () => {
+    jest.useFakeTimers();
+    try {
+      const { WhiteWebSdk } = jest.requireMock('white-web-sdk');
+      const { bookingService } = jest.requireMock('@/services/api');
+
+      const createMockRoom = () => {
+        const listeners: Record<string, (...args: unknown[]) => void> = {};
+        return {
+          state: { sceneState: { index: 0, scenes: [{}], scenePath: '/init' }, globalState: {} },
+          phase: 'connected',
+          bindHtmlElement: jest.fn(),
+          callbacks: {
+            on: jest.fn((event: string, callback: (...args: unknown[]) => void) => {
+              listeners[event] = callback;
+            }),
+          },
+          listeners,
+          setScenePath: jest.fn(),
+          setSceneIndex: jest.fn(),
+          putScenes: jest.fn(),
+          cleanCurrentScene: jest.fn(),
+          disconnect: jest.fn().mockResolvedValue(undefined),
+          setMemberState: jest.fn(),
+          setViewMode: jest.fn(),
+          undo: jest.fn(),
+          redo: jest.fn(),
+          disableDeviceInputs: false,
+          disableSerialization: false,
+          setGlobalState: jest.fn(),
+          refreshViewSize: jest.fn(),
+          isWritable: true,
+        };
+      };
+
+      const firstRoom = createMockRoom();
+      const secondRoom = createMockRoom();
+      const thirdRoom = createMockRoom();
+
+      const mockJoinRoom = jest
+        .fn()
+        .mockResolvedValueOnce(firstRoom)
+        .mockResolvedValueOnce(secondRoom)
+        .mockResolvedValueOnce(thirdRoom);
+
+      (WhiteWebSdk as jest.Mock).mockImplementationOnce(() => ({
+        joinRoom: mockJoinRoom,
+      }));
+
+      (bookingService.refreshWhiteboardToken as jest.Mock)
+        .mockResolvedValueOnce({ room_token: 'refreshed-token-1' })
+        .mockResolvedValueOnce({ room_token: 'refreshed-token-2' });
+
+      render(
+        <Whiteboard
+          appIdentifier="app"
+          roomUuid="room"
+          roomToken="token"
+          uid="teacher-1"
+          isTeacher={true}
+          bookingId="42"
+        />
+      );
+
+      await act(async () => {
+        await Promise.resolve();
+      });
+
+      expect(mockJoinRoom).toHaveBeenCalledTimes(1);
+      expect(firstRoom.listeners.onPhaseChanged).toBeDefined();
+
+      // Disconnect #1 on initial room
+      act(() => {
+        firstRoom.phase = 'disconnected';
+        firstRoom.listeners.onPhaseChanged('disconnected');
+      });
+
+      await act(async () => {
+        jest.advanceTimersByTime(850);
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(bookingService.refreshWhiteboardToken).toHaveBeenCalledTimes(1);
+      expect(mockJoinRoom).toHaveBeenCalledTimes(2);
+      expect(secondRoom.listeners.onPhaseChanged).toBeDefined();
+
+      // Disconnect #2 on the reconnected room (regression test for second-disconnect bug)
+      act(() => {
+        secondRoom.phase = 'disconnected';
+        secondRoom.listeners.onPhaseChanged('disconnected');
+      });
+
+      await act(async () => {
+        jest.advanceTimersByTime(850);
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(bookingService.refreshWhiteboardToken).toHaveBeenCalledTimes(2);
+      expect(mockJoinRoom).toHaveBeenCalledTimes(3);
+      expect(thirdRoom.bindHtmlElement).toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });
