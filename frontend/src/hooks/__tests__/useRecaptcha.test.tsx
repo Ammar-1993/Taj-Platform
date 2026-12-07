@@ -42,27 +42,33 @@ describe("useRecaptcha", () => {
   });
 
   it("resolves with empty string if grecaptcha times out", async () => {
-    jest.useFakeTimers();
-    window.grecaptcha = {
-      ready: () => {
-        // Never calls callback
-      },
-      execute: jest.fn(),
-    };
+    const consoleErrorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      jest.useFakeTimers();
+      window.grecaptcha = {
+        ready: () => {
+          // Never calls callback
+        },
+        execute: jest.fn(),
+      };
 
-    const { result } = renderHook(() => useRecaptcha());
-    let resolvedToken: string | undefined;
+      const { result } = renderHook(() => useRecaptcha());
+      let resolvedToken: string | undefined;
 
-    act(() => {
-      result.current.executeRecaptcha("register", 1000).then((t) => {
-        resolvedToken = t;
+      act(() => {
+        result.current.executeRecaptcha("register", 1000).then((t) => {
+          resolvedToken = t;
+        });
       });
-    });
 
-    await act(async () => {
-      jest.advanceTimersByTime(1100);
-    });
+      await act(async () => {
+        jest.advanceTimersByTime(1100);
+      });
 
-    expect(resolvedToken).toBe("");
+      expect(resolvedToken).toBe("");
+    } finally {
+      jest.useRealTimers();
+      consoleErrorSpy.mockRestore();
+    }
   });
 });

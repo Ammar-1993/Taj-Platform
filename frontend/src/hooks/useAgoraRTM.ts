@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useCallback } from "react";
-import AgoraRTM from "agora-rtm-sdk";
+import AgoraRTM, { type RTMClient, type RTMEvents } from "agora-rtm-sdk";
 
 export type CursorMessage = {
     type: "cursor";
@@ -40,8 +40,7 @@ export function useAgoraRTM({
     onMemberLeft,
     enabled,
 }: UseAgoraRTMOptions) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const clientRef = useRef<any>(null);
+    const clientRef = useRef<RTMClient | null>(null);
     const isConnectedRef = useRef(false);
     const pendingMessagesRef = useRef<RTMMessage[]>([]);
 
@@ -72,11 +71,14 @@ export function useAgoraRTM({
         }
 
         // Listen for messages on any subscribed channel
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        client.addEventListener("message", (event: any) => {
-            if (event.channelType === "MESSAGE" && event.channelName === channel) {
+        client.addEventListener("message", (event: RTMEvents.MessageEvent) => {
+            if (
+                event.channelType === "MESSAGE" &&
+                event.channelName === channel &&
+                typeof event.message === "string"
+            ) {
                 try {
-                    const msg: RTMMessage = JSON.parse(event.message as string);
+                    const msg: RTMMessage = JSON.parse(event.message);
                     onMessageReceivedRef.current(event.publisher, msg);
                 } catch {
                     // Ignore malformed messages
@@ -85,8 +87,7 @@ export function useAgoraRTM({
         });
 
         // Listen for presence events to detect when members leave
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        client.addEventListener("presence", (event: any) => {
+        client.addEventListener("presence", (event: RTMEvents.PresenceEvent) => {
             if (event.channelType === "MESSAGE" && event.channelName === channel) {
                 if (event.eventType === "REMOTE_LEAVE" || event.eventType === "REMOTE_TIMEOUT") {
                     if (onMemberLeftRef.current) {
@@ -111,7 +112,9 @@ export function useAgoraRTM({
                 // Subscribe to the channel to receive messages AND presence events
                 await client.subscribe(channel, { withMessage: true, withPresence: true });
                 isConnectedRef.current = true;
-                console.log("[RTM] Connected and subscribed to channel:", channel);
+                if (process.env.NODE_ENV === "development") {
+                    console.log("[RTM] Connected and subscribed to channel:", channel);
+                }
 
                 // Flush pending messages queued while connecting
                 while (pendingMessagesRef.current.length > 0) {

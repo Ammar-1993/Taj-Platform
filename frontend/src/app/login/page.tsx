@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
 import DecorativeBackground from "@/components/layout/DecorativeBackground";
@@ -13,8 +13,9 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
 import { authService } from "@/services/api";
 import { validateEmailField, validateLoginPasswordField } from "@/lib/validators";
+import { getSafeRedirectPath } from "@/lib/redirect";
 
-export default function LoginPage() {
+function LoginFormContent() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [emailError, setEmailError] = useState("");
@@ -35,6 +36,7 @@ export default function LoginPage() {
   };
 
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { login } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -54,7 +56,7 @@ export default function LoginPage() {
       const { token, user } = response.data;
       
       await login(token, user);
-      router.push("/dashboard");
+      router.push(getSafeRedirectPath(searchParams.get("redirect")));
     } catch {
       setError("بيانات الدخول غير صحيحة، يرجى المحاولة مرة أخرى.");
     } finally {
@@ -191,5 +193,13 @@ export default function LoginPage() {
         
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginFormContent />
+    </Suspense>
   );
 }

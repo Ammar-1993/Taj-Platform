@@ -2,14 +2,24 @@ import { withSentryConfig } from '@sentry/nextjs';
 /** @type {import('next').NextConfig} */
 
 const isProd = process.env.NODE_ENV === 'production';
+const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
+const isLocalApi = apiUrl.includes('localhost') || apiUrl.includes('127.0.0.1');
+const allowLocalOrigins = !isProd || !apiUrl || isLocalApi;
+
+const localImgOrigins = allowLocalOrigins
+  ? ' http://localhost:8000 http://127.0.0.1:8000 http://localhost:* http://127.0.0.1:*'
+  : '';
+const localConnectOrigins = allowLocalOrigins
+  ? ' http://localhost:8000 http://127.0.0.1:8000'
+  : '';
 
 const cspDirectives = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-eval' 'unsafe-inline' blob: https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.agora.io https://*.sd-rtn.com https://*.sentry.io https://*.netless.link https://*.whiteboard.agora.io https://*.whiteboard.sd-rtn.com https://*.whiteboard.rtelink.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "img-src 'self' blob: data: http://localhost:8000 http://127.0.0.1:8000 http://localhost:* http://127.0.0.1:* https://api.taj-edu.online https://ui-avatars.com https://*.agora.io https://*.google.com https://*.gstatic.com https://*.netless.link https://*.whiteboard.agora.io https://*.whiteboard.rtelink.com https://*.sd-rtn.com https://*.r2.dev https://*.cloudflarestorage.com",
+  `img-src 'self' blob: data:${localImgOrigins} https://api.taj-edu.online https://ui-avatars.com https://*.agora.io https://*.google.com https://*.gstatic.com https://*.netless.link https://*.whiteboard.agora.io https://*.whiteboard.rtelink.com https://*.sd-rtn.com https://*.r2.dev https://*.cloudflarestorage.com`,
   "font-src 'self' data: https://fonts.gstatic.com",
-  "connect-src 'self' blob: http://localhost:8000 http://127.0.0.1:8000 https://api.taj-edu.online https://www.google.com/recaptcha/ https://*.agora.io https://*.agora.io:* https://*.edge.agora.io:* https://*.sd-rtn.com https://*.sd-rtn.com:* https://*.edge.sd-rtn.com:* https://*.whiteboard.sd-rtn.com https://*.whiteboard.sd-rtn.com:* https://*.netless.link https://*.netless.link:* https://*.whiteboard.agora.io https://*.whiteboard.agora.io:* https://*.whiteboard.rtelink.com https://*.whiteboard.rtelink.com:* https://*.rtelink.com https://*.rtelink.com:* https://rest-argus-ad.agoralab.co https://*.sentry.io https://*.ingest.sentry.io https://*.ingest.de.sentry.io https://*.ingest.us.sentry.io wss://*.agora.io wss://*.agora.io:* wss://*.edge.agora.io:* wss://*.sd-rtn.com wss://*.sd-rtn.com:* wss://*.edge.sd-rtn.com:* wss://*.whiteboard.sd-rtn.com wss://*.whiteboard.sd-rtn.com:* wss://*.netless.link wss://*.netless.link:* wss://*.whiteboard.agora.io wss://*.whiteboard.agora.io:* wss://*.whiteboard.rtelink.com wss://*.whiteboard.rtelink.com:* wss://*.rtelink.com wss://*.rtelink.com:* https://www.gstatic.com/generate_204 https://clients3.google.com/generate_204",
+  `connect-src 'self' blob:${localConnectOrigins} https://api.taj-edu.online https://www.google.com/recaptcha/ https://*.agora.io https://*.agora.io:* https://*.edge.agora.io:* https://*.sd-rtn.com https://*.sd-rtn.com:* https://*.edge.sd-rtn.com:* https://*.whiteboard.sd-rtn.com https://*.whiteboard.sd-rtn.com:* https://*.netless.link https://*.netless.link:* https://*.whiteboard.agora.io https://*.whiteboard.agora.io:* https://*.whiteboard.rtelink.com https://*.whiteboard.rtelink.com:* https://*.rtelink.com https://*.rtelink.com:* https://rest-argus-ad.agoralab.co https://*.sentry.io https://*.ingest.sentry.io https://*.ingest.de.sentry.io https://*.ingest.us.sentry.io wss://*.agora.io wss://*.agora.io:* wss://*.edge.agora.io:* wss://*.sd-rtn.com wss://*.sd-rtn.com:* wss://*.edge.sd-rtn.com:* wss://*.whiteboard.sd-rtn.com wss://*.whiteboard.sd-rtn.com:* wss://*.netless.link wss://*.netless.link:* wss://*.whiteboard.agora.io wss://*.whiteboard.agora.io:* wss://*.whiteboard.rtelink.com wss://*.whiteboard.rtelink.com:* wss://*.rtelink.com wss://*.rtelink.com:* https://www.gstatic.com/generate_204 https://clients3.google.com/generate_204`,
   "frame-src 'self' https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/ https://*.moyasar.com",
   "media-src 'self' blob: mediastream: https://*.agora.io",
   "worker-src 'self' blob:",
@@ -65,14 +75,18 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'api.taj-edu.online',
       },
-      {
-        protocol: 'http',
-        hostname: 'localhost',
-      },
-      {
-        protocol: 'http',
-        hostname: '127.0.0.1',
-      },
+      ...(allowLocalOrigins
+        ? [
+            {
+              protocol: 'http',
+              hostname: 'localhost',
+            },
+            {
+              protocol: 'http',
+              hostname: '127.0.0.1',
+            },
+          ]
+        : []),
     ],
   },
 
