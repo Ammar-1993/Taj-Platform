@@ -46,8 +46,8 @@ export const SupportMessageBubble: React.FC<SupportMessageBubbleProps> = ({
       <div
         className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 text-xs font-bold ${
           isUser
-            ? "bg-slate-800 text-white shadow-xs"
-            : "bg-gradient-to-tr from-brand-600 to-indigo-600 text-white shadow-xs"
+            ? "bg-slate-200 text-slate-700"
+            : "bg-slate-900 text-white"
         }`}
       >
         {isUser ? <UserIcon className="w-3.5 h-3.5" /> : <Bot className="w-3.5 h-3.5" />}
@@ -56,10 +56,10 @@ export const SupportMessageBubble: React.FC<SupportMessageBubbleProps> = ({
       {/* Message Bubble Content */}
       <div className="max-w-[82%] sm:max-w-[85%] space-y-2">
         <div
-          className={`p-3 rounded-2xl text-xs sm:text-sm shadow-xs ${
+          className={`p-3 rounded-2xl text-xs sm:text-sm ${
             isUser
-              ? "bg-gradient-to-r from-brand-600 to-indigo-600 text-white rounded-te-none"
-              : "bg-white border border-slate-200/80 text-slate-800 rounded-ts-none"
+              ? "bg-brand-600 text-white rounded-te-sm"
+              : "bg-white border border-slate-200 text-slate-800 rounded-ts-sm"
           }`}
         >
           {isUser ? (
@@ -69,11 +69,11 @@ export const SupportMessageBubble: React.FC<SupportMessageBubbleProps> = ({
           )}
         </div>
 
-        {/* 🚨 بطاقة التحويل البشري المزدوجة (واتساب + تذكرة الدعم) ──────────────── */}
+        {/* ─── Human Support Escalation Card (WhatsApp + Support Ticket) ─── */}
         {message.needs_human_support && message.support_options && (
-          <div className="p-3 bg-gradient-to-br from-amber-50/80 via-white to-emerald-50/60 border border-amber-200/90 rounded-2xl shadow-xs space-y-2.5 animate-fade-in motion-reduce:animate-none">
+          <div className="bg-white border border-slate-200 border-s-4 border-s-amber-500 rounded-xl p-3.5 space-y-2.5">
             <div className="flex items-center gap-1.5 text-amber-800 font-bold text-xs">
-              <Headphones className="w-3.5 h-3.5 text-amber-600" />
+              <Headphones className="w-3.5 h-3.5 text-amber-500 shrink-0" />
               <span>يتطلب هذا استجابة مباشرة من فريق الدعم</span>
             </div>
             <p className="text-[11px] text-slate-600 leading-normal">
@@ -81,16 +81,15 @@ export const SupportMessageBubble: React.FC<SupportMessageBubbleProps> = ({
             </p>
 
             <div className="flex flex-col gap-2 pt-1">
-              {/* الخيار الأول: واتساب الرسمي */}
               {message.support_options.whatsapp && (
                 <a
                   href={message.support_options.whatsapp.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs hover:shadow-md transition-all group"
+                  className="flex items-center justify-between px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
                 >
                   <div className="flex items-center gap-2">
-                    <WhatsAppIcon className="w-4 h-4 text-emerald-100 group-hover:scale-110 transition-transform" />
+                    <WhatsAppIcon className="w-4 h-4 text-white shrink-0" />
                     <span>التحدث مع الدعم عبر واتساب</span>
                   </div>
                   <span className="text-[10px] bg-emerald-700/80 px-1.5 py-0.5 rounded-md font-mono" dir="ltr">
@@ -99,17 +98,16 @@ export const SupportMessageBubble: React.FC<SupportMessageBubbleProps> = ({
                 </a>
               )}
 
-              {/* الخيار الثاني: تذكرة دعم فني عبر المنصة */}
               {message.support_options.ticket && (
                 <Link
                   href={message.support_options.ticket.link}
-                  className="flex items-center justify-between px-3 py-2 bg-white border border-slate-200 hover:border-brand-300 hover:bg-brand-50/40 text-slate-700 hover:text-brand-700 font-bold text-xs rounded-xl shadow-2xs transition-all"
+                  className="flex items-center justify-between px-3 py-2 bg-white border border-slate-200 hover:border-brand-500 hover:bg-slate-50 text-slate-800 hover:text-brand-700 font-bold text-xs rounded-xl transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                 >
                   <div className="flex items-center gap-2">
-                    <Ticket className="w-4 h-4 text-brand-600" />
+                    <Ticket className="w-4 h-4 text-brand-600 shrink-0" />
                     <span>{message.support_options.ticket.label}</span>
                   </div>
-                  <ExternalLink className="w-3 h-3 text-slate-400" />
+                  <ExternalLink className="w-3 h-3 text-slate-400 shrink-0" />
                 </Link>
               )}
             </div>
@@ -125,9 +123,9 @@ export const SupportMessageBubble: React.FC<SupportMessageBubbleProps> = ({
                 key={qIdx}
                 onClick={() => onSelectSuggestion(q)}
                 disabled={isLoading}
-                className="text-[11px] font-semibold bg-white border border-slate-200/80 hover:border-brand-300 hover:bg-brand-50/50 text-slate-600 hover:text-brand-700 px-2.5 py-1 rounded-lg shadow-2xs transition-all motion-reduce:transition-none text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                className="text-[11px] font-semibold bg-white border border-slate-200 hover:border-brand-400 hover:bg-slate-50 text-slate-700 hover:text-brand-700 px-2.5 py-1.5 rounded-lg transition-colors motion-reduce:transition-none text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
               >
-                💡 {q}
+                {q}
               </button>
             ))}
           </div>
