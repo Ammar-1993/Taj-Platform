@@ -281,7 +281,7 @@ export function useSupportChat() {
         id: "msg-" + Date.now() + "-err",
         role: "assistant",
         content:
-          "نعتذر منك، حدث خطأ مؤقت في الاتصال. يمكنك إعادة المحاولة أو التواصل المباشر مع موظف الدعم الفني.",
+          "تعذر الاتصال بالمساعد حالياً. أعد المحاولة بعد لحظات، أو تواصل مباشرة مع فريق الدعم عبر أحد الخيارين أدناه.",
         timestamp: new Date().toISOString(),
         needs_human_support: true,
         support_options: {
