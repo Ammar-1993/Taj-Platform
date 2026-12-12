@@ -55,8 +55,12 @@ export function generateMetadata(): Metadata {
       images: ["/opengraph-image.png"],
     },
     icons: {
-      icon: "/favicon.ico",
-      apple: "/apple-icon.png",
+      icon: [
+        { url: "/favicon.ico", sizes: "any" },
+        { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      ],
+      shortcut: "/favicon.ico",
+      apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
     },
     other: {
       ...Sentry.getTraceData(),
