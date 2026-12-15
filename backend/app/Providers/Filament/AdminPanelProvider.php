@@ -33,6 +33,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('منصة تاج التعليمية')
             ->brandLogo(fn () => view('filament.components.brand-logo'))
             ->brandLogoHeight('2.25rem')
+            ->favicon(asset('favicon.ico'))
             ->path('admin')
             ->login(CustomLogin::class)
             ->profile(CustomProfile::class)
@@ -56,7 +57,12 @@ class AdminPanelProvider extends PanelProvider
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
-                fn (): HtmlString => new HtmlString('<link rel="stylesheet" href="'.asset('css/filament-custom.css').'">')
+                fn (): HtmlString => new HtmlString(
+                    '<link rel="icon" href="'.asset('icon.svg').'" type="image/svg+xml">'
+                    .'<link rel="icon" href="'.asset('icon-192.png').'" sizes="192x192" type="image/png">'
+                    .'<link rel="apple-touch-icon" href="'.asset('apple-icon.png').'">'
+                    .'<link rel="stylesheet" href="'.asset('css/filament-custom.css').'">'
+                )
             )
             ->renderHook(
                 PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,

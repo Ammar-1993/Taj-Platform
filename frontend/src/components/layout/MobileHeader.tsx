@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useNavLinks } from "@/hooks/useNavLinks";
 import ProfileDropdown from "./ProfileDropdown";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export default function MobileHeader() {
   const [isOpen, setIsOpen] = useState(false);
@@ -50,9 +51,14 @@ export default function MobileHeader() {
         </div>
 
         {/* المنتصف: البراند */}
-        <h2 className="text-lg font-bold text-brand-600 absolute left-1/2 -translate-x-1/2 whitespace-nowrap">
-          منصة تاج التعليمية 👑
-        </h2>
+        <div className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap">
+          <BrandLogo
+            size="sm"
+            wordmark="منصة تاج التعليمية"
+            clickable
+            textClassName="text-base sm:text-lg text-brand-600"
+          />
+        </div>
         
         {/* اليمين: زر القائمة الجانبية (البداية الطبيعية في RTL) */}
         <button 
@@ -79,7 +85,12 @@ export default function MobileHeader() {
         }`}
       >
         <div className="p-6 border-b border-surface-subtle flex items-center justify-between">
-          <h2 className="text-xl font-bold text-brand-600">منصة تاج التعليمية 👑</h2>
+          <BrandLogo
+            size="sm"
+            wordmark="منصة تاج التعليمية"
+            clickable
+            textClassName="text-lg text-brand-600"
+          />
           <button 
             onClick={() => setIsOpen(false)}
             className="p-2 -ml-2 text-text-muted hover:bg-surface-subtle hover:text-text-primary rounded-taj-sm transition-colors"

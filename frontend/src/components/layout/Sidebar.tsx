@@ -6,6 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { LogOut, Menu } from "lucide-react";
 import { useNavLinks } from "@/hooks/useNavLinks";
 import { useSidebar } from "@/context/SidebarContext";
+import { BrandLogo } from "@/components/BrandLogo";
 
 import { cn } from "@/lib/utils";
 
@@ -26,7 +27,15 @@ export default function Sidebar() {
         "border-b border-slate-100 flex items-center transition-all duration-300",
         isCollapsed ? "p-4 justify-center" : "p-6 justify-between"
       )}>
-        {!isCollapsed && <h2 className="text-2xl font-black text-brand-600 truncate tracking-tight">منصة تاج 👑</h2>}
+        {!isCollapsed && (
+          <BrandLogo
+            size="sm"
+            wordmark="منصة تاج"
+            clickable
+            className="min-w-0"
+            textClassName="text-xl text-brand-600"
+          />
+        )}
         <button 
           onClick={toggleSidebar}
           className={cn(

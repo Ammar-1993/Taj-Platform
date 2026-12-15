@@ -5,8 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>منصة تاج التعليمية — البوابة السحابية الرسمية</title>
     
-    <!-- Favicon -->
-    <link rel="icon" href="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/1f451.svg" type="image/svg+xml">
+    <!-- Favicon (Unified Taj Brand Icons — Local, Zero External Dependency) -->
+    <link rel="icon" href="/favicon.ico" sizes="any">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+    <link rel="apple-touch-icon" href="/apple-icon.png">
 
     <!-- Fonts: Bunny CDN is whitelisted in Nginx CSP (works in both production & local) -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -414,36 +417,9 @@
     <!-- Main Glassmorphism Card -->
     <main class="glass-card">
 
-        <!-- Royal Crown Emblem (Self-contained SVG, Zero Network Dependency) -->
-        <div class="crown-container" title="منصة تاج التعليمية">
-            <svg width="52" height="52" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <!-- Royal Crown Base Shadow -->
-                <path d="M7 36H41C41.5523 36 42 36.4477 42 37V39C42 39.5523 41.5523 40 41 40H7C6.44772 40 6 39.5523 6 39V37C6 36.4477 6.44772 36 7 36Z" fill="#F59E0B" fill-opacity="0.5"/>
-                <!-- Royal Crown Head -->
-                <path d="M6 35L10 16L18 25L24 10L30 25L38 16L42 35H6Z" fill="url(#crownGoldGradient)" stroke="#FEF3C7" stroke-width="1.5" stroke-linejoin="round"/>
-                <!-- Crown Base Arch -->
-                <path d="M6 35C6 33.8954 6.89543 33 8 33H40C41.1046 33 42 33.8954 42 35V38H6V35Z" fill="url(#crownBaseGradient)"/>
-                <!-- Jewels -->
-                <circle cx="24" cy="10" r="2.5" fill="#EF4444" stroke="#FFF" stroke-width="1"/>
-                <circle cx="10" cy="16" r="2" fill="#3B82F6" stroke="#FFF" stroke-width="1"/>
-                <circle cx="38" cy="16" r="2" fill="#3B82F6" stroke="#FFF" stroke-width="1"/>
-                <circle cx="16" cy="35.5" r="1.5" fill="#10B981"/>
-                <circle cx="24" cy="35.5" r="1.5" fill="#EF4444"/>
-                <circle cx="32" cy="35.5" r="1.5" fill="#10B981"/>
-                <!-- Highlights & Definitions -->
-                <defs>
-                    <linearGradient id="crownGoldGradient" x1="6" y1="10" x2="42" y2="35" gradientUnits="userSpaceOnUse">
-                        <stop stop-color="#FDE047"/>
-                        <stop offset="0.45" stop-color="#F59E0B"/>
-                        <stop offset="1" stop-color="#D97706"/>
-                    </linearGradient>
-                    <linearGradient id="crownBaseGradient" x1="6" y1="33" x2="42" y2="38" gradientUnits="userSpaceOnUse">
-                        <stop stop-color="#D97706"/>
-                        <stop offset="0.5" stop-color="#FBBF24"/>
-                        <stop offset="1" stop-color="#B45309"/>
-                    </linearGradient>
-                </defs>
-            </svg>
+        <!-- Canonical Taj Brand Mark -->
+        <div style="display: flex; justify-content: center; margin-bottom: 1.5rem;" title="منصة تاج التعليمية">
+            <x-taj-brand-mark size="lg" />
         </div>
 
         <!-- Brand Titles -->
