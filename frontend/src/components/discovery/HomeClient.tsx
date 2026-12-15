@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 import { PaginationControls } from "@/components/ui/PaginationControls";
 import DecorativeBackground from "@/components/layout/DecorativeBackground";
+import { BrandMark } from "@/components/BrandLogo";
 import {
   HelpCircle,
   LogIn,
@@ -115,11 +116,7 @@ export default function HomeClient({
 
               {/* عنوان المنصة مع الشعار الملكي المصقول */}
               <div className="flex items-center justify-center lg:justify-start gap-3.5 mb-3">
-                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-amber-400 via-yellow-400 to-amber-500 text-slate-950 flex items-center justify-center shadow-lg shadow-amber-400/25 ring-2 ring-white/30 shrink-0">
-                  <svg className="w-6 h-6 sm:w-7 sm:h-7 text-slate-950 drop-shadow-sm" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1s.4-1 1-1h12c.6 0 1 .4 1 1z" />
-                  </svg>
-                </div>
+                <BrandMark size="md" variant="on-dark" className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl" />
                 <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-black tracking-tight text-white">
                   منصة تاج التعليمية
                 </h1>

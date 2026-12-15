@@ -16,7 +16,7 @@
                 
                 <div class="min-w-0">
                     <p class="text-xs font-medium text-gray-500 dark:text-gray-400 leading-tight">
-                        مرحباً بك في لوحة التحكم 👑
+                        مرحباً بك في لوحة التحكم
                     </p>
                     <h2 class="text-sm font-bold text-gray-900 dark:text-white truncate leading-snug mt-0.5">
                         {{ auth()->user()->name }}

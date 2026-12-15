@@ -4,12 +4,7 @@
             
             {{-- الجانب الأيمن: أيقونة المنصة والبيانات الأساسية --}}
             <div class="flex items-center gap-x-3.5 min-w-0">
-                <div class="flex items-center justify-center h-12 w-12 rounded-xl bg-gradient-to-br from-primary-500/15 via-indigo-500/10 to-blue-500/20 text-primary-600 dark:text-primary-400 border border-primary-500/20 shadow-sm shrink-0">
-                    <x-filament::icon
-                        icon="heroicon-o-academic-cap"
-                        class="h-6 w-6"
-                    />
-                </div>
+                <x-taj-brand-mark size="md" />
                 
                 <div class="flex-1 min-w-0">
                     <div class="flex items-center gap-x-2">
