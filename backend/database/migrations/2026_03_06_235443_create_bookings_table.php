@@ -30,9 +30,11 @@ return new class extends Migration
             $table->decimal('net_paid', 12, 2)->unsigned();
 
             $table->string('agora_channel')->unique();
+            $table->string('whiteboard_room_uuid')->nullable();
 
             $table->timestamp('teacher_joined_at')->nullable();
             $table->timestamp('student_joined_at')->nullable();
+            $table->timestamp('last_heartbeat_at')->nullable();
             $table->timestamp('completed_at')->nullable();
 
             $table->enum('status', ['pending_payment', 'scheduled', 'in_progress', 'completed', 'cancelled', 'refunded', 'abandoned'])->default('pending_payment')->index();
@@ -45,6 +47,8 @@ return new class extends Migration
             // فهارس مركبة (Composite Indexes) بدلاً من الفهرس الفردي الضعيف
             $table->index(['teacher_id', 'status', 'booking_date']);
             $table->index(['student_id', 'status']);
+            $table->index(['status', 'booking_date'], 'idx_bookings_status_date');
+            $table->index(['booked_by_id', 'status', 'booking_date'], 'idx_bookings_booked_by_status_date');
         });
         if (DB::getDriverName() === 'mysql') {
             DB::statement('ALTER TABLE bookings ADD CONSTRAINT chk_prices CHECK (session_price >= 0 AND discount_amount >= 0 AND net_paid >= 0)');

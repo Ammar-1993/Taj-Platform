@@ -18,7 +18,11 @@ return new class extends Migration
             $table->decimal('amount', 12, 2);
             $table->string('type');
             $table->string('description');
+            // مرجع خارجي فريد لحركات الشحن (مثال: moyasar:invoice:xxxx) لمنع تكرار الشحن لنفس الدفعة
+            $table->string('provider_reference', 191)->nullable();
             $table->timestamps();
+
+            $table->unique('provider_reference', 'uniq_wallet_tx_provider_reference');
             $table->index(['wallet_id', 'created_at']);
         });
     }

@@ -17,6 +17,7 @@ return new class extends Migration
             $table->time('end_time');
             $table->enum('status', ['available', 'booked'])->default('available')->index();
             $table->timestamps();
+            $table->softDeletes();
 
             // Composite Index لتسريع البحث
             $table->index(['teacher_id', 'slot_date', 'status']);
