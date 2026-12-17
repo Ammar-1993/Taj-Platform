@@ -1,16 +1,47 @@
+# Version control & editor metadata
 .git
-vendor
-node_modules
-storage/*.key
-.env
-.phpunit.result.cache
-Docker
-docker-compose.yml
-Dockerfile
-.dockerignore
+.gitignore
+.gitattributes
+.DS_Store
 .vscode
 .idea
-tests/_output
-tests/_support/_generated
+.fleet
+.nova
+.zed
+
+# Dependencies & build artifacts (built cleanly in isolated multi-stage builders)
+vendor
+node_modules
+public/build
+public/hot
 public/storage
 
+# Secrets & environment files (NEVER bake into Docker image layers!)
+.env
+.env.*
+auth.json
+storage/*.key
+
+# Runtime logs, caches, sessions & isolated local KYC uploads
+bootstrap/cache/*.php
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/testing/*
+storage/app/private/*
+storage/app/public/*
+storage/pail
+
+# Tests, coverage & Markdown documentation
+tests
+phpunit.xml
+.phpunit.cache
+.phpunit.result.cache
+coverage.xml
+*.md
+
+# Local compose & ignore metadata
+Docker
+docker-compose*.yml
+.dockerignore

@@ -1,6 +1,10 @@
+# ==============================================================================
+# Taj Platform — Local Development Image ONLY (used by docker-compose.yml)
+# Production deployments strictly use backend/docker/8.3/Dockerfile.prod.
+# ==============================================================================
 FROM php:8.3-cli
 
-LABEL maintainer="Taj Platform"
+LABEL maintainer="Taj Platform — Local Dev"
 
 ARG WWWUSER=1000
 WORKDIR /var/www/html
@@ -22,16 +26,13 @@ RUN apt-get update \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
-# إعداد الصلاحيات (Render يتطلب مرونة في اليوزر)
 RUN groupadd --force -g $WWWUSER sail
 RUN useradd -ms /bin/bash --no-user-group -g $WWWUSER -u 1337 sail
 
-# نسخ ملفات المشروع (مهم جداً للإنتاج)
 COPY . .
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/bin/ --filename=composer \
     && composer install --no-dev --optimize-autoloader \
     && npm install \
     && npm run build
 
-#  التعديل الجوهري: جعل المنفذ ديناميكياً ليتناسب مع Render
-CMD ["sh", "-c", "php artisan optimize:clear && php artisan storage:link && php artisan migrate --force && exec php artisan serve --host=0.0.0.0 --port=${PORT:-80}"]
+CMD ["sh", "-c", "php artisan storage:link 2>/dev/null || true; exec php artisan serve --host=0.0.0.0 --port=${PORT:-80}"]

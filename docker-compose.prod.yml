@@ -20,6 +20,8 @@ services:
       - "127.0.0.1:8082:80"
     env_file:
       - ./backend/.env.prod
+    volumes:
+      - taj_storage_data:/var/www/html/storage/app
     extra_hosts:
       - "host.docker.internal:host-gateway"
     networks:
@@ -32,7 +34,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 256M # حد أقصى لاستهلاك الذاكرة لتطبيق الويب
+          memory: ${TAJ_WEB_MEM_LIMIT:-384M} # سقف آمن متوافق مع 6 عمال PHP-FPM على خادم 1GB RAM + 2GB Swap
 
   # ── Queue Worker (معالجة المهام الخلفية) ─────────────────────
   taj_queue_worker:
@@ -42,6 +44,8 @@ services:
     command: php artisan queue:work redis --queue=high,default,low --sleep=1 --tries=5 --max-time=3600 --backoff=10,30,60
     env_file:
       - ./backend/.env.prod
+    volumes:
+      - taj_storage_data:/var/www/html/storage/app
     extra_hosts:
       - "host.docker.internal:host-gateway"
     networks:
@@ -57,6 +61,32 @@ services:
       resources:
         limits:
           memory: 128M # الـ Worker يحتاج ذاكرة أقل لإجراء المهام في الخلفية
+
+  # ── Laravel Scheduler (المهام المجدولة: إغلاق الحصص المهجورة كل 5 دقائق) ──
+  taj_scheduler:
+    image: taj-platform-prod:latest
+    container_name: taj_scheduler
+    restart: unless-stopped
+    command: php artisan schedule:work
+    env_file:
+      - ./backend/.env.prod
+    volumes:
+      - taj_storage_data:/var/www/html/storage/app
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - taj-net
+      - shared_db_network
+    depends_on:
+      taj_admin_web:
+        condition: service_started
+      taj_redis:
+        condition: service_healthy
+    logging: *default-logging
+    deploy:
+      resources:
+        limits:
+          memory: ${TAJ_SCHEDULER_MEM_LIMIT:-96M}
 
   # ── Reverb WebSocket Server (البث اللحظي المباشر) ─────────────
   taj_reverb:
@@ -110,9 +140,11 @@ networks:
   taj-net:
     driver: bridge
   shared_db_network:
-    name: ${SHARED_DB_NETWORK:-job-platform_default}
+    name: ${SHARED_DB_NETWORK:-shared_infra_net}
     external: true
 
 volumes:
   taj_redis_data:
+    driver: local
+  taj_storage_data:
     driver: local

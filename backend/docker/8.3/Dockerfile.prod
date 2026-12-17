@@ -41,22 +41,35 @@ RUN apt-get update \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
-# نسخ ملفات المشروع بالكامل
+# نسخ ملفات المشروع النظيفة (مع عزل الأسرار والاختبارات عبر .dockerignore)
 COPY . .
 
 # جلب الحزم الجاهزة والملفات المبنية من المراحل السابقة (عزل تام للمخلفات)
 COPY --from=php-builder /app/vendor/ ./vendor/
 COPY --from=node-builder /app/public/build/ ./public/build/
 
-# ضبط الصلاحيات وروابط التخزين لـ Laravel
-RUN php artisan storage:link \
-    && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+# تهيئة هيكل مجلدات التخزين (شاملة مسار KYC الخاص) واكتشاف حزم الإنتاج وضبط الصلاحيات وروابط التخزين
+RUN rm -f /var/www/html/bootstrap/cache/*.php \
+    && mkdir -p /var/www/html/storage/app/private/kyc \
+                /var/www/html/storage/app/public \
+                /var/www/html/storage/framework/cache/data \
+                /var/www/html/storage/framework/sessions \
+                /var/www/html/storage/framework/views \
+                /var/www/html/storage/logs \
+                /var/www/html/bootstrap/cache \
+    && php artisan package:discover --ansi \
+    && php artisan storage:link \
+    && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
+    && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache \
+    && chmod -R 750 /var/www/html/storage/app/private
 
-# إعداد PHP وتأمين الإعدادات
+# إعداد PHP وتحديد سقف عمال PHP-FPM بما يتناسب مع ذاكرة الخادم
 COPY php.ini /usr/local/etc/php/conf.d/taj-security.ini
+COPY docker/8.3/zz-taj-fpm.conf /usr/local/etc/php-fpm.d/zz-taj-fpm.conf
 
-# إعداد Nginx
-RUN rm -f /etc/nginx/sites-enabled/default
+# إعداد Nginx وتضمين الترويسات الأمنية المشتركة
+RUN rm -f /etc/nginx/sites-enabled/default && mkdir -p /etc/nginx/snippets
+COPY docker/8.3/nginx-security-headers.conf /etc/nginx/snippets/taj-security-headers.conf
 COPY docker/8.3/nginx-prod.conf /etc/nginx/sites-available/taj-platform
 RUN ln -s /etc/nginx/sites-available/taj-platform /etc/nginx/sites-enabled/taj-platform
 

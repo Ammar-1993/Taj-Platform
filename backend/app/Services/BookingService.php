@@ -212,9 +212,11 @@ class BookingService
                 throw new InvalidBookingStateException('لا يمكن إكمال الحصة قبل حلول موعدها المحدد.');
             }
 
-            // توزيع الأرباح: حساب بدقة الهللات (80% للمعلم و 20% للمنصة)
+            // توزيع الأرباح: حساب بدقة الهللات استناداً إلى نسبة عمولة المنصة من الإعدادات
+            $commissionRate = (float) config('taj.commission_rate', 0.20);
+            $teacherShareRate = 1.0 - $commissionRate;
             $netPaidHalalas = (int) round(((float) $booking->net_paid) * 100);
-            $teacherHalalas = (int) round($netPaidHalalas * 0.80);
+            $teacherHalalas = (int) round($netPaidHalalas * $teacherShareRate);
             $platformHalalas = $netPaidHalalas - $teacherHalalas;
             $teacherShare = $teacherHalalas / 100;
             $platformShare = $platformHalalas / 100;
@@ -228,7 +230,7 @@ class BookingService
             }
             $metadata['teacher_share'] = $teacherShare;
             $metadata['platform_share'] = $platformShare;
-            $metadata['commission_rate'] = 0.20;
+            $metadata['commission_rate'] = $commissionRate;
 
             $booking->update([
                 'status' => BookingStatus::COMPLETED,
@@ -293,20 +295,18 @@ class BookingService
                 throw new InvalidBookingStateException('هذه الحصة معلقة لدى الإدارة ولا يمكن إلغاؤها إلا من قبل المشرف.');
             }
 
-            $updateData = ['status' => BookingStatus::CANCELLED];
-
-            if ($reason || $canceller) {
-                $metadata = $booking->metadata ?? [];
-                if ($reason) {
-                    $metadata['cancellation_reason'] = $reason;
-                }
-                $metadata['cancelled_by_id'] = $canceller->id;
-                $metadata['cancelled_at'] = now()->toIso8601String();
-                $updateData['metadata'] = $metadata;
+            $metadata = $booking->metadata ?? [];
+            if ($reason) {
+                $metadata['cancellation_reason'] = $reason;
             }
+            $metadata['cancelled_by_id'] = $canceller->id;
+            $metadata['cancelled_at'] = now()->toIso8601String();
 
             // 1. تغيير حالة الحجز
-            $booking->update($updateData);
+            $booking->update([
+                'status' => BookingStatus::CANCELLED,
+                'metadata' => $metadata,
+            ]);
 
             // 2. إعادة الموعد ليكون متاحاً فقط إذا كان موعده في المستقبل
             $this->releaseFutureSlotIfApplicable($booking);

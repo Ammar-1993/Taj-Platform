@@ -20,11 +20,14 @@ class DashboardStats extends BaseWidget
 
     protected function getStats(): array
     {
-        $statsData = Cache::remember('filament_dashboard_stats', now()->addMinutes(5), function () {
+        $commissionRate = (float) config('taj.commission_rate', 0.20);
+        $commissionPercent = (int) round($commissionRate * 100);
+
+        $statsData = Cache::remember('filament_dashboard_stats', now()->addMinutes(5), function () use ($commissionRate) {
             return [
                 'student_count' => User::role('student')->count(),
                 'teacher_count' => User::role('teacher')->count(),
-                'total_revenue' => (float) (Booking::where('status', 'completed')->sum('net_paid') * 0.20),
+                'total_revenue' => (float) (Booking::where('status', 'completed')->sum('net_paid') * $commissionRate),
                 'pending_payouts' => PayoutRequest::where('status', 'pending')->count(),
                 'student_role_id' => Role::where('name', 'student')->value('id'),
             ];
@@ -43,7 +46,7 @@ class DashboardStats extends BaseWidget
                 ->color('info')
                 ->url(TeacherProfileResource::getUrl('index')),
 
-            Stat::make('أرباح المنصة (20%)', number_format($statsData['total_revenue'], 2).' SAR')
+            Stat::make("أرباح المنصة ({$commissionPercent}%)", number_format($statsData['total_revenue'], 2).' SAR')
                 ->description('صافي عمولة المنصة المحققة')
                 ->descriptionIcon('heroicon-m-banknotes')
                 ->color('success')

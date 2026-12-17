@@ -1,6 +1,6 @@
 <div align="center">
-  <a href="https://api.taj-edu.online/" target="_blank" title="Go to Taj Platform">
-    <img src="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/svg/1f451.svg" alt="Taj Platform Logo" width="140" height="100" />
+  <a href="https://www.taj-edu.online/" target="_blank" title="Go to Taj Platform">
+    <img src="../frontend/public/icon.svg" alt="Taj Platform Logo" width="96" height="96" />
   </a>
 
   <br />
@@ -13,7 +13,7 @@
   </p>
 
   <p>
-    <a href="#"><img src="https://img.shields.io/badge/Release-v2.5.0-emerald?style=for-the-badge&logo=git&logoColor=white" alt="Release v2.5.0" /></a>
+    <a href="#"><img src="https://img.shields.io/badge/Release-v2.6.0-emerald?style=for-the-badge&logo=git&logoColor=white" alt="Release v2.6.0" /></a>
     <a href="https://laravel.com"><img src="https://img.shields.io/badge/Laravel-12.70-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 12.70" /></a>
     <a href="https://nextjs.org"><img src="https://img.shields.io/badge/Next.js-15.3-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 15" /></a>
     <a href="https://react.dev"><img src="https://img.shields.io/badge/React-19.3-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 19" /></a>
@@ -37,7 +37,7 @@
 ## 📖 Table of Contents
 
 1. [🏗️ System Architecture](#️-system-architecture)
-2. [⚡ Performance Benchmarks & Efficiency (v1.0 vs v2.0)](#-performance-benchmarks--efficiency-v10-vs-v20)
+2. [⚡ Architectural Evolution & Optimization Matrix (v1.0 → v2.6)](#-architectural-evolution--optimization-matrix-v10--v26)
 3. [🌐 Live Beta Access](#-live-beta-access)
 4. [🆕 What's New](#-whats-new)
 5. [✨ Key Features](#-key-features)
@@ -61,10 +61,10 @@ The platform operates on a high-performance decoupled monorepo architecture engi
 
 1. **ISR & Edge-Cached Presentation Layer**: Next.js 15.3 App Router & React 19.3 on Vercel combines **React Server Components (RSC)** with multi-tier **ISR & Edge CDN caching** (`300s–3600s` with on-demand `revalidateTag` / `revalidatePath` invalidation) for instant catalog rendering and dynamic OpenGraph SEO, alongside rich client-side state (TanStack Query) for authenticated interactive workflows.
 2. **Direct-to-Cloud Real-Time Media (Zero Server Load)**: The virtual classroom (adaptive HD video, isolated screen sharing, and interactive Netless whiteboard) connects **directly, browser-to-cloud**, via Agora SD-RTN and Netless CDN — keeping the backend API 100% free of heavy media traffic and CPU load.
-3. **Async Queue & Classroom Pre-Provisioning**: A background Redis queue worker (`ProvisionVirtualClassroom` on the `high` queue) pre-provisions Netless whiteboard rooms/tokens via REST API and locally pre-signs Agora RTC/RTM tokens into Redis ahead of time (with synchronous fallback in `ClassroomController`), ensuring `< 1ms` instantaneous cold-join cache hits.
-4. **ACID Financial Ledger & Synchronous Escrow Economy**: MySQL 8.0 executes overdraft-proof wallet transactions, bookings, escrow releases (80% teacher / 20% platform split), refunds, and payout freezes **synchronously inside atomic transactions** with pessimistic row locks (`lockForUpdate()`) and composite indexing (`idx_bookings_booked_by_status_date`).
-5. **Zero-Egress Cloud Storage & Isolated Local KYC Privacy**: Cloudflare R2 Object Storage (via S3-compatible API & `league/flysystem-aws-s3-v3`) stores and streams public user profile avatars directly to browsers through Cloudflare's global edge CDN with zero egress fees. Meanwhile, sensitive teacher KYC credentials (national ID & degrees) never leave the backend server boundary — they reside on an isolated local private disk (`kyc` / `storage/app/private/kyc`) with attribute serialization masking (`$hidden`), fail-closed ephemeral HMAC-signed URLs, and zero direct web exposure.
-6. **Administrative Governance & Operations**: A fully localized FilamentPHP v3 dashboard empowers platform administrators with dynamic avatar customization, teacher KYC audits (national ID & degrees), dispute adjudication, abandoned booking resolution, and automated bank payout reconciliation.
+3. **Async Queue, Classroom Pre-Provisioning & Task Scheduler**: A background Redis queue worker (`ProvisionVirtualClassroom` on the `high` queue) pre-provisions Netless whiteboard rooms/tokens via REST API and locally pre-signs Agora RTC/RTM tokens into Redis ahead of time (with synchronous fallback in `ClassroomController`), ensuring instant cold-join Redis cache hits without blocking on external REST calls, while a dedicated `taj_scheduler` container (`php artisan schedule:work`) runs `classrooms:close-abandoned` every 5 minutes.
+4. **ACID Financial Ledger & Synchronous Escrow Economy**: MySQL 8.0 executes overdraft-proof wallet transactions, bookings, configurable escrow releases (`config('taj.commission_rate', 0.20)` — default 80% teacher / 20% platform split), refunds, and payout freezes **synchronously inside atomic transactions** with pessimistic row locks (`lockForUpdate()`) and composite indexing (`idx_bookings_status_date`, `idx_bookings_booked_by_status_date`).
+5. **Zero-Egress Cloud Storage & Persistent Isolated KYC Privacy**: Cloudflare R2 Object Storage (via S3-compatible API & `league/flysystem-aws-s3-v3`) stores and streams public user profile avatars directly to browsers through Cloudflare's global edge CDN with zero egress fees. Meanwhile, sensitive teacher KYC credentials (national ID & degrees) never leave the backend server boundary — they reside on an isolated local private disk (`kyc` / `storage/app/private/kyc`) persisted across container deployments via a Named Docker Volume (`taj_storage_data:/var/www/html/storage/app`), protected by attribute serialization masking (`$hidden`), fail-closed ephemeral HMAC-signed URLs, and zero direct web exposure.
+6. **Hardened Multi-Stage Debian Runtime & Administrative Governance**: Production backend containers run on a Multi-Stage **PHP 8.3 FPM Debian** image (`Dockerfile.prod`) with a bounded FPM worker pool (`zz-taj-fpm.conf`, `pm.max_children = 6`), a shared Nginx security-headers snippet (`/etc/nginx/snippets/taj-security-headers.conf` enforcing modern OWASP CSP/HSTS headers), and a fully localized FilamentPHP v3 dashboard for teacher KYC audits, dispute adjudication, abandoned booking resolution, and bank payout reconciliation.
 7. **Multi-Tier Tagged Invalidation & Cloud Security**: Redis 7 cache tags with automated Eloquent lifecycle hooks (`saved`, `deleted` via `DB::afterCommit`), Moyasar hosted checkout + HMAC-signed webhooks, Google reCAPTCHA v3 bot protection, and full-stack Sentry APM observability with first-party `/monitoring` tunneling.
 8. **AI Guidance & Session Intelligence Engine**: OpenAI `gpt-4o-mini` integration with domain knowledge grounding ([`SupportKnowledgeBase`](../backend/app/Services/SupportKnowledgeBase.php)), rate-limited SSE REST API (`POST /api/v1/support/chat` with `throttle:15,1`), queued post-lesson summary & quiz generation (`GenerateSessionSummaryJob` on the `low` queue), interactive quiz auto-grading, and dual human support escalation (configurable WhatsApp & Support Ticket `/dashboard/support`).
 
@@ -96,14 +96,15 @@ flowchart TB
     %% ─────────────────────────────────────────────────────────────
     %% 3. CORE BACKEND ECOSYSTEM (DOCKER)
     %% ─────────────────────────────────────────────────────────────
-    subgraph BackendTier ["3. Taj Docker Backend Ecosystem (taj-net + shared_db_network)"]
+    subgraph BackendTier ["3. Taj Docker Backend Ecosystem (taj-net + shared_infra_net)"]
         direction TB
-        API["⚙️ Laravel 12 REST API & Filament v3 Admin"]
+        API["⚙️ Laravel 12 API & Filament v3 (PHP 8.3 FPM Debian + Nginx)"]
         Reverb["⚡ Laravel Reverb (WebSockets Server)"]
         MySQL[("🐬 MySQL 8.0 (ACID Escrow Ledger)")]
-        KYCDisk[("🔒 Private KYC Disk (app/private/kyc)")]
+        KYCDisk[("🔒 Private KYC Volume (taj_storage_data • app/private/kyc)")]
         Redis[("⚡ Redis 7 (Tagged Cache & Job Queue)")]
         Worker["🔄 Queue Worker (Token Pre-Provisioning & Async Jobs)"]
+        Scheduler["⏰ Task Scheduler (taj_scheduler • schedule:work)"]
     end
 
     %% ─────────────────────────────────────────────────────────────
@@ -137,6 +138,7 @@ flowchart TB
     Worker -->|"Broadcast Queued Events"| Reverb
     Worker -->|"Update Session & Summary State"| MySQL
     Worker -->|"Provision Rooms & Tokens"| Netless
+    Scheduler -->|"Close Abandoned Classrooms (Every 5m)"| MySQL
 
     %% ── 5. EXTERNAL CLOUD INTEGRATIONS ──
     Frontend -.->|"Hosted Checkout Redirect"| Moyasar
@@ -165,7 +167,7 @@ flowchart TB
     class API,Reverb gateway;
     class MySQL,KYCDisk data;
     class Redis redis;
-    class Worker worker;
+    class Worker,Scheduler worker;
     class Moyasar,R2,Security cloud;
     class OpenAI ai;
 ```
@@ -175,54 +177,48 @@ flowchart TB
 | Layer / Tier | Primary Technologies | Architectural Role & Implementation Details |
 | :--- | :--- | :--- |
 | **0. External Actors & Roles** | RBAC (Student, Teacher, Parent, Admin) | Distinct personas partitioned by Spatie RBAC, accessing tailored functional portals and localized Arabic RTL interfaces. |
-| **1. Presentation & API Gateway Tier** | Next.js 15.3 App Router (React 19.3) & Laravel 12 API / Filament v3 / Laravel Reverb | App Router React Server Components (RSC) with ISR & Vercel Edge CDN caching (`300s–3600s` + on-demand tag/path revalidation) on the frontend; REST API v1 with Sanctum Bearer tokens and administrative KYC/dispute dashboard on the backend (`taj_admin_web`), paired with native Laravel Reverb WebSockets (`taj_reverb` / port 8080) for instant event push (bookings, wallets, classroom presence). |
-| **2. Asynchronous Queue & Background Worker Tier** | Laravel Queue Worker (`taj_queue_worker` / Redis) | Dedicated background CLI daemon draining priority queues (`--queue=high,default,low`): executing `ProvisionVirtualClassroom` (`high`) to pre-provision Netless whiteboard rooms/tokens and locally pre-sign Agora RTC/RTM tokens into Redis, dispatching post-commit `ShouldBroadcast` WebSocket events to Reverb and transactional notifications (`default`), and generating AI session summaries and quizzes (`low`) via OpenAI. |
-| **3. Distributed State, Caching & Database Tier** | MySQL 8.0 (`mysql` / `shared_db_network`) & Redis 7 (`taj_redis`) | InnoDB ACID financial ledger executing synchronous bookings, 80/20 escrow settlements, refunds, and payout freezes with Read/Write connection splitting (`sticky: true`), composite indexing (`idx_bookings_booked_by_status_date`), and pessimistic row locking (`lockForUpdate()`), paired with tagged Redis caching (`Cache::tags()`), AOF disk persistence (`appendfsync everysec`), and eviction-proof queues via `volatile-lru`. |
-| **Cloud Object Storage & Local KYC Isolation** | Cloudflare R2 (`league/flysystem-aws-s3-v3`) & Private Local KYC Disk | S3-compatible Cloudflare R2 bucket receiving avatar uploads from the API and streaming public avatars directly to browsers via Edge CDN with zero egress fees, while sensitive teacher KYC credentials (national IDs & degrees) remain strictly inside the backend boundary on an isolated local private disk (`storage/app/private/kyc`) served only via fail-closed ephemeral HMAC-signed URLs. |
+| **1. Presentation & API Gateway Tier** | Next.js 15.3 App Router (React 19.3) & Laravel 12 API / Filament v3 / Laravel Reverb | `28` App Router routes (`25` static + `3` dynamic, generating `29` static pages with `104 kB` shared First Load JS), React Server Components (RSC), and ISR & Vercel Edge CDN caching (`300s–3600s` + on-demand tag/path revalidation) on the frontend; Multi-Stage **PHP 8.3 FPM Debian** container (`taj_admin_web`) with bounded FPM pool (`zz-taj-fpm.conf`, `pm.max_children = 6`), shared Nginx security-headers snippet (enforcing modern OWASP CSP/HSTS headers), Sanctum Bearer tokens, and Filament v3 admin governance on the backend, paired with Laravel Reverb WebSockets (`taj_reverb` / port 8080). |
+| **2. Async Queue & Task Scheduler Tier** | Laravel Queue Worker (`taj_queue_worker`) & Scheduler (`taj_scheduler`) | Dedicated background CLI daemon draining Redis priority queues (`--queue=high,default,low`) for `ProvisionVirtualClassroom` (`high`), post-commit `ShouldBroadcast` events & notifications (`default`), and OpenAI session summaries/quizzes (`low`), paired with a dedicated `taj_scheduler` container running `php artisan schedule:work` (`classrooms:close-abandoned` every 5 minutes). |
+| **3. Distributed State, Caching & Database Tier** | MySQL 8.0 (`mysql` / `SHARED_DB_NETWORK`) & Redis 7 (`taj_redis`) | InnoDB ACID financial ledger built on a consolidated 20-migration one-file-per-table baseline, executing synchronous bookings, configurable 80/20 escrow settlements, refunds, and payout freezes with Read/Write connection splitting (`sticky: true`), composite indexing (`idx_bookings_status_date`, `idx_bookings_booked_by_status_date`), and pessimistic row locking (`lockForUpdate()`), paired with tagged Redis caching (`Cache::tags()`), AOF persistence (`appendfsync everysec`), and `volatile-lru` eviction protection. |
+| **Cloud Object Storage & Persistent KYC Isolation** | Cloudflare R2 (`league/flysystem-aws-s3-v3`) & Named Volume `taj_storage_data` | S3-compatible Cloudflare R2 bucket streaming public user/admin avatars directly to browsers via Edge CDN with zero egress fees, while sensitive teacher KYC credentials (national IDs & degrees) remain inside the backend boundary on an isolated local private disk (`storage/app/private/kyc`) persisted across deploys via `taj_storage_data:/var/www/html/storage/app` and served only through fail-closed ephemeral HMAC-signed URLs. |
 | **Real-Time Media Cloud (Zero Server Load)** | Agora SD-RTN (RTC/RTM) & Netless Cloud | **Direct browser-to-cloud streams**: Real-time 720p/120p simulcast video, independent screen sharing channel (`UID + 1_000_000_000`), WebSocket signaling, and collaborative vector whiteboard canvas (with rooms & tokens provisioned via Netless REST API v5). |
 | **Cloud SaaS & Security Integrations** | Moyasar + Google reCAPTCHA v3 + Sentry + OpenAI | Saudi-compliant hosted checkout & payment escrow with HMAC-SHA256 signed webhooks, Google reCAPTCHA v3 bot protection, full-stack Sentry APM with first-party `/monitoring` tunneling and automated production source maps, and OpenAI `gpt-4o-mini` for 24/7 SSE-streamed grounded support chat, post-lesson summaries, and auto-graded quizzes. |
 
 ---
 
-## ⚡ Performance Benchmarks & Efficiency (v1.0 vs. v2.0)
+## ⚡ Architectural Evolution & Optimization Matrix (v1.0 → v2.6)
 
-A comprehensive architectural overhaul transitioned Taj Educational Platform from **v1.0** to **v2.0**, introducing Next.js Edge React Server Components, atomic Redis token caching, composite database indexing, and query optimizations. The table below details the measurable performance gains, latency reductions, and efficiency improvements:
+The progression of Taj Educational Platform from **v1.0** to **v2.6** replaced client-side request waterfalls, synchronous classroom provisioning, ephemeral container disk storage, and incremental patch migrations with verifiable, production-hardened architectural patterns across Next.js 15.3, Laravel 12, MySQL 8.0, Redis 7, and Docker:
 
-### 📈 Core Web Vitals & System Performance Comparison
+### 📈 Verifiable Architectural Improvements
 
-| Layer / Metric | v1.0 (Before Optimization) | v2.0 (After Optimization) | Rate of Improvement / Impact |
+| Subsystem | v1.0 Baseline | v2.6 Production Architecture | Verified Engineering Outcome |
 | :--- | :--- | :--- | :--- |
-| **First Contentful Paint (FCP)** | `~1,850ms` (CSR waterfall + blocking Axios) | **`~420ms`** (Edge RSC pre-rendered HTML) | **🚀 ~77% faster** (Instant visual response) |
-| **Largest Contentful Paint (LCP)** | `~2,600ms` (Delayed until client hydration) | **`~680ms`** (Instant teacher cards in HTML) | **🚀 ~74% faster** (Passes Google Core Web Vitals) |
-| **Initial Client Network Requests** | 2 blocking HTTP requests on mount | **0 blocking client requests** (Edge SWR prefetch) | **🚀 100% elimination** of initial network waterfall |
-| **Classroom Entry Latency (TTFB)** | `45ms – 75ms` (Synchronous HMAC signing on join) | **`< 1ms`** (Redis cache hit via pre-generation) | **🚀 ~98% latency drop** on session join |
-| **Parent Dashboard (`/parent/dashboard`)** | `~180ms – 240ms` (4 sequential uncached queries) | **`12ms – 18ms`** (`Cache::tags(['parent_dashboard'])`) | **🚀 ~92% faster** response time |
-| **Teacher Discovery Catalog** | Direct MySQL queries on each search | **Multi-tier Redis tagged cache** (`10m – 24h` TTL) | **🚀 ~85% reduction** in response time |
-| **Booking Filter Execution Time** | `~15ms` (Full table scan on `booked_by_id`) | **`< 1.5ms`** (`idx_bookings_booked_by_status_date`) | **🚀 ~90% faster** query execution |
-| **Database Read Load at Peak** | 100% direct database queries on catalog/schedule | **~68% reduction** in MySQL read queries | **🛡️ High resilience** against DB connection pool exhaustion |
-| **Backend Test Coverage** | 69 passed (190 assertions) | **225 passed (754 assertions)** | **📈 +226% tests, +297% assertions** (100% passing across 36 test suites) |
-| **Frontend Test Coverage** | 28 passed across 5 suites | **94 passed across 17 test suites** | **📈 +236% tests, +240% suites** (100% passing across all 17 suites) |
+| **Storefront, App Router & SEO** | Pure CSR pages with blocking client Axios waterfalls | **Next.js 15.3 RSC + ISR** (`300s–3600s` + `/api/revalidate`), `sitemap.ts`, `robots.ts`, `manifest.ts` | **`28` App Router routes** (`25` static + `3` dynamic, **`29` generated static pages**) with **`104 kB` shared First Load JS** |
+| **Virtual Classroom & SDK Delivery** | Eager media SDK imports & synchronous join token signing | Dynamic `ssr: false` code-splitting + async `ProvisionVirtualClassroom` Redis pre-provisioning + memoized `ClassroomControlDock` | Heavy Agora/Netless SDKs isolated from non-classroom routes; pre-signed RTC/RTM/Netless tokens cached in Redis (`110m` TTL) |
+| **Multi-Tier Read Caching** | Direct uncached SQL queries on discovery & dashboards | **Tagged Redis 7 Cache** (`Cache::tags()`) invalidated via `DB::afterCommit` Eloquent hooks | Deterministic tag purging for teacher catalog, subjects, grade levels, availability slots, and parent dashboards |
+| **Financial Ledger & Schema** | Float arithmetic, sequential loops, and 27 incremental migrations | Integer halalas (`int`), `lockForUpdate()`, `O(1)` SQL `SUM(ROUND(amount * 100))`, composite indexes, **20 consolidated baseline migrations** | Zero floating-point drift, immutable `WalletTransaction` ledger, centralized `config('taj.commission_rate', 0.20)`, one-file-per-table schema |
+| **Production Container & KYC Runtime** | Ephemeral container storage, unscheduled session cleanup, duplicated Nginx headers | Multi-Stage **PHP 8.3 FPM Debian** (`pm.max_children = 6`), Named Volume `taj_storage_data`, `taj_scheduler` (`schedule:work`), shared Nginx snippet | Persistent isolated `storage/app/private/kyc` across deploys, automated 5-minute abandoned classroom closure, leak-free `.dockerignore` |
+| **Automated Quality & CI Gates** | `69` PHPUnit tests / `28` Jest tests (manual runs) | Dual GitHub Actions workflows (`deploy-backend.yml` & `ci-frontend.yml`) with Pint, TypeScript, ESLint, MySQL 8 PHPUnit & Jest | **`280` PHPUnit tests (`1,035` assertions)** + **Pint (`214` files)** + **`111` Jest tests (`20` suites)** = **`391` automated tests** |
 
-### 🔍 Architectural Drivers Behind the Performance Gains
+### 🔍 Core Engineering Drivers
 
-1. **Next.js 15 & React 19 Hybrid RSC & Edge SWR Caching:**
-   - Public pages (`/discovery/teachers`, `/`, etc.) were converted from client-side dynamic fetches to Edge React Server Components with `stale-while-revalidate` caching (`next: { revalidate: 60, tags: ['teachers'] }`).
-   - HTML with full teacher profiles and catalog data is served instantly from the edge CDN, eliminating client loading spinners and waterfall network requests.
-   - Dynamic OpenGraph and Twitter card metadata are now generated server-side for search engine crawlers and social sharing.
+1. **Next.js 15.3 & React 19.3 Hybrid RSC, ISR & Bundle Isolation:**
+   - Public discovery and teacher profile routes render on the server using React Server Components with multi-tier ISR revalidation (`300s` slots, `600s` teacher catalog, `3600s` subjects/grade levels) and fail-closed on-demand tag/path invalidation (`/api/revalidate`).
+   - Heavy browser-only classroom SDKs (`agora-rtc-sdk-ng`, `agora-rtm-sdk`, `white-web-sdk`) are dynamically imported (`ssr: false`) strictly inside `/classroom/[id]`, keeping the shared application baseline at **`104 kB` First Load JS** across all **`28` App Router routes**.
+   - Dynamic metadata routes (`sitemap.xml`, `robots.txt`, `manifest.webmanifest`, canonical links, and server-rendered OpenGraph metadata) expose crawlable public pages while protecting private portals.
 
-2. **WebRTC Token Decoupling & Background Pre-Provisioning:**
-   - Moved HMAC token generation out of the user's synchronous HTTP join path into [`AgoraService`](backend/app/Services/AgoraService.php).
-   - Background job `ProvisionVirtualClassroom` pre-generates Agora RTC and RTM tokens for student and teacher (plus screen-share tokens for teachers) 10 minutes before session start, storing them in Redis with a 110-minute TTL.
-   - Users joining the virtual classroom experience a sub-millisecond cache hit instead of blocking on cryptographic calculations.
+2. **WebRTC Token Decoupling, Background Pre-Provisioning & Abandoned Session Cleanup:**
+   - Moved Netless room provisioning and Agora RTC/RTM token signing out of the synchronous HTTP join path into [`AgoraService`](../backend/app/Services/AgoraService.php) and [`WhiteboardService`](../backend/app/Services/WhiteboardService.php).
+   - Background job `ProvisionVirtualClassroom` (`high` queue) pre-mints student, teacher, and teacher screen-share tokens into Redis (`110m` TTL) ahead of session start, with a seamless synchronous fallback inside `ClassroomController`.
+   - Dedicated `taj_scheduler` container runs `php artisan schedule:work`, executing `classrooms:close-abandoned` every 5 minutes without relying on host cron configuration.
 
-3. **Composite Database Indexing & Query Isolation:**
-   - Created migration `idx_bookings_booked_by_status_date` indexing `(booked_by_id, status, booking_date)` to accelerate parent dashboard and calendar filters.
-   - Resolved SQL operator precedence in `BookingController` by properly grouping `orWhere` clauses, preventing table scans and data leakage.
-   - Restricted eager loading in `BookingController` to specific columns (`teacher:id,name,email`, `student:id,name,email`, etc.), avoiding over-fetching sensitive user attributes.
+3. **Composite Database Indexing, Halalas Ledger & Consolidated Schema Baseline:**
+   - Consolidated the entire relational schema into **20 clean one-file-per-table migrations**, including composite indexes (`idx_bookings_status_date`, `idx_bookings_booked_by_status_date`) and selective eager-loading projections (`teacher:id,name,email`, `student:id,name,email`).
+   - All financial mutations execute in integer halalas under `DB::transaction()` + `lockForUpdate()`, backed by an `O(1)` SQL `SUM(ROUND(amount * 100))` reconciliation query and configurable commission rate (`config('taj.commission_rate', 0.20)`).
 
-4. **Multi-Tier Tagged Redis Invalidation:**
-   - Implemented `Cache::tags()` for discovery catalogs, grade levels, subjects, and parent dashboards with automatic Eloquent model lifecycle hooks (`saved`, `deleted`).
-   - Dynamic cache invalidation ensures that data remains blazing fast without ever becoming stale when teachers update slots or parents book sessions.
+4. **Post-Commit Side-Effect Isolation & Multi-Tier Tagged Redis Invalidation:**
+   - Implemented `Cache::tags()` for discovery catalogs, grade levels, subjects, slots, and parent dashboards with Eloquent lifecycle hooks (`saved`, `deleted`) deferred via `DB::afterCommit` so external cache/broadcast blips never roll back committed database transactions.
 
 ---
 
@@ -236,35 +232,42 @@ A comprehensive architectural overhaul transitioned Taj Educational Platform fro
 
 ## 🆕 What's New
 
+### 🚀 Release v2.6.0 — Production Infrastructure Hardening, Modular Classroom Architecture, Brand Unification & Baseline Consolidation
+- **🐳 Persistent KYC Volume, Dedicated Scheduler & Hardened PHP 8.3 FPM Debian Runtime** — Mounted a persistent Named Docker Volume (`taj_storage_data:/var/www/html/storage/app`) across `taj_admin_web`, `taj_queue_worker`, and the new `taj_scheduler` container (`php artisan schedule:work` running `classrooms:close-abandoned` every 5 minutes) with automated one-time migration in [`deploy-backend.yml`](../.github/workflows/deploy-backend.yml); bounded PHP-FPM workers via [`zz-taj-fpm.conf`](../backend/docker/8.3/zz-taj-fpm.conf) (`pm.max_children = 6` within a `384M` container budget); extracted a shared Nginx security-headers snippet ([`nginx-security-headers.conf`](../backend/docker/8.3/nginx-security-headers.conf) enforcing modern OWASP CSP, HSTS, Frame, Content-Type, Referrer, and Permissions-Policy headers); and hardened [`backend/.dockerignore`](../backend/.dockerignore) & [`Dockerfile.prod`](../backend/docker/8.3/Dockerfile.prod) (`chmod 775/750`, zero `.env` or dev `bootstrap/cache/*.php` leakage).
+- **🧩 Frontend Modular Decomposition & WCAG Classroom Accessibility** — Decomposed `Whiteboard`, `AgoraCall`, `ClassroomPage`, and `TajSupportChatWidget` into focused single-responsibility modules and hooks; extracted a memoized `DockButton` inside `React.memo`-wrapped [`ClassroomControlDock.tsx`](../frontend/src/components/classroom/ClassroomControlDock.tsx) with explicit `type="button"`, Arabic `aria-label`, `aria-pressed` toggle states, `:focus-visible` rings, and `motion-reduce:*` compliance; and compiled **`28` App Router routes** (`25` static + `3` dynamic, **`29` static pages**) at **`104 kB` shared First Load JS**.
+- **👑 Canonical Vector Brand Identity & Technical SEO Unification** — Standardized one Single-Source-of-Truth Royal Indigo & Golden Crown emblem across Next.js ([`BrandLogo.tsx`](../frontend/src/components/BrandLogo.tsx)), Laravel Blade (`<x-taj-brand-mark />`), Filament v3 Admin, favicons, PWA manifest icons, and Apple Touch icons, alongside dynamic App Router SEO endpoints ([`sitemap.ts`](../frontend/src/app/sitemap.ts), [`robots.ts`](../frontend/src/app/robots.ts), [`manifest.ts`](../frontend/src/app/manifest.ts)) and hardened backend `robots.txt`.
+- **🗄️ Consolidated 20-Migration Schema & Centralized Commission Config** — Consolidated `27` incremental migrations into **20 clean one-file-per-table baseline migrations**, and unified platform commission configuration into [`config/taj.php`](../backend/config/taj.php) (`TAJ_COMMISSION_RATE=0.20`) shared between `BookingService` and Filament `DashboardStats`.
+- **🧪 391 Automated Tests & Dual CI/CD Pipelines Green** — Verified **`280` PHPUnit tests (`1,035` assertions)** across `39` test files, **Laravel Pint across `214` PHP files**, and **`111` Jest tests across `20` test suites** across `.github/workflows/deploy-backend.yml` and `.github/workflows/ci-frontend.yml`.
+
 ### 🚀 Release v2.5.0 — Frontend Architectural Overhaul (DDD, SOLID, Security Hardening & Real-Time WebSockets)
-- **🛡️ Edge Route Protection, DOM XSS Elimination & Payment Verification** — Added Next.js Edge Middleware ([`middleware.ts`](frontend/src/middleware.ts)) protecting `/dashboard/*` and `/classroom/*` routes; replaced `dangerouslySetInnerHTML` in [`TajSupportChatWidget`](frontend/src/components/support/TajSupportChatWidget.tsx) with safe React AST node rendering; hardened `/api/revalidate` ([`route.ts`](frontend/src/app/api/revalidate/route.ts)) with fail-closed `REVALIDATION_SECRET` enforcement and constant-time comparison; required backend invoice verification on `/dashboard/top-up/success`; and added client-side MIME/size validation (`JPG/PNG/PDF`, max `5MB`) for KYC document uploads.
-- **🧱 Domain-Driven Design (DDD), DIP Service Layer & Centralized Query Key Factory** — Unified strict domain types in [`src/types/index.ts`](frontend/src/types/index.ts), abstracted client token persistence into [`tokenStorage.ts`](frontend/src/lib/tokenStorage.ts) (synchronizing `localStorage` with a `SameSite=Lax` cookie for Edge Middleware), decoupled UI pages from raw `axios`/`localStorage` calls, and centralized all TanStack Query keys in [`queryKeys.ts`](frontend/src/lib/queryKeys.ts).
-- **⚡ Real-Time WebSockets (`useEcho`) & Cache Invalidation Synchronization** — Fixed stale callback closures and channel re-subscription lifecycle in [`useEcho.ts`](frontend/src/hooks/useEcho.ts), wired `disconnectEcho()` into the logout flow in [`AuthContext.tsx`](frontend/src/context/AuthContext.tsx), and unified React Query cache invalidation across [`useDashboardData.ts`](frontend/src/hooks/useDashboardData.ts), [`TeacherProfileClient.tsx`](frontend/src/components/teachers/TeacherProfileClient.tsx), [`ReviewModal.tsx`](frontend/src/components/dashboard/ReviewModal.tsx), and [`children/page.tsx`](frontend/src/app/dashboard/children/page.tsx).
-- **🧩 SOLID Auth & Registration Unification + Synchronous Form Validation** — Created pure synchronous validators ([`validators.ts`](frontend/src/lib/validators.ts)) and a reusable [`useRecaptcha`](frontend/src/hooks/useRecaptcha.ts) hook, eliminating async React state closure validation bypasses on `/login` and `/register/*`, and consolidated 3 duplicated registration routes into a single role-driven [`RegistrationForm`](frontend/src/components/auth/RegistrationForm.tsx) (shrinking each registration route bundle below `900 B`).
-- **💎 Dashboard, Classroom & Financial Domain Unification** — Extracted [`financialUtils.ts`](frontend/src/lib/financialUtils.ts), [`WalletSecondaryCards.tsx`](frontend/src/components/dashboard/wallet/WalletSecondaryCards.tsx), and [`ClassroomControlDock.tsx`](frontend/src/components/classroom/ClassroomControlDock.tsx) while eliminating 11 dead legacy components.
-- **🧪 Comprehensive Frontend Test Suite Expansion** — Expanded frontend automated test coverage from **41 tests across 7 suites** to **94 passing tests across 17 test suites** via Jest and React Testing Library (`+129%` test growth, 100% passing).
+- **🛡️ Edge Route Protection, DOM XSS Elimination & Payment Verification** — Added Next.js Edge Middleware ([`middleware.ts`](../frontend/src/middleware.ts)) protecting `/dashboard/*` and `/classroom/*` routes; replaced `dangerouslySetInnerHTML` in [`TajSupportChatWidget`](../frontend/src/components/support/TajSupportChatWidget.tsx) with safe React AST node rendering; hardened `/api/revalidate` ([`route.ts`](../frontend/src/app/api/revalidate/route.ts)) with fail-closed `REVALIDATION_SECRET` enforcement and constant-time comparison; required backend invoice verification on `/dashboard/top-up/success`; and added client-side MIME/size validation (`JPG/PNG/PDF`, max `5MB`) for KYC document uploads.
+- **🧱 Domain-Driven Design (DDD), DIP Service Layer & Centralized Query Key Factory** — Unified strict domain types in [`src/types/index.ts`](../frontend/src/types/index.ts), abstracted client token persistence into [`tokenStorage.ts`](../frontend/src/lib/tokenStorage.ts) (synchronizing `localStorage` with a `SameSite=Lax` cookie for Edge Middleware), decoupled UI pages from raw `axios`/`localStorage` calls, and centralized all TanStack Query keys in [`queryKeys.ts`](../frontend/src/lib/queryKeys.ts).
+- **⚡ Real-Time WebSockets (`useEcho`) & Cache Invalidation Synchronization** — Fixed stale callback closures and channel re-subscription lifecycle in [`useEcho.ts`](../frontend/src/hooks/useEcho.ts), wired `disconnectEcho()` into the logout flow in [`AuthContext.tsx`](../frontend/src/context/AuthContext.tsx), and unified React Query cache invalidation across [`useDashboardData.ts`](../frontend/src/hooks/useDashboardData.ts), [`TeacherProfileClient.tsx`](../frontend/src/components/teachers/TeacherProfileClient.tsx), [`ReviewModal.tsx`](../frontend/src/components/dashboard/ReviewModal.tsx), and [`children/page.tsx`](../frontend/src/app/dashboard/children/page.tsx).
+- **🧩 SOLID Auth & Registration Unification + Synchronous Form Validation** — Created pure synchronous validators ([`validators.ts`](../frontend/src/lib/validators.ts)) and a reusable [`useRecaptcha`](../frontend/src/hooks/useRecaptcha.ts) hook, eliminating async React state closure validation bypasses on `/login` and `/register/*`, and consolidated 3 duplicated registration routes into a single role-driven [`RegistrationForm`](../frontend/src/components/auth/RegistrationForm.tsx) (shrinking each registration route bundle below `900 B`).
+- **💎 Dashboard, Classroom & Financial Domain Unification** — Extracted [`financialUtils.ts`](../frontend/src/lib/financialUtils.ts), [`WalletSecondaryCards.tsx`](../frontend/src/components/dashboard/wallet/WalletSecondaryCards.tsx), and [`ClassroomControlDock.tsx`](../frontend/src/components/classroom/ClassroomControlDock.tsx) while eliminating 11 dead legacy components.
+- **🧪 Comprehensive Frontend Test Suite Expansion** — Expanded Jest + React Testing Library coverage across auth validation, token storage, query keys, WebSocket hooks, financial utilities, and classroom controls (subsequently expanded in v2.6.0 to **`111` passing tests across `20` test suites**).
 
 ### 🚀 Release v2.4.0 — Enterprise Security Hardening, Business Logic Maturity & Ledger Immutability
 - **🛡️ OWASP ZAP Remediation & HTTP Security Hardening** — Enforced strict Content-Security-Policy (CSP) whitelisting Agora RTC/RTM, Netless, Moyasar, and Google reCAPTCHA; implemented `Strict-Transport-Security`, `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Permissions-Policy`, and cloaked Nginx/PHP server banners (`server_tokens off`, `expose_php = Off`).
 - **📦 Framework Core Upgrade (Laravel 12.70)** — Upgraded Laravel framework from `12.56.0` to `12.70.0`, eliminating all known vulnerability audit advisories.
-- **⏱️ Virtual Classroom Scheduling Guard & Integrity** — Enforced strict scheduled entry window checks ([`isWithinClassroomWindow()`](backend/app/Models/Booking.php)) permitting access only within 15 minutes prior to session until 30 minutes post-scheduled end; engineered anti-premature session completion guards to prevent teachers from marking uncommenced lessons as completed.
-- **🎥 Agora WebRTC Role Isolation & Reverb Channel Security** — Hardened token generation in [`AgoraService`](backend/app/Services/AgoraService.php) with strict publisher/subscriber role separation (students/teachers get publisher tokens; parent observer mode receives audience tokens), enforced 90-minute TTL with safety margin, and protected Laravel Reverb private channels with strict policy authorization.
-- **💰 ACID Ledger Immutability & Financial Precision** — Enforced ledger immutability on [`WalletTransaction`](backend/app/Models/WalletTransaction.php) (throwing `LogicException` on attempted update or deletion to guarantee an untampered audit trail), encapsulated atomic debit/credit operations, added pessimistic row locking (`lockForUpdate()`) for wallet reconciliations and promo codes, and enforced strict decimal precision regex (`regex:/^\d+(\.\d{1,2})?$/`) on Moyasar payments with sanitized external payment errors.
-- **🔐 Atomic User Onboarding, Admin Self-Lockout Guard & reCAPTCHA v3** — Wrapped user registration within `DB::transaction()` with automatic rollback on email/profile failures, verified the explicit `'register'` action in Google reCAPTCHA v3 payloads, and added defense-in-depth guards in [`UserResource`](backend/app/Filament/Resources/UserResource.php) and [`User`](backend/app/Models/User.php) preventing administrators from deactivating or deleting their own account.
-- **🔒 Dedicated Isolated KYC Filesystem Disk & Secure Admin Stream** — Isolated sensitive teacher national IDs and academic degrees to a dedicated private disk (`app/private/kyc`) with `'serve' => false`, attribute serialization masking (`$hidden` in [`TeacherProfile`](backend/app/Models/TeacherProfile.php)), and engineered authenticated temporary signed route streaming ([`TeacherKycDocumentController`](backend/app/Http/Controllers/Admin/TeacherKycDocumentController.php)) for confidential administrative verification and download.
-- **🛰️ Sentry First-Party Tunneling & Circuit Breakers** — Enabled `/monitoring` first-party telemetry tunneling in [`next.config.mjs`](frontend/next.config.mjs) and [`instrumentation-client.ts`](frontend/src/instrumentation-client.ts) to bypass regional ISP/ad-blocker filtering and eliminate client retry storms.
+- **⏱️ Virtual Classroom Scheduling Guard & Integrity** — Enforced strict scheduled entry window checks ([`isWithinClassroomWindow()`](../backend/app/Models/Booking.php)) permitting access only within 15 minutes prior to session until 30 minutes post-scheduled end; engineered anti-premature session completion guards to prevent teachers from marking uncommenced lessons as completed.
+- **🎥 Agora WebRTC Role Isolation & Reverb Channel Security** — Hardened token generation in [`AgoraService`](../backend/app/Services/AgoraService.php) with strict publisher/subscriber role separation (students/teachers get publisher tokens; parent observer mode receives audience tokens), enforced 90-minute TTL with safety margin, and protected Laravel Reverb private channels with strict policy authorization.
+- **💰 ACID Ledger Immutability & Financial Precision** — Enforced ledger immutability on [`WalletTransaction`](../backend/app/Models/WalletTransaction.php) (throwing `LogicException` on attempted update or deletion to guarantee an untampered audit trail), encapsulated atomic debit/credit operations, added pessimistic row locking (`lockForUpdate()`) for wallet reconciliations and promo codes, and enforced strict decimal precision regex (`regex:/^\d+(\.\d{1,2})?$/`) on Moyasar payments with sanitized external payment errors.
+- **🔐 Atomic User Onboarding, Admin Self-Lockout Guard & reCAPTCHA v3** — Wrapped user registration within `DB::transaction()` with automatic rollback on email/profile failures, verified the explicit `'register'` action in Google reCAPTCHA v3 payloads, and added defense-in-depth guards in [`UserResource`](../backend/app/Filament/Resources/UserResource.php) and [`User`](../backend/app/Models/User.php) preventing administrators from deactivating or deleting their own account.
+- **🔒 Dedicated Isolated KYC Filesystem Disk & Secure Admin Stream** — Isolated sensitive teacher national IDs and academic degrees to a dedicated private disk (`app/private/kyc`) with `'serve' => false`, attribute serialization masking (`$hidden` in [`TeacherProfile`](../backend/app/Models/TeacherProfile.php)), and engineered authenticated temporary signed route streaming ([`TeacherKycDocumentController`](../backend/app/Http/Controllers/Admin/TeacherKycDocumentController.php)) for confidential administrative verification and download.
+- **🛰️ Sentry First-Party Tunneling & Circuit Breakers** — Enabled `/monitoring` first-party telemetry tunneling in [`next.config.mjs`](../frontend/next.config.mjs) and [`instrumentation-client.ts`](../frontend/src/instrumentation-client.ts) to bypass regional ISP/ad-blocker filtering and eliminate client retry storms.
 - **🧹 Dead Code Pruning & Controller Hygiene** — Pruned 10 empty scaffolding stubs from `app/Http/Controllers/` to streamline API codebase maintainability.
-- **🧪 100% Automated Test Suites Green** — Expanded test coverage to **225 passing backend tests (754 assertions)** via PHPUnit across 36 test files, and **41 passing frontend tests across 7 test suites** via Jest (100% passing).
+- **🧪 Security & Domain Test Expansion** — Added dedicated Feature and Unit security suites covering signed KYC streaming, ledger immutability, admin self-lockout protection, payment decimal precision, and Agora role isolation (part of the current **`280` PHPUnit tests / `1,035` assertions** suite).
 
 ### 🚀 Release v2.3.0 — Taj AI Support Assistant, AI Session Summaries & Automated Quizzes
-- **🤖 Taj AI Support Assistant ("مساعد تاج الذكي")** — Engineered an interactive, 24/7 AI conversational support widget powered by OpenAI `gpt-4o-mini`, grounded in platform knowledge ([`SupportKnowledgeBase`](backend/app/Services/SupportKnowledgeBase.php)), rate-limited via `throttle:15,1` (`POST /api/v1/support/chat`), and styled with custom Markdown parsing and quick suggestion chips.
-- **🚨 Dual Human Support Escalation Mechanism** — Implemented automatic intent detection for complex refunds and official complaints, instantly presenting users with direct WhatsApp support (`+967774344625`) and internal ticket routing (`/dashboard/support`).
-- **📝 AI Session Summaries & Interactive Quizzes** — Integrated automated post-lesson AI session summary generation and auto-graded interactive quizzes ([`SessionSummaryController`](backend/app/Http/Controllers/Api/SessionSummaryController.php), [`SessionSummaryModal`](frontend/src/components/dashboard/ai/SessionSummaryModal.tsx), [`InteractiveQuiz`](frontend/src/components/dashboard/ai/InteractiveQuiz.tsx)).
-- **🛡️ Production Container & UI Positioning Resilience** — Resolved fixed drawer layout geometry (`bottom-[88px] sm:bottom-24 z-[60]`), added active classroom route guards (`/classroom/*`), and updated GitHub Actions CI/CD with `--force-recreate` to ensure container freshness on production deployments.
+- **🤖 Taj AI Support Assistant ("مساعد تاج الذكي")** — Engineered an interactive, 24/7 AI conversational support widget powered by OpenAI `gpt-4o-mini`, grounded in platform knowledge ([`SupportKnowledgeBase`](../backend/app/Services/SupportKnowledgeBase.php)), rate-limited via `throttle:15,1` (`POST /api/v1/support/chat`), and styled with custom Markdown parsing and quick suggestion chips.
+- **🚨 Dual Human Support Escalation Mechanism** — Implemented automatic intent detection for complex refunds and official complaints, instantly presenting users with direct WhatsApp support (configured via `SUPPORT_WHATSAPP_NUMBER`) and internal ticket routing (`/dashboard/support`).
+- **📝 AI Session Summaries & Interactive Quizzes** — Integrated automated post-lesson AI session summary generation and auto-graded interactive quizzes ([`SessionSummaryController`](../backend/app/Http/Controllers/Api/SessionSummaryController.php), [`SessionSummaryModal`](../frontend/src/components/dashboard/ai/SessionSummaryModal.tsx), [`InteractiveQuiz`](../frontend/src/components/dashboard/ai/InteractiveQuiz.tsx)).
+- **🛡️ Production Container & UI Positioning Resilience** — Resolved fixed drawer layout geometry (`bottom-[88px] sm:bottom-24 z-[60]`), added active classroom route guards (`/classroom/*`), and updated GitHub Actions CI/CD for zero-downtime Docker Compose rolling updates on production deployments.
 - **🧪 100% Automated Test Suites Green** — Expanded test suite to **124 passing backend tests (400 assertions)** via PHPUnit and **40 passing frontend tests across 7 test suites** via Jest (100% passing).
 
 ### 🚀 Release v2.2.0 — Cloudflare R2 Cloud Storage, Dynamic Admin Avatar & Luxury Dashboard Polish
-- **☁️ Cloudflare R2 Object Storage Integration** — Migrated user avatars, teacher national IDs, and academic certificates from local container storage to Cloudflare R2 via `league/flysystem-aws-s3-v3`, achieving S3-compatible zero-egress cloud storage and high-speed CDN delivery across MENA.
+- **☁️ Cloudflare R2 Object Storage Integration** — Migrated public user and administrator avatars from local container storage to Cloudflare R2 via `league/flysystem-aws-s3-v3`, achieving S3-compatible zero-egress cloud storage and edge CDN delivery across MENA (while teacher KYC documents were subsequently isolated onto the private local `kyc` disk in v2.4.0 and backed by `taj_storage_data` in v2.6.0).
 - **👑 Dynamic Admin Avatar & Profile Management** — Implemented dedicated administrative profile management (`/admin/profile`) allowing platform administrators to upload, preview, and update their personal avatars stored directly in Cloudflare R2, with automatic fallback to UI-Avatars.
 - **💎 Modern Luxury Dashboard UI/UX** — Upgraded Filament admin dashboard widgets (`DashboardStats`, `FinancialOverview`, `LatestBookings`) with modern glassmorphism styling (`backdrop-filter: blur(12px)`), clickable deep-linking filters, clean minimalist descriptions, aligned widget heights, and eliminated visual clutter and redundant text.
 - **🛡️ Livewire Staging & Security Hardening** — Configured Livewire temporary file upload staging to local disk before streaming to R2, whitelisted `blob:` worker sources and `*.cloudflarestorage.com` / `*.r2.dev` across production Nginx CSP and Next.js `remotePatterns`.
@@ -272,15 +275,15 @@ A comprehensive architectural overhaul transitioned Taj Educational Platform fro
 
 ### 🚀 Release v2.1.0 — Next.js 15.3, React 19 Modernization & Administrative Governance
 - **⚡ Next.js 15.3.9 & React 19.3.0 Major Upgrade** — Upgraded the entire frontend framework from Next.js 14 to Next.js 15.3.9 with React 19.3.0, leveraging React 19 compiler optimizations, modern client hooks, and stricter hydration validations.
-- **🛡️ Custom React 19 Legacy Compatibility Shim for Whiteboard** — Engineered an architectural bridge ([`react19-legacy-compat.ts`](frontend/src/lib/react19-legacy-compat.ts) & [`React19CompatProvider.tsx`](frontend/src/components/providers/React19CompatProvider.tsx)) bridging `ReactDOM.render` to `createRoot` and deferring `unmountComponentAtNode` using `setTimeout(0)` to satisfy React 19's render-cycle invariants for `white-web-sdk`.
-- **🔄 Async Request APIs Migration** — Upgraded all dynamic App Router routes ([`classroom/[id]`](frontend/src/app/classroom/[id]/page.tsx), [`teachers/[id]`](frontend/src/app/teachers/[id]/page.tsx), and [`reset-password`](frontend/src/app/reset-password/page.tsx)) to natively resolve `params: Promise<{ id: string }>` via `await` and `<Suspense>`.
-- **🔇 Webpack BannerPlugin Noise Filter for Agora RTM** — Injected a module-level pre-evaluation filter in Webpack ([`next.config.mjs`](frontend/next.config.mjs)) to suppress expected dev-only noise codes (`-10015`, `-10023`, `assertRoomIsConnected`) before third-party SDK loggers capture `console.error`.
+- **🛡️ Custom React 19 Legacy Compatibility Shim for Whiteboard** — Engineered an architectural bridge ([`react19-legacy-compat.ts`](../frontend/src/lib/react19-legacy-compat.ts)) bridging `ReactDOM.render` to `createRoot` and deferring `unmountComponentAtNode` using `setTimeout(0)` to satisfy React 19's render-cycle invariants for `white-web-sdk`.
+- **🔄 Async Request APIs Migration** — Upgraded all dynamic App Router routes ([`classroom/[id]`](../frontend/src/app/classroom/[id]/page.tsx), [`teachers/[id]`](../frontend/src/app/teachers/[id]/page.tsx), and [`reset-password`](../frontend/src/app/reset-password/page.tsx)) to natively resolve `params: Promise<{ id: string }>` via `await` and `<Suspense>`.
+- **🔇 Webpack BannerPlugin Noise Filter for Agora RTM** — Injected a module-level pre-evaluation filter in Webpack ([`next.config.mjs`](../frontend/next.config.mjs)) to suppress expected dev-only noise codes (`-10015`, `-10023`, `assertRoomIsConnected`) before third-party SDK loggers capture `console.error`.
 - **👑 Administrative Governance & Escrow Resolution** — Added Filament admin actions to resolve abandoned sessions (with instant escrow release to teachers or full wallet refunds to students/parents), unified resource actions into an ergonomic vertical-ellipsis `ActionGroup`, enhanced the User Wallet modal with comprehensive financial metrics, and integrated the royal crown brand logo.
 - **🧪 100% Automated Test Suites Green** — Full test coverage with **89 backend tests (275 assertions)** via PHPUnit and **33 frontend tests across 5 suites** via Jest (100% passing).
 
 ### 🚀 Release v2.0.0 — Major Architecture & Performance Overhaul
-- **⚡ Next.js 14 Hybrid RSC Architecture & Edge SWR** — Migrated public discovery and teacher catalog pages from pure client-side rendering to React Server Components with parallel edge pre-fetching (`stale-while-revalidate`), dropping FCP/LCP under 500ms and enabling dynamic OpenGraph SEO metadata previews.
-- **🛡️ Dedicated Agora WebRTC Token Service & Atomic Redis Caching** — Encapsulated all RTC, RTM, and screen-sharing token lifecycles into [`AgoraService`](backend/app/Services/AgoraService.php) with channel-isolated cache keys and a 110-minute TTL safety margin, eliminating cold-join CPU bottlenecks.
+- **⚡ Next.js Hybrid RSC Architecture & Edge SWR** — Migrated public discovery and teacher catalog pages from pure client-side rendering to React Server Components with parallel edge pre-fetching (`stale-while-revalidate`), eliminating client-side request waterfalls and enabling dynamic OpenGraph SEO metadata previews.
+- **🛡️ Dedicated Agora WebRTC Token Service & Atomic Redis Caching** — Encapsulated all RTC, RTM, and screen-sharing token lifecycles into [`AgoraService`](../backend/app/Services/AgoraService.php) with channel-isolated cache keys and a 110-minute TTL safety margin, eliminating cold-join CPU bottlenecks.
 - **⚡ Database Optimization & Tagged Redis Caching** — Added composite indexing on `bookings` (`idx_bookings_booked_by_status_date`), grouped nested SQL `orWhere` conditions, and cached read-heavy Parent and Teacher dashboard queries with automated Eloquent lifecycle invalidation.
 - **🔄 On-Demand Edge Cache Invalidation** — Added `/api/revalidate` route handler with secret key authentication for instant edge cache purging upon backend catalog changes.
 - **🧪 100% Automated Test Suite Green** — Full test coverage with 83 passing PHPUnit tests (248 assertions) and 28 frontend Jest tests.
@@ -304,15 +307,15 @@ Recent additions that take the platform beyond a basic booking-and-video app:
 - 📹 **Live HD Video Tutoring** — Low-latency audio/video sessions via Agora RTC, with automatic token renewal mid-session.
 - 🖊️ **Real-Time Interactive Whiteboard** — Synchronized drawing, shapes, and text between teacher and student powered by Netless; teacher controls drawing tools, students follow in real time.
 - 🖥️ **Dedicated Screen Sharing** — Independent media channel so screen shares stay smooth regardless of camera bandwidth.
-- ☁️ **Cloudflare R2 Object Storage** — S3-compatible cloud storage for user profile avatars and sensitive teacher KYC verification documents with zero egress bandwidth fees and high-speed edge CDN delivery.
+- ☁️ **Cloudflare R2 & Persistent Private KYC Storage** — S3-compatible Cloudflare R2 object storage for public user/admin profile avatars with zero egress fees, paired with an isolated local private disk (`storage/app/private/kyc` persisted via the `taj_storage_data` Docker volume) and ephemeral HMAC-signed admin routes for confidential teacher KYC verification documents.
 - 📅 **Race-Condition-Safe Booking** — Atomic, transaction-locked slot booking that makes double-booking the same time slot impossible.
 - 💳 **Wallet-Based Economy** — A central wallet system for students, parents, and teachers, backed by an overdraft-proof transaction ledger.
-- 💰 **Automated Payouts & Revenue Share** — Sessions automatically split earnings between teacher and platform on completion; teachers can request payouts to their bank account.
+- 💰 **Automated Payouts & Configurable Revenue Share** — Sessions automatically split earnings between teacher and platform (`config('taj.commission_rate', 0.20)`) on completion; teachers can request payouts to their bank account.
 - 💵 **Moyasar Payment Integration** — Saudi-market payment gateway for wallet top-ups, with signed webhook verification and idempotent crediting.
 - 👨‍👩‍👧 **Parent-Managed Sub-Accounts** — Parents can link multiple children, fund their wallets, and toggle independent booking permissions per child.
 - ⭐ **Mandatory Review System** — Students are prompted to rate their teacher after every completed session.
 - 👑 **Custom Admin Panel & Profile Customization** — A fully Arabic-localized FilamentPHP dashboard with dynamic admin avatar uploads, KYC verification, dispute resolution, refunds, and platform-wide analytics.
-- 🤖 **Taj AI Support Assistant ("مساعد تاج الذكي")** — Interactive 24/7 AI chatbot powered by OpenAI `gpt-4o-mini`, grounded in domain knowledge, with dual human support escalation (WhatsApp `+967774344625` & Support Ticket `/dashboard/support`).
+- 🤖 **Taj AI Support Assistant ("مساعد تاج الذكي")** — Interactive 24/7 AI chatbot powered by OpenAI `gpt-4o-mini`, grounded in domain knowledge, with dual human support escalation (configurable WhatsApp via `SUPPORT_WHATSAPP_NUMBER` & Support Ticket `/dashboard/support`).
 - 📝 **AI Session Summaries & Quizzes** — Automated post-lesson AI session summary generation and auto-graded interactive quizzes with role-tailored student/teacher view permissions.
 - 🌍 **100% Arabic, RTL-Native UI** — Every screen, label, and system notification is built RTL-first for the MENA region.
 - 🛰️ **Production-Grade Monitoring** — Sentry error tracking and performance tracing across both frontend and backend, with Source Maps for precise stack traces.
@@ -431,7 +434,7 @@ sequenceDiagram
 
 #### 🔄 Student Discovery, Autonomous Booking & Classroom Attendance Sequence
 
-The sequence diagram below illustrates the end-to-end operational journey of a Student on Taj Educational Platform: High-speed Next.js Edge Server Component discovery, race-condition-safe autonomous slot booking with escrow wallet deduction, sub-millisecond classroom entry with Agora WebRTC and Netless whiteboard follower synchronization, independent screen share reception, and mandatory post-session atomic review submission.
+The sequence diagram below illustrates the end-to-end operational journey of a Student on Taj Educational Platform: High-speed Next.js Edge Server Component discovery, race-condition-safe autonomous slot booking with escrow wallet deduction, pre-provisioned classroom entry with Agora WebRTC and Netless whiteboard follower synchronization, independent screen share reception, and mandatory post-session atomic review submission.
 
 ```mermaid
 %%{init: {
@@ -466,8 +469,8 @@ sequenceDiagram
 
     Note over Student,Redis: ── 1. Edge Catalog Discovery & Real-Time Slot Exploration ──
     Student->>FE: Browse Teachers by Subject & Grade (/discovery/teachers)
-    FE->>Redis: Next.js Edge Server Component (SWR Cache revalidate: 60s)
-    Note over FE,Redis: Sub-second Server-Rendered HTML (Zero initial client waterfall)
+    FE->>Redis: Next.js Edge Server Component (ISR Cache revalidate: 600s)
+    Note over FE,Redis: Server-Rendered HTML (Zero initial client waterfall)
     Student->>FE: Open Teacher Profile & Select Date
     FE->>API: GET /api/v1/discovery/teachers/{id}/slots
     API->>Redis: Cache::tags(['teacher_slots'])->remember(15m TTL)
@@ -495,7 +498,7 @@ sequenceDiagram
     FE->>API: GET /api/v1/bookings/{id}/classroom
     API->>DB: Atomically set student_joined_at = now()
     API->>Redis: Fetch pre-generated student tokens (RTC, RTM, Netless Reader Token)
-    Note over API,Redis: Sub-millisecond Cache Hit (under 1ms)
+    Note over API,Redis: Pre-Provisioned Redis Token Cache Hit
     API-->>FE: 200 OK (agora_channel, uid, tokens, whiteboard reader payload)
 
     par Real-Time Media Initialization
@@ -633,7 +636,7 @@ sequenceDiagram
     Parent->>FE: Open Parent Dashboard (/parent/dashboard)
     FE->>API: GET /api/v1/parent/dashboard?page=1
     API->>Redis: Fetch cached telemetry (Cache::tags(['parent_dashboard', 'parent_{id}']))
-    Note over API,Redis: Sub-20ms Tagged Cache Hit (Aggregated spending & children schedules)
+    Note over API,Redis: Tagged Redis Cache Hit (Aggregated spending & children schedules)
     API->>DB: Live read parent wallet balance (bypasses cache for real-time accuracy)
     API-->>FE: 200 OK {total_spent, bookings, wallets, parent_balance}
     opt 24-Hour Prior Cancellation & Escrow Refund
@@ -663,7 +666,7 @@ sequenceDiagram
 
 #### 🔄 Teacher Lifecycle, Classroom Hosting & Earnings Settlement Sequence
 
-The sequence diagram below illustrates the end-to-end operational lifecycle of a Teacher on Taj Educational Platform: KYC profile verification, availability slot management, sub-millisecond virtual classroom entry via pre-generated WebRTC and Netless tokens, independent screen sharing, mid-session silent token renewal, atomic 80% escrow earnings release, and bank payout requests.
+The sequence diagram below illustrates the end-to-end operational lifecycle of a Teacher on Taj Educational Platform: KYC profile verification, availability slot management, pre-provisioned virtual classroom entry via cached WebRTC and Netless tokens, independent screen sharing, mid-session silent token renewal, atomic 80% escrow earnings release, and bank payout requests.
 
 ```mermaid
 %%{init: {
@@ -717,7 +720,7 @@ sequenceDiagram
     FE->>API: GET /api/v1/bookings/{id}/classroom
     API->>DB: Atomically set teacher_joined_at = now(), status = in_progress
     API->>Redis: Fetch pre-generated tokens (RTC, RTM, Screen, Whiteboard Admin)
-    Note over API,Redis: Sub-millisecond Cache Hit (under 1ms)
+    Note over API,Redis: Pre-Provisioned Redis Token Cache Hit
     API-->>FE: 200 OK (agora_channel, uid, tokens, whiteboard payload)
 
     par Real-Time Media Initialization
@@ -755,7 +758,7 @@ sequenceDiagram
     critical Atomic Database Transaction (Pessimistic Locking)
         API->>DB: SELECT booking FOR UPDATE
         API->>DB: UPDATE bookings SET status = 'completed', completed_at = now()
-        Note over API: Calculate 80% teacher revenue / 20% platform commission
+        Note over API: Calculate teacher share & platform commission (config('taj.commission_rate', 0.20))
         API->>DB: WalletService::processTransaction(teacher, +80%, 'class_earnings')
     end
     API-->>FE: 200 OK (Wallet balance credited immediately)
@@ -870,25 +873,25 @@ sequenceDiagram
 
 ### Backend (`/backend`)
 
-> **Core:** Laravel 12.70 • PHP 8.3 (OPcache + JIT) • MySQL 8.0 (Read/Write Split)
-> **Admin & Security:** Filament V3 • Laravel Sanctum • Spatie Permission
-> **Cloud Storage:** Cloudflare R2 Object Storage (`league/flysystem-aws-s3-v3`) & Private KYC Disk (`app/private/kyc`)
+> **Core:** Laravel 12.70 • PHP 8.3 FPM Debian (`Dockerfile.prod`, OPcache + JIT, `zz-taj-fpm.conf` `pm.max_children = 6`) • MySQL 8.0 (Read/Write Split, 20 Consolidated Migrations)
+> **Admin & Security:** Filament V3 • Laravel Sanctum • Spatie Permission • Shared Nginx Security Headers (`nginx-security-headers.conf`)
+> **Cloud & Private Storage:** Cloudflare R2 Object Storage (`league/flysystem-aws-s3-v3`) & Persistent Named Volume `taj_storage_data` (`storage/app/private/kyc`)
 > **Real-Time & Media:** Laravel Reverb WebSockets • Agora RTC/RTM Token Generation • Netless Whiteboard REST API
-> **Payments:** Moyasar Payment Gateway (SAR)
-> **Async Processing:** Laravel Priority Queues (`high,default,low`) backed by **Redis** (Predis client)
+> **Payments & Ledger:** Moyasar Payment Gateway (SAR) • Integer Halalas Ledger (`config('taj.commission_rate', 0.20)`)
+> **Async Queue & Scheduler:** Laravel Priority Queues (`high,default,low`) on **Redis 7** (`taj_queue_worker`) + Dedicated Task Scheduler (`taj_scheduler` running `php artisan schedule:work`)
 > **AI & Intelligence Engine:** OpenAI API (`gpt-4o-mini` SSE Streaming) • `SupportKnowledgeBase` grounding engine
 > **Monitoring:** Sentry (`sentry/sentry-laravel`)
-> **Testing:** PHPUnit via `php artisan test` — **225 tests, 754 assertions** (100% passing across 36 test suites)
+> **Quality & Testing:** PHPUnit (`php artisan test`) — **280 tests, 1,035 assertions** across 39 test files + **Laravel Pint** across **214 PHP files**
 
 ### Frontend (`/frontend`)
 
-> **Core:** Next.js 15.3 (App Router & Edge Middleware) • React 19.3 • TypeScript 5 (strict mode)
-> **Architecture & State:** Domain-Driven Design (`src/types`) • Centralized Query Key Factory (`src/lib/queryKeys.ts`) • Token Storage Abstraction (`src/lib/tokenStorage.ts`) • TanStack Query (React Query) • Axios
-> **Styling & UI:** Tailwind CSS 3.4 • Lucide React icons • SOLID Role-Driven Auth (`RegistrationForm`)
-> **Live Classroom:** `agora-rtc-sdk-ng` (video/audio/screen share) • `agora-rtm-sdk` (cursor & event sync) • `white-web-sdk` (interactive whiteboard with React 19 compatibility shim) • `ClassroomControlDock`
+> **Core:** Next.js 15.3 (App Router, Edge Middleware, **28 routes** / **29 static pages** / **104 kB** shared First Load JS) • React 19.3 • TypeScript 5 (strict mode)
+> **Architecture & State:** Domain-Driven Design (`src/types`) • Centralized Query Key Factory (`src/lib/queryKeys.ts`) • Token Storage Abstraction (`src/lib/tokenStorage.ts`) • TanStack Query • Axios
+> **Styling, Brand & SEO:** Tailwind CSS 3.4 • Canonical Vector Brand Mark (`BrandLogo.tsx`) • Dynamic `sitemap.ts`, `robots.ts`, `manifest.ts` • SOLID Role-Driven Auth (`RegistrationForm`)
+> **Live Classroom:** `agora-rtc-sdk-ng` (video/audio/screen share) • `agora-rtm-sdk` (cursor & event sync) • `white-web-sdk` (modular whiteboard hooks + React 19 compatibility shim) • Memoized WCAG-accessible `ClassroomControlDock`
 > **AI Support & Real-Time:** Taj AI Support Assistant widget (SSE streaming & safe AST rendering) • Laravel Echo (`useEcho` with lifecycle cleanup)
 > **Monitoring:** `@sentry/nextjs` with `/monitoring` first-party tunnel & Source Maps
-> **Testing:** Jest + React Testing Library — **94 tests across 17 test suites** (100% passing)
+> **Quality & Testing:** TypeScript (`tsc --noEmit`) • ESLint • Jest + React Testing Library — **111 tests across 20 test suites** (100% passing)
 
 ---
 
@@ -896,20 +899,21 @@ sequenceDiagram
 
 | Metric                   | Details                                                          |
 | :------------------------ | :--------------------------------------------------------------- |
-| **🚀 Architecture**       | Monorepo (Next.js frontend + Laravel REST API + Reverb WebSockets)|
+| **🚀 Architecture**       | Monorepo (Next.js 15.3 App Router + Laravel 12 API + Reverb WebSockets) |
+| **📦 Frontend Build**     | 28 App Router routes (25 static + 3 dynamic · 29 static pages · 104 kB First Load JS) |
 | **🔐 Role Support**       | Admin, Teacher, Student, Parent                                  |
 | **🤖 AI Capabilities**    | 24/7 SSE AI Support Assistant + AI Session Summaries & Quizzes   |
-| **☁️ Cloud Storage**     | Cloudflare R2 (S3 API) & Private KYC Disk (`app/private/kyc`)     |
+| **☁️ Cloud & KYC Storage**| Cloudflare R2 (Public Avatars) & `taj_storage_data` Volume (`storage/app/private/kyc`) |
 | **📡 Video/Audio**        | Agora RTC — adaptive bitrate, simulcast-enabled                  |
 | **🖊️ Whiteboard**         | Netless `white-web-sdk` — real-time collaborative                |
-| **💳 Payments**           | Moyasar (SAR, Saudi market) with webhook verification            |
-| **🔁 Async Queue**        | Laravel Priority Queue Worker (`high,default,low`) on Redis      |
+| **💳 Payments**           | Moyasar (SAR, Saudi market) with HMAC webhook verification       |
+| **🔁 Queue & Scheduler**  | `taj_queue_worker` (`high,default,low`) + `taj_scheduler` (`schedule:work`) |
 | **🛰️ Monitoring**         | Sentry — full-stack with `/monitoring` tunnel & Source Maps      |
 | **🌍 Localization**       | 100% Arabic (RTL-native interface)                               |
-| **🛡️ Security**           | Next.js Edge Middleware + Sanctum tokens + Spatie RBAC + rate limiting |
-| **🧪 Backend Tests**      | 225 tests · 754 assertions (PHPUnit)                             |
-| **🧪 Frontend Tests**     | 94 tests · 17 suites (Jest + React Testing Library)              |
-| **📦 Deployment**         | Backend → DigitalOcean VPS (Docker) · Frontend → Vercel          |
+| **🛡️ Security**           | Next.js Edge Middleware + Sanctum + Spatie RBAC + Nginx CSP/HSTS snippet |
+| **🧪 Backend Tests**      | 280 tests · 1,035 assertions (PHPUnit) + Laravel Pint (214 PHP files) |
+| **🧪 Frontend Tests**     | 111 tests · 20 test suites (Jest + React Testing Library)        |
+| **⚙️ CI/CD & Deployment** | GitHub Actions (`deploy-backend.yml` & `ci-frontend.yml`) → DigitalOcean VPS (Docker) & Vercel |
 
 ---
 
@@ -955,6 +959,8 @@ Edit `backend/.env` and fill in:
 | `REDIS_HOST` / `REDIS_PORT` | Redis server connection (defaults work with Docker Compose) |
 | `WHITEBOARD_REGION` | Netless whiteboard region (defaults to `sg` for MENA latency optimization) |
 | `RECAPTCHA_SECRET_KEY` | Google reCAPTCHA v3 secret key used on backend registration verification |
+| `TAJ_COMMISSION_RATE` | Platform commission ratio on completed bookings (defaults to `0.20` for 80/20 teacher/platform split) |
+| `SUPPORT_WHATSAPP_NUMBER` | Human support escalation WhatsApp number exposed to the AI Support Assistant |
 | `OPENAI_API_KEY` / `OPENAI_MODEL` / `OPENAI_ORGANIZATION` | OpenAI credentials and model selection (`gpt-4o-mini`) for AI Support Assistant and session summaries |
 | `SENTRY_LARAVEL_DSN` | Backend error/performance monitoring (optional) |
 | `ADMIN_ALERT_EMAIL` | Recipient for alerts when classroom provisioning fails after all retries (optional, but recommended) |
@@ -991,7 +997,8 @@ docker compose up -d --build
 >
 > - 🗄️ **MySQL 8.0** — port `3307` on the host, mapped to `3306` inside the container (to avoid conflicts with any local MySQL install)
 > - 🔴 **Redis** — port `6390` on the host, mapped to `6379` inside the container
-> - 🐘 **Laravel API Server** — port `8000`
+> - 🐘 **Laravel API Server (`laravel.test`)** — port `8000`
+> - ⚡ **Laravel Reverb WebSockets (`reverb`)** — port `8080` for real-time private Echo broadcasts
 > - ⚙️ **Laravel Queue Worker (`queue`)** — runs `php artisan queue:work redis` automatically in the background for classroom provisioning and event notifications
 > - ⚛️ **Next.js Client** — port `3000`. The `nextjs` container automatically runs `npm install --legacy-peer-deps && npm run dev` on every startup — **no manual `npm install` step is needed inside Docker.** The first `docker compose up` will take noticeably longer while dependencies install; subsequent restarts are fast.
 
@@ -1049,7 +1056,7 @@ cd backend
 php artisan test
 ```
 
-**Current results:** `225 tests · 754 assertions` — all passing ✅
+**Current results:** `280 tests · 1,035 assertions` (across 39 test files) + Laravel Pint (`214` PHP files) — all passing ✅
 
 The suite covers:
 
@@ -1057,14 +1064,18 @@ The suite covers:
 |---|---|
 | `tests/Feature/Admin/TeacherKycDocumentTest.php` | Secure signed URL document streaming & authenticated admin KYC preview/download |
 | `tests/Feature/Admin/UserManagementSecurityTest.php` | Admin self-deactivation/deletion lockout prevention, token revocation & panel authorization |
+| `tests/Feature/AdminProfileTest.php` | Dynamic admin avatar resolution, storage URL generation & fallback |
+| `tests/Feature/ApiRoutingHardeningTest.php` | API v1 route hardening, fallback JSON 404 boundaries & throttle enforcement |
 | `tests/Feature/Auth/RegistrationTest.php` | User registration, atomic transactions, reCAPTCHA v3 action validation |
 | `tests/Feature/Auth/LoginRouteResilienceTest.php` | Unauthenticated guest fallbacks & JSON API enforcement |
 | `tests/Feature/Auth/SecurityHardeningTest.php` | Active user check, token revocation on password change, fail-closed KYC URLs |
-| `tests/Feature/AdminProfileTest.php` | Dynamic admin avatar resolution, storage URL generation & fallback |
+| `tests/Feature/BookingAuthorizationTest.php` | Role-based booking ownership, cancellation & completion authorization policies |
 | `tests/Feature/BookingLifecycleTest.php` | Full booking → session → completion → escrow payout flow |
 | `tests/Feature/BookingServiceTest.php` | Race-condition-safe slot reservation |
 | `tests/Feature/ClassroomAccessTest.php` | Token generation, classroom join, time window guards, Agora token refresh |
 | `tests/Feature/DiscoveryTest.php` | Teacher search, subject & grade-level filtering with Redis tag caching |
+| `tests/Feature/DomainExceptionsAndEnumsTest.php` | Backed PHP 8.3 financial enums (`WalletTransactionType`, `PayoutStatus`) & typed domain exceptions |
+| `tests/Feature/FinancialPrecisionAndEdgeCasesTest.php` | Integer halalas precision, promo rounding, idempotent references & `O(1)` ledger reconciliation |
 | `tests/Feature/GenerateSessionSummaryJobTest.php` | Async AI session summary & quiz generation background job |
 | `tests/Feature/ParentChildTest.php` | Parent sub-account management & spending permissions |
 | `tests/Feature/PaymentSecurityTest.php` | Moyasar webhook HMAC verification, replay attack prevention & decimal precision |
@@ -1074,7 +1085,8 @@ The suite covers:
 | `tests/Feature/SessionSummaryApiTest.php` | Session summary viewing, quiz submission & role permission checks |
 | `tests/Feature/SupportChatApiTest.php` | AI Support Chat API validation, guest/authenticated context & rate limits |
 | `tests/Feature/SupportTicketTest.php` | Support ticket creation & messaging |
-| `tests/Feature/TeacherSlotTest.php` | Availability slot creation, update, deletion |
+| `tests/Feature/TeacherSlotTest.php` | Availability slot creation, update, deletion & soft-delete booking preservation |
+| `tests/Feature/TransactionAfterCommitTest.php` | Post-commit side-effect isolation (`DB::afterCommit`) for broadcasts, notifications & cache invalidation |
 | `tests/Feature/WalletServiceTest.php` | Wallet deposit, deduction, overdraft protection & transaction immutability |
 | `tests/Unit/AgoraServiceTest.php` | Unit: Agora RTC, RTM & Screen token minting, role isolation & atomic Redis caching |
 | `tests/Unit/BookingServiceUnitTest.php` | Unit: booking business rules & time-window validations |
@@ -1095,14 +1107,15 @@ The suite covers:
 The frontend test suite uses **Jest** with `jest-environment-jsdom` and **React Testing Library**.
 
 ```bash
-cd frontend
-npm run test
+# Inside the Docker container:
+docker compose exec -T -e CI=true nextjs npm test -- --watchAll=false
 
-# Run in watch mode during development:
-npm run test:watch
+# Or directly if Node.js is installed locally:
+cd frontend
+npm test -- --watchAll=false
 ```
 
-**Current results:** `94 tests · 17 test suites` — all passing ✅
+**Current results:** `111 tests · 20 test suites` — all passing ✅
 
 The suite covers:
 
@@ -1110,8 +1123,9 @@ The suite covers:
 |---|---|
 | `src/app/classroom/__tests__/ClassroomPage.test.tsx` | Classroom page access control, lobby preview, whiteboard polling & call view |
 | `src/components/auth/__tests__/RegistrationForm.test.tsx` | Unified SOLID registration form, synchronous validation & 422 taken-field login links |
-| `src/components/classroom/__tests__/ClassroomControlDock.test.tsx` | Floating classroom control dock, host/teacher role controls & permission states |
+| `src/components/classroom/__tests__/ClassroomControlDock.test.tsx` | Memoized floating classroom control dock, WCAG `aria-label`/`aria-pressed` states & role controls |
 | `src/components/classroom/__tests__/Whiteboard.test.tsx` | Whiteboard SDK integration, follower mode & connection lifecycle |
+| `src/components/classroom/agora/__tests__/RemotePlayer.test.tsx` | Agora remote video/audio track lifecycle & fallback avatar rendering |
 | `src/components/dashboard/__tests__/SessionSummaryCard.test.tsx` | AI session summary card rendering, status badges & quiz modal triggers |
 | `src/components/dashboard/__tests__/utils.test.tsx` | StatusBadge rendering across booking, payout, and transaction states |
 | `src/components/dashboard/bookings/__tests__/ResponsiveBookingTable.test.tsx` | Responsive booking table across Student, Teacher, and Parent roles |
@@ -1120,9 +1134,11 @@ The suite covers:
 | `src/components/support/__tests__/TajSupportChatWidget.test.tsx` | AI Support Chat widget, SSE fallback, XSS sanitization & dual escalation cards |
 | `src/hooks/__tests__/useEcho.test.tsx` | Laravel Echo private channel subscription, live callback refs & cleanup lifecycle |
 | `src/hooks/__tests__/useRecaptcha.test.tsx` | Google reCAPTCHA v3 execution hook & timeout fallback |
+| `src/lib/__tests__/axios.test.ts` | Axios Bearer interceptor, 401 session cleanup & public route redirect guards |
 | `src/lib/__tests__/financialUtils.test.ts` | Transaction type normalization, UUID stripping & Arabic description translation |
 | `src/lib/__tests__/formatters.test.ts` | Date, currency, and number formatting helpers |
 | `src/lib/__tests__/queryKeys.test.ts` | Centralized TanStack Query key factory determinism & user isolation |
+| `src/lib/__tests__/redirect.test.ts` | Open-redirect prevention & safe internal path validation |
 | `src/lib/__tests__/tokenStorage.test.ts` | Auth token persistence (`localStorage` + `SameSite=Lax` cookie sync) |
 | `src/lib/__tests__/validators.test.ts` | Synchronous auth field validators & 422 Laravel registration error parser |
 
@@ -1134,17 +1150,17 @@ The suite covers:
   <p>Architected & Engineered with ❤️ by <b>Eng. Ammar Al-Najjar (م. عمار النجار)</b></p>
 
   <p>
-    <a href="https://ammar1993.vercel.app/">
+    <a href="https://ammar1993.vercel.app">
       <img src="https://img.shields.io/badge/Visit_My_Portfolio-3E7FFF?style=for-the-badge&logo=google-chrome&logoColor=white" alt="Portfolio">
     </a>
     <a href="https://www.linkedin.com/in/ammar1993/">
       <img src="https://img.shields.io/badge/Connect_on_LinkedIn-0A66C2?style=for-the-badge&logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2ZmZmZmZiI%2BPHBhdGggZD0iTTE5IDNhMiAyIDAgMCAxIDIgMnYxNGEyIDIgMCAwIDEtMiAySDVhMiAyIDAgMCAxLTItMlY1YTIgMiAwIDAgMSAyLTJoMTRtLS41IDE1LjV2LTUuM2EzLjI2IDMuMjYgMCAwIDAtMy4yNi0zLjI2Yy0uODUgMC0xLjg0LjUyLTIuMjggMS4zdi0xLjExaC0yLjc5djguMzdoMi43OXYtNC45M2MwLS43Ny42Mi0xLjQgMS4zOS0xLjRhMS40IDEuNCAwIDAgMSAxLjQgMS40djQuOTNoMi43NU02Ljg4IDguNTZhMS42OCAxLjY4IDAgMCAwIDEuNjgtMS42OGMwLS45My0uNzUtMS42OS0xLjY4LTEuNjlhMS42OSAxLjY5IDAgMCAwLTEuNjkgMS42OWMwIC45My43NiAxLjY4IDEuNjkgMS42OG0xLjM5IDkuOTR2LTguMzdINS41djguMzdoMi43N3oiLz48L3N2Zz4%3D&logoColor=white" alt="LinkedIn">
     </a>
-    <a href="https://wa.me/967714294340">
-      <img src="https://img.shields.io/badge/Call_me_on_WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="WhatsApp">
+    <a href="https://github.com/Ammar-1993">
+      <img src="https://img.shields.io/badge/GitHub-Ammar--1993-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub">
     </a>
     <a href="mailto:ammaralnggar@gmail.com">
-      <img src="https://img.shields.io/badge/Call_me_on_Email-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Email">
+      <img src="https://img.shields.io/badge/Email-ammaralnggar%40gmail.com-EA4335?style=for-the-badge&logo=gmail&logoColor=white" alt="Email">
     </a>
   </p>
   <div align="center">

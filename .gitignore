@@ -1,5 +1,6 @@
 backend/vendor/
 backend/.env
+backend/.env.prod
 frontend/node_modules/
 frontend/.env
 frontend/.next/
@@ -7,6 +8,8 @@ frontend/.next/
 .vscode/
 .agents/
 .env
+.env.prod
+.storage_migration_backup/
 
 
 
