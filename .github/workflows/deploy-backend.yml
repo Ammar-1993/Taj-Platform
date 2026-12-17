@@ -276,7 +276,7 @@ jobs:
               docker cp /opt/taj-platform/.storage_migration_backup/. taj_admin_web:/var/www/html/storage/app/
               rm -rf /opt/taj-platform/.storage_migration_backup
             fi
-            docker exec taj_admin_web sh -c "mkdir -p /var/www/html/storage/app/private/kyc /var/www/html/storage/app/public && chown -R www-data:www-data /var/www/html/storage/app"
+            docker exec taj_admin_web sh -c "mkdir -p /var/www/html/storage/app/private/kyc /var/www/html/storage/app/public && chown -R www-data:www-data /var/www/html/storage/app && chmod -R 775 /var/www/html/storage/app && chmod -R 750 /var/www/html/storage/app/private"
 
             echo "⚡ [5/7] تنظيف وبناء الكاش لتحسين الأداء..."
             docker exec taj_admin_web php artisan optimize:clear

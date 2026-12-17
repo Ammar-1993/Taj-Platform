@@ -59,7 +59,9 @@ RUN rm -f /var/www/html/bootstrap/cache/*.php \
                 /var/www/html/bootstrap/cache \
     && php artisan package:discover --ansi \
     && php artisan storage:link \
-    && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
+    && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
+    && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache \
+    && chmod -R 750 /var/www/html/storage/app/private
 
 # إعداد PHP وتحديد سقف عمال PHP-FPM بما يتناسب مع ذاكرة الخادم
 COPY php.ini /usr/local/etc/php/conf.d/taj-security.ini
