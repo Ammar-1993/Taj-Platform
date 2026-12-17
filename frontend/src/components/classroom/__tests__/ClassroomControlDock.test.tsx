@@ -76,4 +76,57 @@ describe("ClassroomControlDock", () => {
     fireEvent.click(wbBtn);
     expect(props.onToggleWhiteboard).not.toHaveBeenCalled();
   });
+
+  it("sets explicit type='button' and descriptive Arabic aria-label on all buttons while omitting aria-pressed on #dock-btn-end", () => {
+    const props = createDefaultProps({ isTeacher: true });
+    const { container } = render(<ClassroomControlDock {...props} />);
+
+    const buttons = Array.from(container.querySelectorAll("button"));
+    expect(buttons).toHaveLength(5);
+
+    for (const btn of buttons) {
+      expect(btn).toHaveAttribute("type", "button");
+      expect(btn.getAttribute("aria-label")).toBeTruthy();
+    }
+
+    const endBtn = container.querySelector("#dock-btn-end")!;
+    expect(endBtn).toHaveAttribute("aria-label", "إنهاء الحصة");
+    expect(endBtn).not.toHaveAttribute("aria-pressed");
+  });
+
+  it("reflects accurate aria-pressed state transitions across all 4 toggle buttons", () => {
+    const { container, rerender } = render(
+      <ClassroomControlDock
+        {...createDefaultProps({
+          isTeacher: true,
+          isMicEnabled: true,
+          isCameraEnabled: true,
+          showWhiteboard: false,
+          isSharing: false,
+        })}
+      />
+    );
+
+    expect(container.querySelector("#dock-btn-mic")).toHaveAttribute("aria-pressed", "true");
+    expect(container.querySelector("#dock-btn-camera")).toHaveAttribute("aria-pressed", "true");
+    expect(container.querySelector("#dock-btn-whiteboard")).toHaveAttribute("aria-pressed", "false");
+    expect(container.querySelector("#dock-btn-screenshare")).toHaveAttribute("aria-pressed", "false");
+
+    rerender(
+      <ClassroomControlDock
+        {...createDefaultProps({
+          isTeacher: true,
+          isMicEnabled: false,
+          isCameraEnabled: false,
+          showWhiteboard: true,
+          isSharing: true,
+        })}
+      />
+    );
+
+    expect(container.querySelector("#dock-btn-mic")).toHaveAttribute("aria-pressed", "false");
+    expect(container.querySelector("#dock-btn-camera")).toHaveAttribute("aria-pressed", "false");
+    expect(container.querySelector("#dock-btn-whiteboard")).toHaveAttribute("aria-pressed", "true");
+    expect(container.querySelector("#dock-btn-screenshare")).toHaveAttribute("aria-pressed", "true");
+  });
 });
