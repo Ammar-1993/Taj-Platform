@@ -30,7 +30,7 @@
 | Layer | Technologies |
 | :--- | :--- |
 | **Backend API & Admin** | PHP 8.3, Laravel 12, Laravel Sanctum, Spatie Permission, Filament v3 |
-| **Frontend Web App** | Next.js 15.3 (App Router), React 19.3, TypeScript 5, Tailwind CSS, TanStack Query |
+| **Frontend Web App** | Next.js 15.3 (App Router), React 19.3, TypeScript 5, Tailwind, TanStack Query |
 | **Data & Real-Time** | MySQL 8.0, Redis 7 (Tagged Cache + Queues), Laravel Reverb (WebSockets) |
 | **Virtual Classroom** | Agora RTC / RTM (direct browser-to-cloud media), Netless Interactive Whiteboard |
 | **Payments, AI & Ops** | Moyasar Payment Gateway, OpenAI `gpt-4o-mini` (Support & Session Summaries), Cloudflare R2, Sentry APM |
