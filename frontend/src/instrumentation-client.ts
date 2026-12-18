@@ -2,7 +2,11 @@ const isEnabled =
   process.env.NODE_ENV === "production" ||
   process.env.NEXT_PUBLIC_ENABLE_SENTRY_DEV === "true";
 
-if (isEnabled) {
+// Sentry (incl. Session Replay) is a large, non-critical bundle. Loading it right at module
+// evaluation competes with first paint / LCP on mobile networks, so initialisation is deferred
+// until the page has fully loaded and the browser is idle. Error capture and replay-on-error
+// remain fully enabled in production — only the start-up moment moves.
+const initSentry = () => {
   import("@sentry/nextjs").then((Sentry) => {
     Sentry.init({
       dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
@@ -111,6 +115,22 @@ if (isEnabled) {
       },
     });
   });
+};
+
+if (isEnabled && typeof window !== "undefined") {
+  const scheduleInit = () => {
+    if ("requestIdleCallback" in window) {
+      window.requestIdleCallback(initSentry, { timeout: 4000 });
+    } else {
+      setTimeout(initSentry, 2000);
+    }
+  };
+
+  if (document.readyState === "complete") {
+    scheduleInit();
+  } else {
+    window.addEventListener("load", scheduleInit, { once: true });
+  }
 }
 
 export const onRouterTransitionStart = (...args: [string, ...unknown[]]) => {

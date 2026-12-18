@@ -11,8 +11,11 @@ const cairo = Cairo({
   weight: ["300", "400", "500", "600", "700", "800", "900"],
   display: "swap",
   variable: "--font-sans",
-  preload: false,
-  adjustFontFallback: false, // Prevent fetching fallback metrics from Google Fonts (fixes WSL ETIMEDOUT)
+  // Preload the primary UI font so the browser fetches it in parallel with the CSS
+  // (instead of discovering it only after the stylesheet is parsed) and let Next.js
+  // emit a metric-adjusted fallback face to avoid a layout shift when the font swaps in.
+  preload: true,
+  adjustFontFallback: true,
 });
 
 const mono = IBM_Plex_Mono({
@@ -71,7 +74,7 @@ export function generateMetadata(): Metadata {
 }
 
 import { ViewTransitions } from "@/components/providers/ViewTransitions";
-import { TajSupportChatWidget } from "@/components/support/TajSupportChatWidget";
+import { DeferredSupportChat } from "@/components/support/DeferredSupportChat";
 
 export default function RootLayout({
   children,
@@ -87,7 +90,7 @@ export default function RootLayout({
               <ToastProvider />
               {children}
               {/* 🤖 مساعد تاج الذكي للدعم الفني الفوري */}
-              <TajSupportChatWidget />
+              <DeferredSupportChat />
             </ViewTransitions>
           </AuthProvider>
         </ReactQueryProvider>

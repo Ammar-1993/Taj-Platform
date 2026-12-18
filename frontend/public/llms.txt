@@ -1,0 +1,18 @@
+# منصة تاج التعليمية (Taj Educational Platform)
+
+> Arabic-first (RTL) online marketplace for live 1-on-1 tutoring. Students and parents browse KYC-verified teachers, book sessions paid from an escrow-backed wallet, and join browser-based virtual classrooms (video, screen sharing, interactive whiteboard).
+
+Canonical site: https://www.taj-edu.online/
+
+## Public pages
+
+- [Home / Teacher discovery](https://www.taj-edu.online/): browse verified teachers, filter by subject, sort by rating.
+- [Frequently asked questions](https://www.taj-edu.online/faq): platform policies, payments, booking and cancellation rules.
+- [Create an account](https://www.taj-edu.online/register): student, parent and teacher registration.
+
+## Notes for automated agents
+
+- Teacher profile pages are public at `/teachers/{id}`.
+- `/dashboard`, `/classroom`, `/login` and password-reset routes require authentication and are disallowed in [robots.txt](https://www.taj-edu.online/robots.txt).
+- Sitemap: https://www.taj-edu.online/sitemap.xml
+- The backend API (`https://api.taj-edu.online`) is private to the web application and is not intended for crawling.
