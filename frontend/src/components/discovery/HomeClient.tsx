@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { discoveryService } from "@/services/api";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery } from "@tanstack/react-query";
@@ -31,10 +32,16 @@ import EmptyState from "@/components/ui/EmptyState";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
-import TeacherReviewsModal from "@/components/discovery/TeacherReviewsModal";
 import { useDebounce } from "@/hooks";
 import { queryKeys } from "@/lib/queryKeys";
 import { ApiResponse, PaginatedApiResponse, Subject, User } from "@/types";
+
+// Lazy-loaded: the reviews dialog is only needed after a user clicks a teacher's rating,
+// so it must not weigh down the landing page's initial JavaScript.
+const TeacherReviewsModal = dynamic(
+  () => import("@/components/discovery/TeacherReviewsModal"),
+  { ssr: false }
+);
 
 interface HomeClientProps {
   initialSubjects?: ApiResponse<Subject[]>;
@@ -95,10 +102,10 @@ export default function HomeClient({
       {/* 🎭 الخلفية التفاعلية المضيئة وشبكة الماتريكس */}
       <DecorativeBackground />
 
-      <div className="max-w-6xl mx-auto space-y-8 relative z-10">
+      <main className="max-w-6xl mx-auto space-y-8 relative z-10">
         
         {/* 👑 البانر الترحيبي الملكي المتجاوب (Luxury Responsive Hero Banner) */}
-        <div className="animate-fade-up relative overflow-hidden bg-gradient-to-r from-slate-950 via-indigo-950 to-blue-950 p-6 sm:p-8 md:p-10 lg:p-12 rounded-3xl sm:rounded-[2.5rem] shadow-2xl shadow-indigo-950/20 text-white border border-white/10 ring-1 ring-white/15">
+        <div className="relative overflow-hidden bg-gradient-to-r from-slate-950 via-indigo-950 to-blue-950 p-6 sm:p-8 md:p-10 lg:p-12 rounded-3xl sm:rounded-[2.5rem] shadow-2xl shadow-indigo-950/20 text-white border border-white/10 ring-1 ring-white/15">
           {/* هالات إضاءة ناعمة داخل البانر */}
           <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none" />
           <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-blue-500/20 blur-3xl pointer-events-none" />
@@ -145,9 +152,7 @@ export default function HomeClient({
 
             {/* أزرار الإجراء السريع (Hero Actions) */}
             <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-3 w-full lg:w-auto justify-center lg:justify-end">
-              {authLoading ? (
-                <div className="h-12 w-48 bg-white/20 animate-pulse rounded-2xl" />
-              ) : user ? (
+              {!authLoading && user ? (
                 <Button
                   asChild
                   variant="gradient"
@@ -159,7 +164,9 @@ export default function HomeClient({
                   </Link>
                 </Button>
               ) : (
-                <>
+                /* أزرار الزائر تُرسم من أول إطار (SSR) لتثبيت الارتفاع ومنع إزاحة التصميم (CLS)،
+                   وتبقى مخفية بصرياً وغير قابلة للتركيز إلى أن يتأكد AuthContext من حالة الدخول */
+                <div className={cn("contents", authLoading && "invisible")} aria-hidden={authLoading || undefined}>
                   {/* زر إنشاء حساب مجاني الملكي */}
                   <Link
                     href="/register"
@@ -186,7 +193,7 @@ export default function HomeClient({
                     <HelpCircle className="w-4 h-4" />
                     <span>الأسئلة الشائعة</span>
                   </Link>
-                </>
+                </div>
               )}
             </div>
 
@@ -194,7 +201,7 @@ export default function HomeClient({
         </div>
 
         {/* 🔍 وحدة التحكم في البحث والتصفية (Glassmorphic Control Center) */}
-        <div className="animate-fade-up-1 bg-white/90 backdrop-blur-2xl p-4 sm:p-6 rounded-3xl shadow-xl shadow-indigo-500/5 border border-white/95 ring-1 ring-slate-900/5 space-y-4">
+        <div className="bg-white/90 backdrop-blur-2xl p-4 sm:p-6 rounded-3xl shadow-xl shadow-indigo-500/5 border border-white/95 ring-1 ring-slate-900/5 space-y-4">
           
           <div className="flex flex-col md:flex-row gap-3 sm:gap-4 items-stretch md:items-center justify-between">
             {/* حقل البحث باسم المعلم */}
@@ -202,6 +209,7 @@ export default function HomeClient({
               <Input
                 type="text"
                 placeholder="ابحث باسم المعلم أو المادة..."
+                aria-label="ابحث باسم المعلم أو المادة"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 icon={<Search className="w-5 h-5 text-indigo-600" />}
@@ -209,9 +217,11 @@ export default function HomeClient({
               />
               {search && (
                 <button
+                  type="button"
                   onClick={() => setSearch("")}
                   className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 hover:text-slate-600"
                   title="مسح"
+                  aria-label="مسح البحث"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -221,6 +231,7 @@ export default function HomeClient({
             {/* قائمة تصفية المواد */}
             <div className="w-full md:w-1/4 relative">
               <Select
+                aria-label="تصفية المعلمين حسب المادة الدراسية"
                 value={subjectId}
                 onChange={(e) => setSubjectId(e.target.value)}
                 icon={<BookOpen className="w-5 h-5 text-indigo-600" />}
@@ -238,6 +249,7 @@ export default function HomeClient({
             {/* قائمة خيارات الترتيب */}
             <div className="w-full md:w-1/4 relative">
               <Select
+                aria-label="ترتيب المعلمين"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 icon={<ListFilter className="w-5 h-5 text-indigo-600" />}
@@ -366,6 +378,8 @@ export default function HomeClient({
                         
                         {/* زر التقييم والنجوم */}
                         <button
+                          type="button"
+                          disabled={(teacher.teacher_profile?.average_rating ?? 0) <= 0}
                           onClick={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
@@ -380,14 +394,14 @@ export default function HomeClient({
                             "font-black flex items-center gap-1.5 transition-all py-0.5 px-2 rounded-xl",
                             (teacher.teacher_profile?.average_rating ?? 0) > 0
                               ? "text-amber-600 bg-amber-50/90 border border-amber-200/70 hover:bg-amber-100 hover:scale-105 text-sm"
-                              : "text-slate-400 bg-slate-100 text-xs cursor-default"
+                              : "text-slate-600 bg-slate-100 text-xs cursor-default"
                           )}
                         >
                           {(teacher.teacher_profile?.average_rating ?? 0) > 0 ? (
                             <>
                               <Star size={15} className="fill-amber-500 text-amber-500" />
                               <span>{teacher.teacher_profile?.average_rating}</span>
-                              <span className="text-[11px] text-slate-400 font-medium">
+                              <span className="text-[11px] text-slate-600 font-medium">
                                 ({teacher.teacher_profile?.reviews_count || 0})
                               </span>
                             </>
@@ -402,7 +416,7 @@ export default function HomeClient({
                             "text-[11px] font-bold flex items-center gap-1.5 px-2 py-0.5 rounded-full border transition-colors",
                             (teacher.active_slots_count || 0) > 0
                               ? "text-emerald-700 bg-emerald-50 border-emerald-200/70"
-                              : "text-slate-400 bg-slate-50 border-slate-200/60"
+                              : "text-slate-600 bg-slate-50 border-slate-200/60"
                           )}
                         >
                           <span
@@ -459,14 +473,16 @@ export default function HomeClient({
           </>
         )}
 
-        {/* نافذة تقييمات المعلم المنبثقة */}
-        <TeacherReviewsModal
-          isOpen={!!selectedTeacherForReviews}
-          teacherId={selectedTeacherForReviews?.id || null}
-          teacherName={selectedTeacherForReviews?.name || ""}
-          onClose={() => setSelectedTeacherForReviews(null)}
-        />
-      </div>
+        {/* نافذة تقييمات المعلم المنبثقة (تُحمَّل عند الطلب فقط) */}
+        {selectedTeacherForReviews && (
+          <TeacherReviewsModal
+            isOpen
+            teacherId={selectedTeacherForReviews.id}
+            teacherName={selectedTeacherForReviews.name}
+            onClose={() => setSelectedTeacherForReviews(null)}
+          />
+        )}
+      </main>
     </div>
   );
 }
