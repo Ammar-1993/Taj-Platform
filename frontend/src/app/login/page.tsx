@@ -93,7 +93,7 @@ function LoginFormContent() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center py-10 px-4 sm:px-6 lg:px-8 bg-slate-50">
+    <main className="min-h-screen flex flex-col items-center justify-center py-10 px-4 sm:px-6 lg:px-8 bg-slate-50">
       <div className="w-full max-w-md">
         <div className="text-center mb-7 flex flex-col items-center">
           <BrandEmblem size="lg" className="mb-4" />
@@ -190,17 +190,17 @@ function LoginFormContent() {
           </div>
         </Card>
 
-        <p className="mt-6 text-center text-[11px] text-slate-400 font-medium select-none">
+        <p className="mt-6 text-center text-[11px] text-slate-600 font-medium select-none">
           جميع الحقوق محفوظة &copy; {new Date().getFullYear()} منصة تاج التعليمية
         </p>
       </div>
-    </div>
+    </main>
   );
 }
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<main className="min-h-screen bg-slate-50" />}>
       <LoginFormContent />
     </Suspense>
   );

@@ -1,5 +1,3 @@
-"use client";
-
 import Link from "next/link";
 import DecorativeBackground from "@/components/layout/DecorativeBackground";
 import BrandEmblem from "@/components/ui/BrandEmblem";
@@ -8,12 +6,12 @@ import { ArrowLeft, GraduationCap, Presentation, Users, Sparkles, ShieldCheck, C
 
 export default function RegisterHubPage() {
   return (
-    <div className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center relative overflow-hidden bg-slate-50/80">
+    <main className="min-h-screen py-10 px-4 sm:px-6 lg:px-8 flex flex-col items-center justify-center relative overflow-hidden bg-slate-50/80">
       
       {/* خلفية تجميلية محيطية وشبكة نقطية */}
       <DecorativeBackground />
 
-      <div className="text-center max-w-3xl mb-10 animate-fade-up relative z-10 flex flex-col items-center">
+      <div className="text-center max-w-3xl mb-10 relative z-10 flex flex-col items-center">
         {/* الشعار الملكي الفاخر */}
         <BrandEmblem size="lg" className="mb-4" />
         
@@ -24,8 +22,8 @@ export default function RegisterHubPage() {
 
         <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
           مرحباً بك في منصة تاج التعليمية
-          </h1>
-        <p className="text-sm sm:text-base text-slate-500 font-medium max-w-xl">
+        </h1>
+        <p className="text-sm sm:text-base text-slate-600 font-medium max-w-xl">
           اختر نوع الحساب الذي ترغب في إنشائه لنقوم بتوجيهك للمسار الصحيح المخصص لتجربتك
         </p>
       </div>
@@ -36,8 +34,7 @@ export default function RegisterHubPage() {
         {/* 1. بطاقة الطالب */}
         <Link
           href="/register/student"
-          className="group animate-fade-up block h-full select-none"
-          style={{ animationDelay: "0.05s" }}
+          className="group block h-full select-none"
         >
           <Card
             variant="glass"
@@ -58,7 +55,7 @@ export default function RegisterHubPage() {
               </div>
 
               <h2 className="text-2xl font-black text-slate-900 mb-2">طالب</h2>
-              <p className="text-slate-500 text-xs sm:text-sm leading-relaxed mb-5 min-h-[40px]">
+              <p className="text-slate-600 text-xs sm:text-sm leading-relaxed mb-5 min-h-[40px]">
                 أريد أن أتعلم، أحجز حصصاً تفاعلية، وأطور من مهاراتي مع نخبة المعلمين المعتمدين.
               </p>
 
@@ -86,8 +83,7 @@ export default function RegisterHubPage() {
         {/* 2. بطاقة المعلم */}
         <Link
           href="/register/teacher"
-          className="group animate-fade-up block h-full select-none"
-          style={{ animationDelay: "0.1s" }}
+          className="group block h-full select-none"
         >
           <Card
             variant="glass"
@@ -108,7 +104,7 @@ export default function RegisterHubPage() {
               </div>
 
               <h2 className="text-2xl font-black text-slate-900 mb-2">معلم / خبير</h2>
-              <p className="text-slate-500 text-xs sm:text-sm leading-relaxed mb-5 min-h-[40px]">
+              <p className="text-slate-600 text-xs sm:text-sm leading-relaxed mb-5 min-h-[40px]">
                 أريد الانضمام لفريق تاج، تقديم حصص تفاعلية، وتحقيق دخل مجزٍ ومستدام.
               </p>
 
@@ -136,8 +132,7 @@ export default function RegisterHubPage() {
         {/* 3. بطاقة ولي الأمر */}
         <Link
           href="/register/parent"
-          className="group animate-fade-up block h-full select-none"
-          style={{ animationDelay: "0.15s" }}
+          className="group block h-full select-none"
         >
           <Card
             variant="glass"
@@ -158,7 +153,7 @@ export default function RegisterHubPage() {
               </div>
 
               <h2 className="text-2xl font-black text-slate-900 mb-2">ولي أمر</h2>
-              <p className="text-slate-500 text-xs sm:text-sm leading-relaxed mb-5 min-h-[40px]">
+              <p className="text-slate-600 text-xs sm:text-sm leading-relaxed mb-5 min-h-[40px]">
                 أريد إدارة حسابات أبنائي، شحن محافظهم، ومتابعة تطورهم الدراسي بكل يسر.
               </p>
 
@@ -185,8 +180,8 @@ export default function RegisterHubPage() {
       </div>
 
       {/* كبسولة رابط تسجيل الدخول */}
-      <div className="mt-10 text-center animate-fade-in-up-delay-2 relative z-10 bg-white/75 backdrop-blur-md px-6 py-3.5 rounded-2xl border border-white/80 shadow-sm transition-all hover:bg-white/90">
-        <p className="text-slate-600 font-medium text-sm">
+      <div className="mt-10 text-center relative z-10 bg-white/75 backdrop-blur-md px-6 py-3.5 rounded-2xl border border-white/80 shadow-sm transition-all hover:bg-white/90">
+        <p className="text-slate-700 font-medium text-sm">
           لديك حساب بالفعل؟{" "}
           <Link
             href="/login"
@@ -198,11 +193,11 @@ export default function RegisterHubPage() {
       </div>
 
       {/* شارة الأمان والموثوقية */}
-      <div className="mt-8 flex items-center gap-2 text-center select-none text-xs text-slate-400 font-medium">
+      <div className="mt-8 flex items-center gap-2 text-center select-none text-xs text-slate-600 font-medium relative z-10">
         <ShieldCheck className="w-4 h-4 text-emerald-600" />
         <span>تسجيل فوري ومجاني • حماية البيانات مشفرة 256-bit SSL</span>
       </div>
       
-    </div>
+    </main>
   );
 }

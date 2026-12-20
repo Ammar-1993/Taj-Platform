@@ -61,16 +61,16 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center py-8 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-slate-50">
+    <main className="min-h-screen flex flex-col items-center justify-center py-8 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-slate-50">
       <DecorativeBackground />
 
-      <div className="w-full max-w-md animate-fade-in-up relative z-10">
+      <div className="w-full max-w-md relative z-10">
         <div className="text-center mb-8 flex flex-col items-center">
           <BrandEmblem size="lg" className="mb-4" />
-          <h2 className="text-2xl font-bold text-gray-900 tracking-tight">
+          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
             استعادة كلمة المرور
-          </h2>
-          <p className="mt-1.5 text-gray-500 text-sm font-medium">
+          </h1>
+          <p className="mt-1.5 text-slate-600 text-sm font-medium">
             أدخل بريدك الإلكتروني وسنرسل لك رمز إعادة التعيين إلى صندوق الوارد.
           </p>
         </div>
@@ -79,14 +79,14 @@ export default function ForgotPasswordPage() {
           <CardContent className="p-6 sm:p-8">
             {/* Success state: replaces the form content entirely */}
             {success ? (
-              <div className="flex flex-col items-center gap-4 py-4 text-center animate-fade-in-up">
+              <div className="flex flex-col items-center gap-4 py-4 text-center">
                 <div className="w-14 h-14 rounded-full bg-emerald-100 flex items-center justify-center">
                   <CheckCircle2 className="w-8 h-8 text-emerald-500" />
                 </div>
-                <h3 className="font-bold text-emerald-800 text-base leading-snug">
+                <h2 className="font-bold text-emerald-800 text-base leading-snug">
                   {success}
-                </h3>
-                <p className="text-sm text-gray-500 font-medium">
+                </h2>
+                <p className="text-sm text-slate-600 font-medium">
                   لم يصلك الرابط؟{" "}
                   <button
                     type="button"
@@ -140,6 +140,6 @@ export default function ForgotPasswordPage() {
           </p>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

@@ -119,12 +119,12 @@ export default function TeacherProfileClient({
   const activeDaySlots = slots[activeDate] || [];
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-slate-50/70 p-4 sm:p-6 lg:p-8" dir="rtl">
+    <main className="min-h-screen relative overflow-hidden bg-slate-50/70 p-4 sm:p-6 lg:p-8" dir="rtl">
       
       {/* 🎭 الخلفية التفاعلية المضيئة وشبكة الماتريكس */}
       <DecorativeBackground />
 
-      <div className="max-w-4xl mx-auto relative z-10 animate-fade-in-up">
+      <div className="max-w-4xl mx-auto relative z-10">
         
         {/* البطاقة الرئيسية الزجاجية الفاخرة */}
         <div className="bg-white/90 backdrop-blur-2xl rounded-3xl sm:rounded-[2.5rem] p-5 sm:p-8 md:p-10 border border-white/95 shadow-2xl shadow-indigo-950/5 ring-1 ring-slate-900/5 relative overflow-hidden">
@@ -135,6 +135,7 @@ export default function TeacherProfileClient({
           {/* شريط التنقل العلوي وزر العودة */}
           <div className="flex items-center justify-between mb-8 pb-5 border-b border-slate-100">
             <button 
+              type="button"
               onClick={() => router.back()} 
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-slate-100/80 hover:bg-slate-200/80 text-slate-700 font-bold text-xs sm:text-sm transition-all hover:-translate-x-0.5 active:translate-x-0 select-none cursor-pointer"
               aria-label="العودة لقائمة المعلمين"
@@ -175,10 +176,10 @@ export default function TeacherProfileClient({
                 </span>
                 
                 {(teacher?.teacher_profile?.average_rating ?? 0) > 0 ? (
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-xs sm:text-sm font-black">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-800 text-xs sm:text-sm font-black">
                     <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
                     <span>{teacher?.teacher_profile?.average_rating}</span>
-                    <span className="text-[11px] text-slate-400 font-medium">({teacher?.teacher_profile?.reviews_count || 0} تقييم)</span>
+                    <span className="text-[11px] text-slate-600 font-medium">({teacher?.teacher_profile?.reviews_count || 0} تقييم)</span>
                   </div>
                 ) : (
                   <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200/70">
@@ -223,7 +224,7 @@ export default function TeacherProfileClient({
                       اختر اليوم المناسب
                     </h2>
                   </div>
-                  <span className="text-xs text-slate-400 font-medium">
+                  <span className="text-xs text-slate-600 font-medium">
                     {Object.keys(slots).length} {Object.keys(slots).length === 1 ? "يوم متاح" : "أيام متاحة"}
                   </span>
                 </div>
@@ -235,6 +236,8 @@ export default function TeacherProfileClient({
                     return (
                       <button
                         key={date}
+                        type="button"
+                        aria-pressed={isSelected}
                         onClick={() => setActiveDate(date)}
                         className={cn(
                           "flex-shrink-0 flex flex-col items-center justify-center min-w-[125px] sm:min-w-[140px] py-3.5 px-4 rounded-2xl border transition-all duration-300 active:scale-95 cursor-pointer",
@@ -246,7 +249,7 @@ export default function TeacherProfileClient({
                         <span className="text-xs sm:text-sm font-black mb-0.5">
                           {formatDate(date, 'long')}
                         </span>
-                        <span className={cn("text-[10px] font-semibold", isSelected ? "text-indigo-100" : "text-slate-400")}>
+                        <span className={cn("text-[10px] font-semibold", isSelected ? "text-indigo-100" : "text-slate-600")}>
                           {count} {count === 1 ? "موعد متاح" : "مواعيد متاحة"}
                         </span>
                       </button>
@@ -282,13 +285,14 @@ export default function TeacherProfileClient({
                   {activeDaySlots.map((slot: TeacherSlot) => (
                     <button
                       key={slot.id}
+                      type="button"
                       onClick={() => handleBookingRequest(slot)}
                       className="group relative bg-white/95 hover:bg-gradient-to-r hover:from-indigo-600 hover:to-blue-600 border border-slate-200/90 hover:border-transparent text-slate-700 hover:text-white font-bold py-3.5 px-4 rounded-2xl transition-all duration-300 flex flex-col items-center justify-center gap-1 shadow-sm hover:shadow-xl hover:shadow-indigo-500/25 active:scale-95 cursor-pointer overflow-hidden select-none"
                     >
                       <span className="text-base sm:text-lg font-black text-indigo-700 group-hover:text-white transition-colors">
                         {formatTime(roundToSlot(slot.start_time))}
                       </span>
-                      <span className="text-[11px] text-slate-400 group-hover:text-indigo-100 font-bold transition-colors">
+                      <span className="text-[11px] text-slate-600 group-hover:text-indigo-100 font-bold transition-colors">
                         إلى {formatTime(roundToSlot(slot.end_time))}
                       </span>
                     </button>
@@ -297,7 +301,7 @@ export default function TeacherProfileClient({
               </div>
 
               {/* شارة الضمان المالي الموثوق */}
-              <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-slate-500 font-semibold select-none pt-2">
+              <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-slate-600 font-semibold select-none pt-2">
                 <span className="flex items-center gap-1.5 bg-white/80 border border-slate-200/80 px-3.5 py-1.5 rounded-full shadow-sm">
                   <ShieldCheck className="w-4 h-4 text-emerald-600" />
                   حماية كاملة بالضمان المالي (Escrow)
@@ -357,13 +361,13 @@ export default function TeacherProfileClient({
                       <Clock className="w-4 h-4" />
                     </div>
                     <div>
-                      <span className="text-[11px] text-slate-400 font-bold block leading-none mb-1">توقيت الحصة المختارة</span>
+                      <span className="text-[11px] text-slate-600 font-bold block leading-none mb-1">توقيت الحصة المختارة</span>
                       <span className="text-xs font-semibold text-slate-600">مدة الحصة: 60 دقيقة</span>
                     </div>
                   </div>
                   <div className="text-left font-black text-xs sm:text-sm text-indigo-700 bg-white/95 px-3 py-1.5 rounded-xl border border-indigo-100 shadow-sm" dir="ltr">
                     <span>{formatTime(roundToSlot(bookingModal.slot.start_time))}</span>
-                    <span className="text-slate-300 font-light mx-1">→</span>
+                    <span className="text-slate-400 font-light mx-1">→</span>
                     <span>{formatTime(roundToSlot(bookingModal.slot.end_time))}</span>
                   </div>
                 </div>
@@ -371,11 +375,15 @@ export default function TeacherProfileClient({
                 {/* اختيار الابن لولي الأمر */}
                 {isParent && (
                   <div className="space-y-1.5">
-                    <label className="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                    <label
+                      htmlFor="booking-child-select"
+                      className="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5"
+                    >
                       <Users className="w-4 h-4 text-indigo-600" />
                       <span>اختر الابن (إلزامي)</span>
                     </label>
                     <Select
+                      id="booking-child-select"
                       value={selectedChildId}
                       onChange={(e) => setSelectedChildId(e.target.value)}
                       className="h-11 bg-white/90 border-slate-200/90 rounded-xl text-xs sm:text-sm font-bold focus:border-indigo-400"
@@ -390,11 +398,15 @@ export default function TeacherProfileClient({
 
                 {/* كود الخصم */}
                 <div className="space-y-1.5">
-                  <label className="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                  <label
+                    htmlFor="booking-promo-code"
+                    className="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1.5"
+                  >
                     <Gift className="w-4 h-4 text-indigo-600" />
                     <span>كود الخصم (اختياري)</span>
                   </label>
                   <Input
+                    id="booking-promo-code"
                     type="text"
                     placeholder="أدخل الكود إن وجد (مثل: TAJ2026)"
                     value={promoCode}
@@ -458,6 +470,6 @@ export default function TeacherProfileClient({
           </div>
         )}
       </Modal>
-    </div>
+    </main>
   );
 }
