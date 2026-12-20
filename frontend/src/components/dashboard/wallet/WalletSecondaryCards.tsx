@@ -35,7 +35,7 @@ export const WalletSecondaryCards: React.FC<WalletSecondaryCardsProps> = ({
       {/* 📊 Recent Transactions — Refined Glass */}
       <Card
         className={cn(
-          "animate-fade-up-2 bg-white/40 backdrop-blur-xl border border-white/70 shadow-[0_10px_30px_rgba(0,0,0,0.02)] rounded-[2rem] hover:shadow-[0_15px_35px_rgba(0,0,0,0.05)] transition-all duration-500",
+          "bg-white/40 backdrop-blur-xl border border-white/70 shadow-[0_10px_30px_rgba(0,0,0,0.02)] rounded-[2rem] hover:shadow-[0_15px_35px_rgba(0,0,0,0.05)] transition-all duration-500",
           isCollapsed ? "p-5 sm:p-6" : "p-4 sm:p-5"
         )}
       >
@@ -136,7 +136,7 @@ export const WalletSecondaryCards: React.FC<WalletSecondaryCardsProps> = ({
       {/* 🛟 Help Center Card — Royal Luxury */}
       <Card
         className={cn(
-          "animate-fade-up-3 bg-gradient-to-br from-indigo-50/70 via-blue-50/50 to-white/80 backdrop-blur-xl border border-blue-100/70 shadow-[0_10px_30px_rgba(59,130,246,0.05)] rounded-[2rem] relative overflow-hidden group hover:shadow-[0_15px_35px_rgba(59,130,246,0.1)] transition-all duration-500",
+          "bg-gradient-to-br from-indigo-50/70 via-blue-50/50 to-white/80 backdrop-blur-xl border border-blue-100/70 shadow-[0_10px_30px_rgba(59,130,246,0.05)] rounded-[2rem] relative overflow-hidden group hover:shadow-[0_15px_35px_rgba(59,130,246,0.1)] transition-all duration-500",
           isCollapsed ? "p-5 sm:p-6" : "p-4 sm:p-5"
         )}
       >

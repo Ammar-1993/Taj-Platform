@@ -3,9 +3,12 @@
 import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { formatDate, roundToSlot, formatToArabic12Hour } from "@/lib/formatters";
+import dynamic from "next/dynamic";
 import PageHeader from "@/components/ui/PageHeader";
 import toast from "react-hot-toast";
-import ConfirmDialog from "@/components/ui/ConfirmDialog";
+const ConfirmDialog = dynamic(() => import("@/components/ui/ConfirmDialog"), {
+  ssr: false,
+});
 import { showApiError } from "@/hooks/useApiError";
 import { TeacherSlot } from '@/types';
 import { Card } from "@/components/ui/Card";
@@ -131,7 +134,7 @@ export default function TeacherSchedulePage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* عمود إضافة المواعيد */}
-          <Card className="lg:col-span-1 bg-white/90 backdrop-blur-md rounded-[2rem] border-white/50 animate-fade-in-up-delay p-8 h-fit">
+          <Card className="lg:col-span-1 bg-white/90 backdrop-blur-md rounded-[2rem] border-white/50 p-8 h-fit">
             <h3 className="font-bold text-xl text-indigo-900 mb-6 flex items-center gap-3">
               <span className="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center shadow-inner">
                 <Plus className="w-5 h-5" />
@@ -209,7 +212,7 @@ export default function TeacherSchedulePage() {
           </Card>
 
           {/* عمود عرض الجدول الحالي */}
-          <Card className="lg:col-span-2 bg-white/80 backdrop-blur-md rounded-[2.5rem] border-white/50 h-fit animate-fade-in-up-delay-2 p-8">
+          <Card className="lg:col-span-2 bg-white/80 backdrop-blur-md rounded-[2.5rem] border-white/50 h-fit p-8">
             <h3 className="font-bold text-2xl text-gray-900 mb-8 flex items-center gap-3 underline underline-offset-8 decoration-indigo-100">
                <span className="w-10 h-10 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center shadow-inner">
                     <CalendarRange className="w-5 h-5" />
@@ -298,15 +301,17 @@ export default function TeacherSchedulePage() {
         </div>
       </div>
 
-      <ConfirmDialog
-        isOpen={deleteConfirm.isOpen}
-        title="حذف الموعد"
-        message="هل أنت متأكد من حذف هذا الموعد؟ لن يمكن التراجع عن هذا الإجراء."
-        confirmText="حذف الموعد"
-        variant="danger"
-        onConfirm={handleDeleteSlot}
-        onCancel={() => setDeleteConfirm({ isOpen: false, slotId: 0 })}
-      />
+      {deleteConfirm.isOpen && (
+        <ConfirmDialog
+          isOpen
+          title="حذف الموعد"
+          message="هل أنت متأكد من حذف هذا الموعد؟ لن يمكن التراجع عن هذا الإجراء."
+          confirmText="حذف الموعد"
+          variant="danger"
+          onConfirm={handleDeleteSlot}
+          onCancel={() => setDeleteConfirm({ isOpen: false, slotId: 0 })}
+        />
+      )}
     </div>
   );
 }

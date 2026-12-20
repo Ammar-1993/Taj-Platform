@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useDashboardData } from "@/hooks/useDashboardData";
@@ -21,12 +21,28 @@ const ReviewModal = dynamic(
 import { Role } from "@/types";
 import { useEcho } from "@/hooks/useEcho";
 
+function DashboardRealtimeBridge() {
+  useEcho();
+  return null;
+}
+
 function DashboardContent() {
   const { user, loading: authLoading, logout } = useAuth();
   const router = useRouter();
+  const [realtimeReady, setRealtimeReady] = useState(false);
 
-  // تفعيل استماع WebSockets اللحظي عبر Reverb لتحديثات المحفظة والحجوزات
-  useEcho();
+  // تأجيل تهيئة اتصال WebSocket (Reverb / Pusher) لما بعد اكتمال الرسم الأولي (LCP/TBT)
+  useEffect(() => {
+    if (!user?.id || realtimeReady) return;
+
+    const timer = window.setTimeout(() => {
+      setRealtimeReady(true);
+    }, 1500);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [user?.id, realtimeReady]);
 
   const isTeacher =
     user?.roles?.some((r: Role) => r.name === "teacher") || false;
@@ -154,14 +170,18 @@ function DashboardContent() {
         )}
       </div>
 
-      <ReviewModal
-        pendingReview={pendingReview}
-        onSuccess={() => {
-          dismissPendingReview();
-          fetchDashboardData();
-        }}
-        onClose={() => dismissPendingReview()}
-      />
+      {realtimeReady && <DashboardRealtimeBridge />}
+
+      {pendingReview && (
+        <ReviewModal
+          pendingReview={pendingReview}
+          onSuccess={() => {
+            dismissPendingReview();
+            fetchDashboardData();
+          }}
+          onClose={() => dismissPendingReview()}
+        />
+      )}
     </div>
   );
 }

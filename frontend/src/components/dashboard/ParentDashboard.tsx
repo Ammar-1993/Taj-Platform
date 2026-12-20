@@ -77,18 +77,18 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
 
   if (loading) {
     return (
-      <div className="flex flex-col lg:flex-row gap-5 xl:gap-6 items-stretch">
-        {/* Sidebar: Wallet Skeleton */}
+      <div className="flex flex-col lg:flex-row gap-4 xl:gap-6 items-stretch">
+        {/* Sidebar: Wallet Skeleton — exact width parity with loaded state */}
         <div
           className={cn(
             "w-full lg:shrink-0 space-y-6 transition-all duration-300 ease-in-out",
             isCollapsed
-              ? "lg:w-[330px] xl:w-[360px] 2xl:w-[400px]"
-              : "lg:w-[280px] xl:w-[310px] 2xl:w-[340px]"
+              ? "lg:w-[280px] xl:w-[340px] 2xl:w-[380px]"
+              : "lg:w-[240px] xl:w-[285px] 2xl:w-[320px]"
           )}
         >
-          <div className="space-y-6 lg:sticky lg:top-24">
-            <div className="animate-pulse bg-white/60 backdrop-blur-xl border border-white/80 p-5 sm:p-6 rounded-[2rem] shadow-sm space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-6 lg:space-y-6 lg:gap-0 lg:sticky lg:top-24">
+            <div className="animate-pulse bg-white/60 backdrop-blur-xl border border-white/80 p-5 sm:p-6 rounded-[2rem] shadow-sm space-y-5 min-h-[380px]">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 bg-slate-200 rounded-2xl"></div>
                 <div className="h-4 bg-slate-200 rounded w-1/2"></div>
@@ -98,30 +98,32 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
               <div className="h-16 bg-slate-100 rounded-2xl w-full"></div>
               <div className="space-y-2 pt-3">
                 <div className="h-3 bg-slate-200 rounded w-1/3"></div>
-                <div className="h-10 bg-slate-100 rounded-xl w-full"></div>
-                <div className="h-10 bg-slate-100 rounded-xl w-full"></div>
+                <div className="h-12 bg-slate-100 rounded-2xl w-full"></div>
+                <div className="h-12 bg-slate-100 rounded-2xl w-full"></div>
               </div>
             </div>
-            <div className="animate-pulse h-48 bg-white/50 backdrop-blur-xl border border-white/80 rounded-[2rem]"></div>
-            <div className="animate-pulse h-36 bg-white/50 backdrop-blur-xl border border-white/80 rounded-[2rem]"></div>
+            <div className="space-y-6">
+              <div className="animate-pulse min-h-[268px] bg-white/50 backdrop-blur-xl border border-white/80 rounded-[2rem]"></div>
+              <div className="animate-pulse min-h-[196px] bg-white/50 backdrop-blur-xl border border-white/80 rounded-[2rem]"></div>
+            </div>
           </div>
         </div>
 
         {/* Main Content Skeleton */}
-        <div className="flex-1 min-w-0 space-y-6">
+        <div className="flex-1 min-w-0">
           <Card
             variant="glass"
-            className="p-5 sm:p-6 animate-pulse rounded-[2rem] border border-white/80"
+            className="min-h-[540px] p-4 sm:p-5 lg:p-4 xl:p-6 animate-pulse rounded-[2rem] border border-white/80"
           >
-            <div className="flex justify-between items-center mb-6">
+            <div className="flex justify-between items-center min-h-[40px] mb-5 sm:mb-6">
               <div className="h-6 bg-slate-200 rounded-xl w-1/3"></div>
               <div className="h-6 bg-slate-200 rounded-full w-20"></div>
             </div>
             <div className="space-y-3">
-              {[1, 2, 3, 4].map((i) => (
+              {[1, 2, 3, 4, 5].map((i) => (
                 <div
                   key={i}
-                  className="bg-slate-50/80 p-4 rounded-2xl border border-slate-100 flex justify-between items-center"
+                  className="bg-slate-50/80 p-4 rounded-2xl border border-slate-100 flex justify-between items-center h-14"
                 >
                   <div className="space-y-2">
                     <div className="h-4 bg-slate-200 rounded w-32"></div>
@@ -155,7 +157,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
       >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-6 lg:space-y-6 lg:gap-0 lg:sticky lg:top-24">
           {/* 💰 Parent Wallet Card — Ultra-Premium Glassmorphism */}
-          <div className="animate-fade-up-1 group relative overflow-hidden rounded-[2rem] border border-white/80 dark:border-white/20 bg-white/40 backdrop-blur-2xl shadow-[0_20px_50px_rgba(79,70,229,0.12)] transition-all duration-500 hover:shadow-[0_30px_60px_rgba(79,70,229,0.22)] hover:-translate-y-1">
+          <div className="group relative overflow-hidden rounded-[2rem] border border-white/80 dark:border-white/20 bg-white/40 backdrop-blur-2xl shadow-[0_20px_50px_rgba(79,70,229,0.12)] transition-all duration-500 hover:shadow-[0_30px_60px_rgba(79,70,229,0.22)] hover:-translate-y-1">
             {/* Background Blobs for Ambient Glass Effect */}
             <div className="absolute inset-0 bg-gradient-to-br from-indigo-50/90 via-purple-50/40 to-white/30 -z-10 pointer-events-none"></div>
             <div className="absolute -top-12 -right-12 w-52 h-52 rounded-full bg-brand-400 opacity-20 blur-[75px] group-hover:opacity-40 transition-opacity duration-700 pointer-events-none"></div>

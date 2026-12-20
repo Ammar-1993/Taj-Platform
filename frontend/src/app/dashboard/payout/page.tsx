@@ -111,7 +111,7 @@ export default function PayoutPage() {
                     <div className="lg:col-span-1 space-y-6">
                         
                         {/* 💰 Withdrawable Balance Card — Premium Glassmorphism */}
-                        <div className="group animate-fade-in-up-delay relative overflow-hidden rounded-taj-xl shadow-glass transition-all duration-300 hover:shadow-lg">
+                        <div className="group relative overflow-hidden rounded-taj-xl shadow-glass transition-all duration-300 hover:shadow-lg">
                             {/* Background Blobs for Glass Effect */}
                             <div className="absolute inset-0 bg-gradient-to-br from-indigo-50 to-indigo-100/50 -z-10"></div>
                             <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-brand-400 opacity-20 blur-3xl group-hover:opacity-30 transition-opacity duration-500"></div>
@@ -143,7 +143,7 @@ export default function PayoutPage() {
                         </div>
 
                         {/* نموذج الطلب */}
-                        <Card className="bg-white/60 backdrop-blur-lg rounded-taj-xl border-white/60 shadow-sm animate-fade-in-up-delay-2 p-8">
+                        <Card className="bg-white/60 backdrop-blur-lg rounded-taj-xl border-white/60 shadow-sm p-8">
                             <h3 className="font-bold text-lg text-slate-800 mb-6 flex items-center gap-3">
                                 <span className="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center shadow-sm">
                                     <SendHorizonal className="w-5 h-5" />
@@ -231,7 +231,7 @@ export default function PayoutPage() {
                     </div>
 
                     {/* سجل طلبات السحب المحدث (Card Collection) */}
-                    <Card className="lg:col-span-2 bg-white/60 backdrop-blur-lg rounded-taj-xl border-white/60 shadow-sm h-fit animate-fade-in-up-delay-3 p-8 md:p-10">
+                    <Card className="lg:col-span-2 bg-white/60 backdrop-blur-lg rounded-taj-xl border-white/60 shadow-sm h-fit p-8 md:p-10">
                         <h3 className="font-bold text-xl text-slate-800 mb-8 flex items-center gap-3">
                              <span className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center shadow-sm">
                                     <TrendingUp className="w-5 h-5" />

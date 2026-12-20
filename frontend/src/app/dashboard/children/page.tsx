@@ -147,7 +147,7 @@ export default function ChildrenManagementPage() {
 
                 {/* فورم الإضافة المحدث */}
                 {showForm && (
-                    <Card className="bg-white/90 backdrop-blur-md rounded-[2.5rem] border-white/50 animate-fade-in-up-delay p-8 md:p-10">
+                    <Card className="bg-white/90 backdrop-blur-md rounded-[2.5rem] border-white/50 p-8 md:p-10">
                         <h3 className="font-bold text-xl text-indigo-900 mb-8 flex items-center gap-3">
                             <span className="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center shadow-inner">
                                 <GraduationCap className="w-5 h-5" />
@@ -212,8 +212,8 @@ export default function ChildrenManagementPage() {
                             />
                         </div>
                     ) : (
-                        children.map((child: User, idx: number) => (
-                            <div key={child.id} className="group relative bg-white/80 backdrop-blur-md p-8 rounded-[2.5rem] shadow-xl border border-white/50 hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 animate-fade-in-up" style={{ animationDelay: `${idx * 150}ms` }}>
+                        children.map((child: User) => (
+                            <div key={child.id} className="group relative bg-white/80 backdrop-blur-md p-8 rounded-[2.5rem] shadow-xl border border-white/50 hover:shadow-2xl hover:-translate-y-2 transition-all duration-300">
                                 {/* Decorative background blurs inside card */}
                                 <div className="absolute top-0 right-0 w-24 h-24 bg-indigo-500/5 rounded-full -mr-10 -mt-10 blur-2xl group-hover:bg-indigo-500/10 transition-colors"></div>
 

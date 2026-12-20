@@ -1,10 +1,21 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, {
+    createContext,
+    useContext,
+    useState,
+    useEffect,
+    useLayoutEffect,
+    useCallback,
+    useMemo,
+} from 'react';
 import { authService } from '@/services/api';
-import { tokenStorage } from '@/lib/tokenStorage';
+import { tokenStorage, sanitizeUserSnapshot } from '@/lib/tokenStorage';
 import { disconnectEcho } from '@/lib/echo';
-import { User } from '@/types'; // تأكد من أن واجهة User مُعرفة في هذا المسار
+import { User } from '@/types';
+
+const useIsomorphicLayoutEffect =
+    typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 interface AuthContextType {
     user: User | null;
@@ -18,41 +29,82 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-    const [user, setUser] = useState<User | null>(null);
+    const [user, setUserState] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
 
+    // ترطيب فوري للقطة المستخدم غير الحساسة قبل أول رسم للمتصفح (Zero Hydration Mismatch + Parallel Data Fetching)
+    useIsomorphicLayoutEffect(() => {
+        const token = tokenStorage.getToken();
+        if (!token) {
+            tokenStorage.clearCachedUser?.();
+            setLoading(false);
+            return;
+        }
+
+        const cachedUser = tokenStorage.getCachedUser?.() ?? null;
+        if (cachedUser) {
+            setUserState(cachedUser);
+            setLoading(false);
+        }
+    }, []);
+
     useEffect(() => {
+        let isMounted = true;
+
         const fetchUser = async () => {
             const token = tokenStorage.getToken();
-            
+
             // إذا لم يكن هناك توكن، أوقف التحميل فوراً ووفر استهلاك السيرفر
             if (!token) {
-                setLoading(false);
+                tokenStorage.clearCachedUser?.();
+                if (isMounted) setLoading(false);
                 return;
             }
 
             try {
-                // استخدام مسارات API v1 الموحدة
+                // إعادة التحقق الخلفي دائماً من صلاحية الجلسة عبر API v1
                 const response = await authService.getMe();
+                if (!isMounted) return;
+
                 if (response.data?.roles?.some((r) => r.name === 'admin')) {
                     tokenStorage.clearToken();
                     disconnectEcho();
-                    setUser(null);
+                    setUserState(null);
                     return;
                 }
-                setUser(response.data);
+
+                tokenStorage.setCachedUser?.(response.data);
+                setUserState((prev) => {
+                    if (
+                        prev &&
+                        JSON.stringify(sanitizeUserSnapshot(prev)) ===
+                            JSON.stringify(sanitizeUserSnapshot(response.data))
+                    ) {
+                        return prev;
+                    }
+                    return response.data;
+                });
             } catch (error) {
                 console.warn("انتهت صلاحية الجلسة أو التوكن غير صالح", error);
                 tokenStorage.clearToken();
                 disconnectEcho();
-                setUser(null);
+                if (isMounted) setUserState(null);
             } finally {
                 // ضمان إيقاف التحميل سواء نجح الطلب أو فشل
-                setLoading(false);
+                if (isMounted) setLoading(false);
             }
         };
 
         fetchUser();
+
+        return () => {
+            isMounted = false;
+        };
+    }, []);
+
+    const setUser = useCallback((nextUser: User) => {
+        tokenStorage.setCachedUser?.(nextUser);
+        setUserState(nextUser);
     }, []);
 
     const login = useCallback((token: string, userData: User) => {
@@ -60,14 +112,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         if (userData?.roles?.some((r) => r.name === 'admin')) {
             tokenStorage.clearToken();
             disconnectEcho();
-            setUser(null);
+            setUserState(null);
             return;
         }
 
-        // تحصين الكوكي (Security Hardening)
+        // تحصين الكوكي وحفظ لقطة الواجهة الفورية (Security Hardening + Instant Shell Hydration)
         tokenStorage.setToken(token);
-        
-        setUser(userData);
+        tokenStorage.setCachedUser?.(userData);
+
+        setUserState(userData);
+        setLoading(false);
     }, []);
 
     const logout = useCallback(async () => {
@@ -77,12 +131,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         } catch (e) {
             console.warn("فشل تسجيل الخروج من الخادم، سيتم مسح الجلسة محلياً", e);
         } finally {
-            // التنظيف المحلي في كل الأحوال
+            // التنظيف المحلي الذري للتوكن واللقطة المخبأة في كل الأحوال
             tokenStorage.clearToken();
             disconnectEcho();
             
             // إعادة توجيه المستخدم وتفريغ الذاكرة (Full Reload)
-            // ملاحظة: لا نقوم باستدعاء setUser(null) هنا لتجنب تضارب التوجيه (InvalidStateError)
+            // ملاحظة: لا نقوم باستدعاء setUserState(null) هنا لتجنب تضارب التوجيه (InvalidStateError)
             // بين AuthGuard (الذي يستخدم router.replace) و window.location.
             window.location.href = '/login';
         }
@@ -90,7 +144,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     const contextValue = useMemo(
         () => ({ user, loading, login, logout, setUser }),
-        [user, loading, login, logout]
+        [user, loading, login, logout, setUser]
     );
 
     return (
