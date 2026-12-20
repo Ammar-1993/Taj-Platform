@@ -15,6 +15,7 @@ export default function DecorativeBackground({
 }: DecorativeBackgroundProps) {
   return (
     <div
+      aria-hidden="true"
       className="absolute inset-0 w-full h-full overflow-hidden -z-10 pointer-events-none select-none"
       style={{ opacity }}
     >
@@ -32,10 +33,9 @@ export default function DecorativeBackground({
 
       {/* 2. Top-Right Ambient Mesh Blob */}
       <div
-        className="absolute -top-32 -right-32 w-[550px] h-[550px] rounded-full blur-[100px] opacity-70 animate-pulse"
+        className="absolute -top-32 -right-32 w-[550px] h-[550px] rounded-full blur-[100px] opacity-70"
         style={{
           background: `radial-gradient(circle, ${topLeftColor} 0%, rgba(99, 102, 241, 0.2) 50%, transparent 70%)`,
-          animationDuration: "8s",
         }}
       />
 

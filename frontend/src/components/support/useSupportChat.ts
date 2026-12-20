@@ -310,6 +310,18 @@ export function useSupportChat() {
       }
     };
 
+    if (typeof window !== "undefined" && window.__tajPendingSupportOpen) {
+      const pending = window.__tajPendingSupportOpen;
+      delete window.__tajPendingSupportOpen;
+      setIsOpen(true);
+      if (pending.initialQuestion) {
+        const question = pending.initialQuestion;
+        setTimeout(() => {
+          void handleSendMessage(question);
+        }, 0);
+      }
+    }
+
     window.addEventListener("open-taj-support-chat", handleOpen);
     return () => window.removeEventListener("open-taj-support-chat", handleOpen);
   }, [handleSendMessage]);
