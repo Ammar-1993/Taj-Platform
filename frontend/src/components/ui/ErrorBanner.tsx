@@ -31,11 +31,12 @@ export default function ErrorBanner({ message, onDismiss }: ErrorBannerProps) {
       <span className="flex-1 leading-snug">{message}</span>
       {onDismiss && (
         <button
+          type="button"
           onClick={onDismiss}
           aria-label="إغلاق رسالة الخطأ"
-          className="text-red-400 hover:text-red-600 transition-colors flex-shrink-0"
+          className="text-red-600 hover:text-red-800 transition-colors flex-shrink-0"
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4" aria-hidden="true" />
         </button>
       )}
     </div>

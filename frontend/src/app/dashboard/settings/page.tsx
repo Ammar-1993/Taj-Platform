@@ -267,6 +267,7 @@ export default function SettingsPage() {
                 <input 
                   type="file" 
                   ref={avatarInputRef} 
+                  aria-label="رفع الصورة الشخصية"
                   className="hidden" 
                   accept="image/*" 
                   onChange={handleAvatarChange} 
@@ -276,7 +277,7 @@ export default function SettingsPage() {
                   <p className="text-sm font-bold text-slate-800">
                     الصورة الشخصية
                   </p>
-                  <p className="text-xs text-gray-500 mt-1 font-medium leading-relaxed">
+                  <p className="text-xs text-slate-600 mt-1 font-medium leading-relaxed">
                     انقر لتغيير صورتك. الصيغ المدعومة: JPG, PNG. الحد الأقصى 2 ميجابايت.
                   </p>
                   {avatarFile && (
@@ -302,7 +303,7 @@ export default function SettingsPage() {
 
               {/* Email — Read-only */}
               <div>
-                <label className="block text-sm font-bold text-text-primary mb-1.5">
+                <label htmlFor="settings-email" className="block text-sm font-bold text-text-primary mb-1.5">
                   البريد الإلكتروني
                 </label>
                 <div className="relative group">
@@ -310,21 +311,22 @@ export default function SettingsPage() {
                     <Mail className="w-4 h-4" />
                   </div>
                   <input
+                    id="settings-email"
                     type="email"
                     value={user.email}
                     disabled
                     dir="ltr"
-                    className="flex w-full rounded-xl border-2 border-transparent bg-gray-50 px-4 py-2.5 text-sm font-bold text-gray-400 text-left pl-10 cursor-not-allowed opacity-70"
+                    className="flex w-full rounded-xl border-2 border-transparent bg-gray-50 px-4 py-2.5 text-sm font-bold text-slate-500 text-left pl-10 cursor-not-allowed opacity-70"
                   />
                 </div>
-                <p className="mt-1.5 text-[10px] text-green-600 font-bold text-left">
+                <p className="mt-1.5 text-[10px] text-green-700 font-bold text-left">
                   حساب موثق
                 </p>
               </div>
 
               {/* Phone — Read-only */}
               <div>
-                <label className="block text-sm font-bold text-text-primary mb-1.5">
+                <label htmlFor="settings-phone" className="block text-sm font-bold text-text-primary mb-1.5">
                   رقم الجوال
                 </label>
                 <div className="relative group">
@@ -332,18 +334,19 @@ export default function SettingsPage() {
                     <Phone className="w-4 h-4" />
                   </div>
                   <input
+                    id="settings-phone"
                     type="tel"
                     value={user.phone || "غير محدد"}
                     disabled
                     dir="ltr"
-                    className="flex w-full rounded-xl border-2 border-transparent bg-gray-50 px-4 py-2.5 text-sm font-bold text-gray-400 text-left pl-10 cursor-not-allowed opacity-70"
+                    className="flex w-full rounded-xl border-2 border-transparent bg-gray-50 px-4 py-2.5 text-sm font-bold text-slate-500 text-left pl-10 cursor-not-allowed opacity-70"
                   />
                 </div>
               </div>
 
               {/* Account Role — Read-only */}
               <div>
-                <label className="block text-sm font-bold text-text-primary mb-1.5">
+                <label htmlFor="settings-role" className="block text-sm font-bold text-text-primary mb-1.5">
                   نوع الحساب
                 </label>
                 <div className="relative group">
@@ -351,6 +354,7 @@ export default function SettingsPage() {
                     <Shield className="w-4 h-4" />
                   </div>
                   <input
+                    id="settings-role"
                     type="text"
                     value={
                       user.roles?.map(r => 
@@ -360,14 +364,14 @@ export default function SettingsPage() {
                       ).join(' / ') || "عضو"
                     }
                     disabled
-                    className="flex w-full rounded-xl border-2 border-transparent bg-gray-50 px-4 py-2.5 text-sm font-bold text-indigo-600/70 text-left pl-10 cursor-not-allowed opacity-70"
+                    className="flex w-full rounded-xl border-2 border-transparent bg-gray-50 px-4 py-2.5 text-sm font-bold text-indigo-700 text-left pl-10 cursor-not-allowed opacity-70"
                   />
                 </div>
               </div>
 
               {/* Member ID — Read-only */}
               <div>
-                <label className="block text-sm font-bold text-text-primary mb-1.5">
+                <label htmlFor="settings-member-id" className="block text-sm font-bold text-text-primary mb-1.5">
                   رقم العضوية (ID)
                 </label>
                 <div className="relative group">
@@ -375,6 +379,7 @@ export default function SettingsPage() {
                     <Fingerprint className="w-4 h-4" />
                   </div>
                   <input
+                    id="settings-member-id"
                     type="text"
                     value={`TAJ-${user.id?.toString().padStart(6, '0')}`}
                     disabled

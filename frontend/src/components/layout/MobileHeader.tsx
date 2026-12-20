@@ -67,17 +67,20 @@ export default function MobileHeader() {
         
         {/* اليمين: زر القائمة الجانبية (البداية الطبيعية في RTL) */}
         <button 
+          type="button"
           onClick={() => setIsOpen(true)}
           className="p-2 -mr-2 text-text-secondary hover:bg-brand-50 hover:text-brand-600 rounded-taj-sm transition-colors"
-          aria-label="Open menu"
+          aria-label="فتح القائمة الجانبية"
+          aria-expanded={isOpen}
         >
-          <Menu className="w-6 h-6" />
+          <Menu className="w-6 h-6" aria-hidden="true" />
         </button>
       </header>
 
       {/* خلفية التعتيم (Overlay) */}
       {isOpen && (
         <div 
+          aria-hidden="true"
           className="md:hidden fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm animate-in fade-in duration-200"
           onClick={() => setIsOpen(false)}
         />
@@ -85,8 +88,11 @@ export default function MobileHeader() {
 
       {/* درج القائمة الجانبية (Slide-out Drawer) */}
       <div 
-        className={`md:hidden fixed inset-y-0 right-0 z-[70] w-72 bg-white shadow-2xl transform transition-transform duration-300 ease-in-out flex flex-col ${
-          isOpen ? "translate-x-0" : "translate-x-full"
+        aria-hidden={!isOpen}
+        className={`md:hidden fixed inset-y-0 right-0 z-[70] w-72 bg-white shadow-2xl transform transition-all duration-300 ease-in-out flex flex-col ${
+          isOpen
+            ? "translate-x-0 visible"
+            : "translate-x-full invisible pointer-events-none"
         }`}
       >
         <div className="p-6 border-b border-surface-subtle flex items-center justify-between">
@@ -97,15 +103,20 @@ export default function MobileHeader() {
             textClassName="text-lg text-brand-600"
           />
           <button 
+            type="button"
             onClick={() => setIsOpen(false)}
-            className="p-2 -ml-2 text-text-muted hover:bg-surface-subtle hover:text-text-primary rounded-taj-sm transition-colors"
-            aria-label="Close menu"
+            className="p-2 -ml-2 text-slate-600 hover:bg-surface-subtle hover:text-text-primary rounded-taj-sm transition-colors"
+            aria-label="إغلاق القائمة الجانبية"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
         
-        <nav className="flex-1 overflow-y-auto p-4 space-y-2" dir="rtl">
+        <nav
+          aria-label="القائمة الجانبية للجوال"
+          className="flex-1 overflow-y-auto p-4 space-y-2"
+          dir="rtl"
+        >
           {navLinks.map((link) => {
             const isActive = pathname === link.href;
             const Icon = link.icon;
@@ -113,13 +124,17 @@ export default function MobileHeader() {
               <Link 
                 key={link.href} 
                 href={link.href}
+                aria-current={isActive ? "page" : undefined}
                 className={`flex items-center gap-3 px-4 py-3.5 rounded-taj-md font-bold transition-all ${
                   isActive 
                     ? "bg-brand-50 text-brand-700 border-r-4 border-brand-600" 
-                    : "text-text-secondary hover:bg-surface-subtle hover:text-brand-600"
+                    : "text-slate-600 hover:bg-surface-subtle hover:text-brand-600"
                 }`}
               >
-                <Icon className={`w-5 h-5 ${isActive ? 'text-brand-600' : 'text-text-muted'}`} />
+                <Icon
+                  aria-hidden="true"
+                  className={`w-5 h-5 ${isActive ? "text-brand-600" : "text-slate-500"}`}
+                />
                 {link.name}
               </Link>
             );
@@ -128,13 +143,14 @@ export default function MobileHeader() {
         
         <div className="p-4 border-t border-surface-subtle">
           <button 
+            type="button"
             onClick={() => {
               setIsOpen(false);
               logout();
             }}
             className="flex items-center gap-3 px-4 py-3.5 w-full text-error-text hover:bg-error-bg rounded-taj-md font-bold transition-colors"
           >
-            <LogOut className="w-5 h-5" />
+            <LogOut className="w-5 h-5" aria-hidden="true" />
             تسجيل الخروج
           </button>
         </div>

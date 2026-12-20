@@ -45,10 +45,10 @@ export const WalletWidget: React.FC<WalletWidgetProps> = ({
                 <WalletCards className="w-5 h-5 sm:w-6 sm:h-6 text-indigo-600" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-slate-800 text-xs sm:text-sm font-black tracking-tight truncate">
+                <h2 className="text-slate-800 text-xs sm:text-sm font-black tracking-tight truncate">
                   رصيد المحفظة
-                </h3>
-                <span className="text-[10px] text-slate-400 font-bold block truncate">
+                </h2>
+                <span className="text-[10px] text-slate-600 font-bold block truncate">
                   {isTeacher
                     ? "محفظة أرباح المعلم"
                     : "المحفظة الإلكترونية للطالب"}
@@ -74,7 +74,7 @@ export const WalletWidget: React.FC<WalletWidgetProps> = ({
                   : "text-2xl sm:text-3xl xl:text-4xl"
               )}
             />
-            <p className="text-[11px] text-slate-400 font-medium mt-1">
+            <p className="text-[11px] text-slate-600 font-medium mt-1">
               {isTeacher
                 ? "الرصيد المتاح لطلب السحب الفوري"
                 : "الرصيد المتاح لحجز الحصص الجديدة"}

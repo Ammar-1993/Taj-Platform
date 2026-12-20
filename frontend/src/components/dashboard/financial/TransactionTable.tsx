@@ -1,7 +1,7 @@
 "use client";
 
 import { WalletTransaction, PaginatedResponse } from "@/types";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/Card";
+import { Card, CardHeader, CardContent } from "@/components/ui/Card";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { formatDate } from "@/lib/formatters";
 import { PaginationControls } from "@/components/ui/PaginationControls";
@@ -39,10 +39,10 @@ export function TransactionTable({
   return (
     <Card className="shadow-sm border-slate-200 overflow-hidden rounded-xl h-full flex flex-col">
       <CardHeader className="border-b border-slate-50 bg-slate-50/50 p-4 md:p-6">
-        <CardTitle className="text-lg font-bold text-slate-800 flex items-center gap-2">
-          <History className="w-5 h-5 text-indigo-500" />
+        <h2 className="text-lg font-bold text-slate-800 leading-none tracking-tight flex items-center gap-2">
+          <History className="w-5 h-5 text-indigo-600" aria-hidden="true" />
           سجل العمليات المالية
-        </CardTitle>
+        </h2>
       </CardHeader>
       <CardContent className="p-0 flex-1 overflow-hidden flex flex-col">
         
@@ -89,10 +89,10 @@ export function TransactionTable({
                     </div>
                     <div className="flex items-center gap-2 mt-1">
                       <StatusBadge status={displayType} />
-                      <span className="text-[10px] text-slate-400 font-medium">{formatDate(tx.created_at, "medium")}</span>
+                      <span className="text-[10px] text-slate-600 font-medium">{formatDate(tx.created_at, "medium")}</span>
                     </div>
                     {sub && (
-                      <p className="text-[9px] text-slate-300 font-mono mt-1 truncate">ID: {sub}</p>
+                      <p className="text-[9px] text-slate-500 font-mono mt-1 truncate">ID: {sub}</p>
                     )}
                   </div>
                 </div>
@@ -105,7 +105,7 @@ export function TransactionTable({
         <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-right border-collapse">
             <thead>
-              <tr className="bg-slate-50 text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
+              <tr className="bg-slate-50 text-slate-600 text-xs font-bold uppercase tracking-wider border-b border-slate-100">
                 <th className="px-6 py-4 text-right">التاريخ</th>
                 <th className="px-6 py-4 text-right">النوع</th>
                 <th className="px-6 py-4 text-right">الوصف</th>
@@ -144,7 +144,7 @@ export function TransactionTable({
                         <div className="flex flex-col justify-center min-w-0">
                           <span className="font-medium text-slate-800 text-sm line-clamp-1">{main}</span>
                           {sub && (
-                            <span className="text-[10px] text-slate-400 font-mono mt-0.5 truncate max-w-[200px]" title={sub}>
+                            <span className="text-[10px] text-slate-500 font-mono mt-0.5 truncate max-w-[200px]" title={sub}>
                               ID: {sub}
                             </span>
                           )}

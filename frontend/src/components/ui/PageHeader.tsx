@@ -69,8 +69,8 @@ export default function PageHeader({
             </div>
             {subtitle && (
               <p className={cn(
-                "text-xs sm:text-sm md:text-base font-medium opacity-90 leading-relaxed",
-                isIndigo ? "text-brand-100" : "text-text-secondary"
+                "text-xs sm:text-sm md:text-base font-medium leading-relaxed",
+                isIndigo ? "text-indigo-50" : "text-slate-600"
               )}>
                 {subtitle}
               </p>

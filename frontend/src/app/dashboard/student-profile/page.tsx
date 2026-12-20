@@ -12,9 +12,13 @@ export default function StudentProfilePage() {
     }, [router]);
 
     return (
-        <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-gray-50">
-            <Loader2 className="w-12 h-12 text-indigo-600 animate-spin" />
-            <p className="font-bold text-gray-500">جاري تحويلك إلى إعدادات الحساب...</p>
+        <div
+            role="status"
+            aria-live="polite"
+            className="min-h-screen flex flex-col items-center justify-center gap-4 bg-gray-50"
+        >
+            <Loader2 className="w-12 h-12 text-indigo-600 animate-spin" aria-hidden="true" />
+            <p className="font-bold text-slate-600">جاري تحويلك إلى إعدادات الحساب...</p>
         </div>
     );
 }

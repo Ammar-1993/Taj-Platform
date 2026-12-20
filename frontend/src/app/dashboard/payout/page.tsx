@@ -122,9 +122,9 @@ export default function PayoutPage() {
                                     <div className="w-8 h-8 rounded-lg bg-white/60 flex items-center justify-center shadow-sm">
                                         <CircleDollarSign className="w-5 h-5 text-indigo-600" />
                                     </div>
-                                     <h3 className="text-slate-800 text-xs sm:text-sm font-black tracking-tight">
+                                     <h2 className="text-slate-800 text-xs sm:text-sm font-black tracking-tight">
                                         الرصيد القابل للسحب
-                                    </h3>
+                                    </h2>
                                 </div>
                                 
                                 <CurrencyDisplay 
@@ -135,7 +135,7 @@ export default function PayoutPage() {
 
                                 <div className="mt-8 flex items-center gap-3 bg-white/50 p-3 rounded-2xl border border-white/60 shadow-inner">
                                     <div className="w-1.5 h-1.5 rounded-full bg-indigo-600 animate-pulse"></div>
-                                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest leading-none">
+                                    <p className="text-[10px] font-bold text-slate-600 uppercase tracking-widest leading-none">
                                         الحد الأدنى للسحب 50 ريال
                                     </p>
                                 </div>
@@ -144,19 +144,20 @@ export default function PayoutPage() {
 
                         {/* نموذج الطلب */}
                         <Card className="bg-white/60 backdrop-blur-lg rounded-taj-xl border-white/60 shadow-sm p-8">
-                            <h3 className="font-bold text-lg text-slate-800 mb-6 flex items-center gap-3">
+                            <h2 className="font-bold text-lg text-slate-800 mb-6 flex items-center gap-3">
                                 <span className="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center shadow-sm">
                                     <SendHorizonal className="w-5 h-5" />
                                 </span>
                                 تقديم طلب جديد
-                            </h3>
+                            </h2>
                             
 
 
                             <form onSubmit={handlePayoutSubmit} className="space-y-6" noValidate>
                                 <div>
-                                    <label className="block text-xs font-black text-slate-500 uppercase tracking-wider mb-2 mr-1">المبلغ المراد سحبه (ر.س):</label>
+                                    <label htmlFor="payout-amount" className="block text-xs font-black text-slate-600 uppercase tracking-wider mb-2 mr-1">المبلغ المراد سحبه (ر.س):</label>
                                     <Input 
+                                        id="payout-amount"
                                         type="number" 
                                         min="50"
                                         step="0.01"
@@ -169,8 +170,9 @@ export default function PayoutPage() {
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-black text-slate-500 uppercase tracking-wider mb-2 mr-1">اسم البنك:</label>
+                                    <label htmlFor="payout-bank" className="block text-xs font-black text-slate-600 uppercase tracking-wider mb-2 mr-1">اسم البنك:</label>
                                     <Select
+                                        id="payout-bank"
                                         required
                                         value={bankName}
                                         onChange={(e) => setBankName(e.target.value)}
@@ -186,8 +188,9 @@ export default function PayoutPage() {
                                     </Select>
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-black text-slate-500 uppercase tracking-wider mb-2 mr-1">رقم الآيبان (IBAN):</label>
+                                    <label htmlFor="payout-iban" className="block text-xs font-black text-slate-600 uppercase tracking-wider mb-2 mr-1">رقم الآيبان (IBAN):</label>
                                     <Input 
+                                        id="payout-iban"
                                         type="text" 
                                         required 
                                         value={iban} 
@@ -232,12 +235,12 @@ export default function PayoutPage() {
 
                     {/* سجل طلبات السحب المحدث (Card Collection) */}
                     <Card className="lg:col-span-2 bg-white/60 backdrop-blur-lg rounded-taj-xl border-white/60 shadow-sm h-fit p-8 md:p-10">
-                        <h3 className="font-bold text-xl text-slate-800 mb-8 flex items-center gap-3">
+                        <h2 className="font-bold text-xl text-slate-800 mb-8 flex items-center gap-3">
                              <span className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center shadow-sm">
                                     <TrendingUp className="w-5 h-5" />
                              </span>
                              سجل المعاملات المالية
-                        </h3>
+                        </h2>
                         
                         {payouts.length === 0 ? (
                             <EmptyState
@@ -257,10 +260,10 @@ export default function PayoutPage() {
                                                 </div>
                                                 <div className="space-y-2">
                                                     <div className="flex items-center gap-3">
-                                                        <h4 className="font-bold text-slate-800 text-lg group-hover:text-indigo-600 transition-colors">طلب سحب #{payout.id}</h4>
-                                                        <span className="text-[9px] bg-indigo-50 text-indigo-600 px-3 py-1 rounded-full font-black uppercase tracking-widest shadow-sm">Transaction</span>
+                                                        <h3 className="font-bold text-slate-800 text-lg group-hover:text-indigo-600 transition-colors">طلب سحب #{payout.id}</h3>
+                                                        <span className="text-[9px] bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full font-black uppercase tracking-widest shadow-sm">Transaction</span>
                                                     </div>
-                                                    <div className="flex items-center gap-4 text-[10px] font-black text-slate-400 uppercase tracking-wider">
+                                                    <div className="flex items-center gap-4 text-[10px] font-black text-slate-600 uppercase tracking-wider">
                                                         <span className="flex items-center gap-1.5"><Calendar className="w-3.5 h-3.5" /> {formatDate(payout.created_at, "medium")}</span>
                                                         <span className="flex items-center gap-1.5"><Building className="w-3.5 h-3.5" /> {payout.bank_name}</span>
                                                     </div>

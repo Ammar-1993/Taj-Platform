@@ -118,9 +118,9 @@ export default function TopUpPage() {
                                         <div className="w-8 h-8 rounded-lg bg-white/60 flex items-center justify-center shadow-sm">
                                             <Wallet className="w-5 h-5 text-indigo-600" />
                                         </div>
-                                         <h3 className="text-slate-800 text-xs sm:text-sm font-black tracking-tight">
+                                         <h2 className="text-slate-800 text-xs sm:text-sm font-black tracking-tight">
                                             الرصيد الحالي في المحفظة
-                                        </h3>
+                                        </h2>
                                     </div>
                                     
                                     <CurrencyDisplay 
@@ -131,7 +131,7 @@ export default function TopUpPage() {
 
                                     <div className="mt-8 flex items-center gap-3 bg-white/50 p-3 rounded-2xl border border-white/60 shadow-inner">
                                         <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
-                                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest leading-none">
+                                        <p className="text-[10px] font-bold text-slate-600 uppercase tracking-widest leading-none">
                                             جاهز للاستخدام الفوري في الحجوزات
                                         </p>
                                     </div>
@@ -145,8 +145,8 @@ export default function TopUpPage() {
                                         <ShieldCheck className="w-5 h-5" />
                                     </div>
                                     <div>
-                                        <h4 className="font-bold text-slate-800 text-sm">دفع إلكتروني آمن وموثق</h4>
-                                        <p className="text-xs text-slate-500">بوابة دفع معتمدة من البنك المركزي</p>
+                                        <h2 className="font-bold text-slate-800 text-sm">دفع إلكتروني آمن وموثق</h2>
+                                        <p className="text-xs text-slate-600">بوابة دفع معتمدة من البنك المركزي</p>
                                     </div>
                                 </div>
 
@@ -173,11 +173,11 @@ export default function TopUpPage() {
                                 <CardContent className="p-0 space-y-8">
                                     {/* باقات الشحن السريع */}
                                     <div>
-                                        <label className="block text-gray-900 font-bold mb-4 flex items-center gap-2">
+                                        <p id="topup-presets-label" className="text-gray-900 font-bold mb-4 flex items-center gap-2">
                                             <span>اختر باقة الشحن السريع:</span>
                                             <span className="text-xs bg-brand-50 text-brand-700 px-2.5 py-0.5 rounded-full font-bold">باقات موصى بها</span>
-                                        </label>
-                                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                                        </p>
+                                        <div role="group" aria-labelledby="topup-presets-label" className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                                             {[50, 100, 200, 500].map((val) => {
                                                 const icons: Record<number, React.ReactNode> = {
                                                     50: <Leaf className="w-7 h-7" />,
@@ -190,12 +190,13 @@ export default function TopUpPage() {
                                                     <button
                                                         key={val}
                                                         type="button"
+                                                        aria-pressed={isActive}
                                                         onClick={() => handleSelectPreset(val)}
                                                         className={cn(
                                                             "relative group flex flex-col items-center gap-3 p-5 rounded-taj-xl font-bold border-2 transition-all duration-300 hover:-translate-y-1 active:scale-95 select-none",
                                                             isActive
                                                                 ? "border-brand-600 bg-brand-50/70 text-brand-700 shadow-md shadow-brand-600/10 ring-2 ring-brand-500/20"
-                                                                : "border-slate-100 bg-slate-50/70 text-slate-500 hover:border-brand-200 hover:bg-white"
+                                                                : "border-slate-100 bg-slate-50/70 text-slate-600 hover:border-brand-200 hover:bg-white"
                                                         )}
                                                     >
                                                         <span className={cn(
@@ -218,10 +219,11 @@ export default function TopUpPage() {
 
                                     {/* إدخال مبلغ مخصص */}
                                     <div className="pt-2">
-                                        <label className="block text-xs font-black text-slate-500 uppercase tracking-wider mb-2 mr-1">
+                                        <label htmlFor="topup-custom-amount" className="block text-xs font-black text-slate-600 uppercase tracking-wider mb-2 mr-1">
                                             أو أدخل مبلغاً آخر (ر.س):
                                         </label>
                                         <Input
+                                            id="topup-custom-amount"
                                             type="number"
                                             min="10"
                                             step="1"
@@ -230,7 +232,7 @@ export default function TopUpPage() {
                                             placeholder="أدخل المبلغ (مثال: 150)"
                                             className="bg-white/60 border-slate-200 focus:bg-white transition-all rounded-xl h-12 text-base font-bold"
                                         />
-                                        <p className="text-[11px] text-slate-400 mt-1.5 mr-1 font-medium">الحد الأدنى للشحن هو 10 ر.س</p>
+                                        <p className="text-[11px] text-slate-600 mt-1.5 mr-1 font-medium">الحد الأدنى للشحن هو 10 ر.س</p>
                                     </div>
 
                                     {/* زر الدفع */}
@@ -253,7 +255,7 @@ export default function TopUpPage() {
                                             )}
                                         </Button>
 
-                                        <p className="text-center text-xs text-slate-400 font-medium">
+                                        <p className="text-center text-xs text-slate-600 font-medium">
                                             سيتم تحويلك بشكل آمن إلى بوابة الدفع الإلكتروني (ميسر) لإتمام العملية
                                         </p>
                                     </div>
