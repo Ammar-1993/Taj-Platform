@@ -34,6 +34,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             try {
                 // استخدام مسارات API v1 الموحدة
                 const response = await authService.getMe();
+                if (response.data?.roles?.some((r) => r.name === 'admin')) {
+                    tokenStorage.clearToken();
+                    disconnectEcho();
+                    setUser(null);
+                    return;
+                }
                 setUser(response.data);
             } catch (error) {
                 console.warn("انتهت صلاحية الجلسة أو التوكن غير صالح", error);
@@ -50,6 +56,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }, []);
 
     const login = useCallback((token: string, userData: User) => {
+        // عزل بوابات المصادقة: رفض تثبيت جلسة المتصفح العامة لأي حساب يحمل صلاحية الإدارة
+        if (userData?.roles?.some((r) => r.name === 'admin')) {
+            tokenStorage.clearToken();
+            disconnectEcho();
+            setUser(null);
+            return;
+        }
+
         // تحصين الكوكي (Security Hardening)
         tokenStorage.setToken(token);
         

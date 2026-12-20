@@ -11,8 +11,21 @@ import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
 import { authService } from "@/services/api";
+import { tokenStorage } from "@/lib/tokenStorage";
 import { validateEmailField, validateLoginPasswordField } from "@/lib/validators";
 import { getSafeRedirectPath } from "@/lib/redirect";
+
+const ADMIN_PORTAL_BLOCKED_MESSAGE =
+  "لا يُسمح بتسجيل دخول حسابات الإدارة عبر هذه البوابة. يرجى استخدام بوابة الإدارة المخصصة.";
+
+interface LoginApiErrorShape {
+  response?: {
+    status?: number;
+    data?: {
+      message?: string;
+    };
+  };
+}
 
 function LoginFormContent() {
   const [email, setEmail] = useState("");
@@ -54,10 +67,26 @@ function LoginFormContent() {
       const response = await authService.login({ email, password });
       const { token, user } = response.data;
 
-      await login(token, user);
+      if (user?.roles?.some((r) => r.name === "admin")) {
+        tokenStorage.clearToken();
+        setError(ADMIN_PORTAL_BLOCKED_MESSAGE);
+        return;
+      }
+
+      login(token, user);
       router.push(getSafeRedirectPath(searchParams.get("redirect")));
-    } catch {
-      setError("بيانات الدخول غير صحيحة، يرجى المحاولة مرة أخرى.");
+    } catch (err: unknown) {
+      const apiErr = err as LoginApiErrorShape;
+      const status = apiErr?.response?.status;
+      const serverMessage = apiErr?.response?.data?.message;
+
+      if (status === 403 && typeof serverMessage === "string" && serverMessage.trim()) {
+        setError(serverMessage);
+      } else if (status === 429) {
+        setError("تم تجاوز عدد المحاولات المسموح بها، يرجى الانتظار دقيقة والمحاولة مجدداً.");
+      } else {
+        setError("بيانات الدخول غير صحيحة، يرجى المحاولة مرة أخرى.");
+      }
     } finally {
       setIsLoading(false);
     }

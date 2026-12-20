@@ -182,4 +182,77 @@ class SecurityHardeningTest extends TestCase
         $this->assertNull($profile->getNationalIdUrl());
         $this->assertNull($profile->getDegreeUrl());
     }
+
+    #[Test]
+    public function admin_cannot_login_via_public_api_endpoint_and_existing_tokens_are_revoked(): void
+    {
+        $admin = User::factory()->create([
+            'email' => 'admin_portal_check@taj-edu.test',
+            'password' => Hash::make('AdminSecret123!'),
+            'is_active' => true,
+            'last_login_at' => null,
+        ]);
+        $admin->assignRole('admin');
+        $admin->createToken('stray_token');
+
+        $this->assertCount(1, $admin->tokens);
+
+        $response = $this->postJson('/api/v1/auth/login', [
+            'email' => 'admin_portal_check@taj-edu.test',
+            'password' => 'AdminSecret123!',
+        ]);
+
+        $response->assertStatus(403)
+            ->assertJson([
+                'status' => 'error',
+                'message' => 'لا يُسمح بتسجيل دخول حسابات الإدارة عبر هذه البوابة. يرجى استخدام بوابة الإدارة المخصصة.',
+            ]);
+
+        $admin->refresh();
+        $this->assertNull($admin->last_login_at);
+        $this->assertCount(0, $admin->tokens);
+    }
+
+    #[Test]
+    public function admin_login_with_wrong_password_returns_generic_401_preventing_account_enumeration(): void
+    {
+        $admin = User::factory()->create([
+            'email' => 'admin_enum_check@taj-edu.test',
+            'password' => Hash::make('AdminSecret123!'),
+            'is_active' => true,
+        ]);
+        $admin->assignRole('admin');
+
+        $response = $this->postJson('/api/v1/auth/login', [
+            'email' => 'admin_enum_check@taj-edu.test',
+            'password' => 'WrongPassword123!',
+        ]);
+
+        $response->assertStatus(401)
+            ->assertJson([
+                'status' => 'error',
+                'message' => 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+            ]);
+    }
+
+    #[Test]
+    public function admin_with_preexisting_sanctum_token_cannot_access_protected_portal_endpoints(): void
+    {
+        $admin = User::factory()->create(['is_active' => true]);
+        $admin->assignRole('admin');
+        $token = $admin->createToken('legacy_admin_token');
+
+        $response = $this->withHeader('Authorization', 'Bearer '.$token->plainTextToken)
+            ->getJson('/api/v1/auth/me');
+
+        $response->assertStatus(403)
+            ->assertJson([
+                'status' => 'error',
+                'message' => 'لا يُسمح بتسجيل دخول حسابات الإدارة عبر هذه البوابة. يرجى استخدام بوابة الإدارة المخصصة.',
+            ]);
+
+        $this->assertDatabaseMissing('personal_access_tokens', [
+            'id' => $token->accessToken->id,
+        ]);
+    }
 }
