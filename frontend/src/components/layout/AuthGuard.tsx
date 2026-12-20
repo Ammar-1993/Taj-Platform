@@ -6,15 +6,16 @@ import { useAuth } from "@/context/AuthContext";
 
 interface AuthGuardProps {
   children: React.ReactNode;
+  fallback?: React.ReactNode;
 }
 
 /**
  * AuthGuard: يحمي أي مسار مُغلق (مثل /dashboard).
- * - إذا كان التحميل جاريًا، يعرض شاشة انتظار.
+ * - إذا كان التحميل جاريًا، يعرض هيكل التحميل الممرر (أو شاشة انتظار افتراضية).
  * - إذا انتهى التحميل ولا يوجد مستخدم، يعيد التوجيه لصفحة تسجيل الدخول.
  * - إذا كان المستخدم مسجلاً، يعرض المحتوى بشكل طبيعي.
  */
-export default function AuthGuard({ children }: AuthGuardProps) {
+export default function AuthGuard({ children, fallback }: AuthGuardProps) {
   const { user, loading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -30,6 +31,9 @@ export default function AuthGuard({ children }: AuthGuardProps) {
   }, [user, loading, router, pathname]);
 
   if (loading) {
+    if (fallback !== undefined) {
+      return <>{fallback}</>;
+    }
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">

@@ -116,7 +116,7 @@ export default function SupportPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-1 space-y-6">
-            <Card className="bg-white/90 backdrop-blur-md rounded-[2rem] border-white/50 animate-fade-in-up-delay p-8">
+            <Card className="bg-white/90 backdrop-blur-md rounded-[2rem] border-white/50 p-8">
               <h3 className="font-bold text-xl text-gray-900 mb-6 flex items-center gap-3">
                 <span className="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center shadow-inner">
                   <PenSquare className="w-5 h-5" />
@@ -182,7 +182,7 @@ export default function SupportPage() {
             </Card>
           </div>
 
-          <Card className="lg:col-span-2 bg-white/80 backdrop-blur-md rounded-[2rem] border-white/50 h-fit animate-fade-in-up-delay p-8">
+          <Card className="lg:col-span-2 bg-white/80 backdrop-blur-md rounded-[2rem] border-white/50 h-fit p-8">
             <h3 className="font-bold text-2xl text-gray-900 mb-8 flex items-center gap-3 underline underline-offset-8 decoration-indigo-100">
               <span className="w-10 h-10 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center shadow-inner">
                 <FolderOpen className="w-5 h-5" />

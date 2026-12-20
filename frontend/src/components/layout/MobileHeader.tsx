@@ -38,14 +38,19 @@ export default function MobileHeader() {
     <>
       {/* الشريط العلوي الثابت للموبايل - بتصميم RTL عصري */}
       <header className="md:hidden sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-100 px-4 py-3 flex items-center justify-between shadow-sm">
-        {/* اليسار: قائمة الملف الشخصي (معدلة لتجنب القطع) */}
-        <div className="flex items-center">
-          {user && (
+        {/* اليسار: قائمة الملف الشخصي بحيز ثابت (40×40) لمنع أي CLS أثناء الترطيب */}
+        <div className="flex items-center justify-center w-10 h-10 shrink-0">
+          {user ? (
             <ProfileDropdown 
               userName={user.name}
               imageUrl={user.avatar_url || null}
               settingsPath="/dashboard/settings"
               onLogout={logout}
+            />
+          ) : (
+            <div
+              className="w-10 h-10 rounded-full bg-slate-100 border border-slate-200/60"
+              aria-hidden="true"
             />
           )}
         </div>

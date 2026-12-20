@@ -108,7 +108,7 @@ export default function TopUpPage() {
                         {/* ── العمود الأول: بطاقة الرصيد ومعلومات الأمان ── */}
                         <div className="lg:col-span-1 space-y-6">
                             {/* بطاقة رصيد المحفظة الحالي بتصميم Glassmorphism فخم */}
-                            <div className="group animate-fade-in-up-delay relative overflow-hidden rounded-taj-xl shadow-glass transition-all duration-300 hover:shadow-lg">
+                            <div className="group relative overflow-hidden rounded-taj-xl shadow-glass transition-all duration-300 hover:shadow-lg">
                                 <div className="absolute inset-0 bg-gradient-to-br from-indigo-50 to-indigo-100/50 -z-10"></div>
                                 <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-brand-400 opacity-20 blur-3xl group-hover:opacity-30 transition-opacity duration-500"></div>
                                 <div className="absolute bottom-0 -left-10 w-32 h-32 rounded-full bg-purple-400 opacity-20 blur-2xl"></div>
@@ -169,7 +169,7 @@ export default function TopUpPage() {
 
                         {/* ── العمود الثاني: خيارات الشحن وتأكيد العملية ── */}
                         <div className="lg:col-span-2">
-                            <Card className="bg-white/90 backdrop-blur-md rounded-taj-xl border-white/50 shadow-sm p-6 md:p-8 animate-fade-in-up-delay">
+                            <Card className="bg-white/90 backdrop-blur-md rounded-taj-xl border-white/50 shadow-sm p-6 md:p-8">
                                 <CardContent className="p-0 space-y-8">
                                     {/* باقات الشحن السريع */}
                                     <div>

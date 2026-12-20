@@ -6,8 +6,16 @@ import { formatTime, formatDate } from "@/lib/formatters";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { Button } from "@/components/ui/Button";
 import { Video, XCircle, Coins, BookOpen, Rocket, MoreVertical, Sparkles } from "lucide-react";
+import dynamic from "next/dynamic";
 import { CurrencyDisplay } from "@/components/ui/CurrencyDisplay";
-import { SessionSummaryModal } from "@/components/dashboard/ai/SessionSummaryModal";
+
+const SessionSummaryModal = dynamic(
+  () =>
+    import("@/components/dashboard/ai/SessionSummaryModal").then(
+      (mod) => mod.SessionSummaryModal
+    ),
+  { ssr: false }
+);
 
 // ─── Dropdown Component for Secondary Actions ──────────────────────────────────
 function BookingDropdown({
@@ -377,13 +385,15 @@ export const ResponsiveBookingTable: React.FC<ResponsiveBookingTableProps> = ({
         </table>
       </div>
 
-      {/* ─── AI Session Summary & Interactive Quiz Modal ─────────────────── */}
-      <SessionSummaryModal
-        bookingId={selectedSummaryBookingId}
-        isOpen={Boolean(selectedSummaryBookingId)}
-        onClose={() => setSelectedSummaryBookingId(null)}
-        isTeacher={isTeacher}
-      />
+      {/* ─── AI Session Summary & Interactive Quiz Modal (Lazy on Demand) ─── */}
+      {selectedSummaryBookingId !== null && (
+        <SessionSummaryModal
+          bookingId={selectedSummaryBookingId}
+          isOpen
+          onClose={() => setSelectedSummaryBookingId(null)}
+          isTeacher={isTeacher}
+        />
+      )}
     </>
   );
 };

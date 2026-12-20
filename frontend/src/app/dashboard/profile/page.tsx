@@ -141,7 +141,7 @@ export default function TeacherProfilePage() {
                 />
 
                 {/* شريط حالة التوثيق */}
-                <div className="animate-fade-in-up-delay">
+                <div>
                     {profile ? (
                         profile.is_verified ? (
                             <div className="bg-emerald-50/80 backdrop-blur-sm text-emerald-800 p-6 rounded-[2.5rem] font-bold flex items-center gap-4 border border-emerald-100 shadow-lg shadow-emerald-500/5">
@@ -177,7 +177,7 @@ export default function TeacherProfilePage() {
                             {/* ═══════════════════════════════════════════════
                                 Card 1 — المعلومات الأساسية
                             ═══════════════════════════════════════════════ */}
-                            <Card className="bg-white/90 backdrop-blur-md rounded-[2.5rem] border-white/50 animate-fade-in-up-delay-2 p-10 shadow-sm h-full flex flex-col">
+                            <Card className="bg-white/90 backdrop-blur-md rounded-[2.5rem] border-white/50 p-10 shadow-sm h-full flex flex-col">
                                 <div className="flex items-center gap-3 mb-8">
                                     <span className="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center shadow-inner">
                                         <User className="w-6 h-6" />
@@ -217,7 +217,7 @@ export default function TeacherProfilePage() {
                             {/* ═══════════════════════════════════════════════
                                 Card 2 — المستندات المهنية
                             ═══════════════════════════════════════════════ */}
-                            <Card className="bg-white/90 backdrop-blur-md rounded-[2.5rem] border-white/50 animate-fade-in-up-delay-3 p-10 shadow-sm h-full flex flex-col">
+                            <Card className="bg-white/90 backdrop-blur-md rounded-[2.5rem] border-white/50 p-10 shadow-sm h-full flex flex-col">
                                 <div className="flex items-center gap-3 mb-8">
                                     <span className="w-12 h-12 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center shadow-inner">
                                         <FileText className="w-6 h-6" />

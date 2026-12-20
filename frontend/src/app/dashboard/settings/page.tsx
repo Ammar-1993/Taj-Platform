@@ -219,7 +219,7 @@ export default function SettingsPage() {
           {/* ═══════════════════════════════════════════════
               Card 1 — المعلومات الشخصية
           ═══════════════════════════════════════════════ */}
-          <Card className="bg-white/90 backdrop-blur-md rounded-[2.5rem] border-white/50 animate-fade-in-up-delay overflow-hidden shadow-sm h-full">
+          <Card className="bg-white/90 backdrop-blur-md rounded-[2.5rem] border-white/50 overflow-hidden shadow-sm h-full">
             {/* Card Header */}
             <div className="flex items-center gap-3 px-10 pt-10 pb-4">
               <span className="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center shadow-inner">
@@ -390,7 +390,7 @@ export default function SettingsPage() {
             {/* ═══════════════════════════════════════════════
                 Card 2 — تغيير كلمة المرور
             ═══════════════════════════════════════════════ */}
-            <Card className="bg-white/90 backdrop-blur-md rounded-[2.5rem] border-white/50 animate-fade-in-up-delay-2 overflow-hidden shadow-sm flex-1">
+            <Card className="bg-white/90 backdrop-blur-md rounded-[2.5rem] border-white/50 overflow-hidden shadow-sm flex-1">
               {/* Card Header */}
               <div className="flex items-center gap-3 px-10 pt-10 pb-4">
                 <span className="w-10 h-10 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center shadow-inner">
@@ -442,7 +442,7 @@ export default function SettingsPage() {
                 Card 3 — Role-specific section (Student)
             ═══════════════════════════════════════════════ */}
             {isStudent && (
-              <Card className="bg-white/90 backdrop-blur-md rounded-[2.5rem] border-white/50 animate-fade-in-up-delay-3 overflow-hidden shadow-sm">
+              <Card className="bg-white/90 backdrop-blur-md rounded-[2.5rem] border-white/50 overflow-hidden shadow-sm">
                 <div className="flex items-center gap-3 px-10 pt-10 pb-4">
                   <span className="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center shadow-inner">
                     <GraduationCap className="w-5 h-5" />
