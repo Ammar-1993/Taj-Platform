@@ -73,6 +73,17 @@ class AuthController extends Controller
             ], 401);
         }
 
+        // 🔒 عزل بوابات المصادقة (Portal Isolation):
+        // حسابات الإدارة مخصصة حصرياً لبوابة الإدارة (Filament) ولا يُسمح لها باستخراج توكنات Sanctum العامة
+        if ($user->hasRole('admin')) {
+            $user->tokens()->delete();
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'لا يُسمح بتسجيل دخول حسابات الإدارة عبر هذه البوابة. يرجى استخدام بوابة الإدارة المخصصة.',
+            ], 403);
+        }
+
         if (! $user->is_active) {
             return response()->json([
                 'status' => 'error',

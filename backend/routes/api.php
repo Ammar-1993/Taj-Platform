@@ -56,9 +56,9 @@ Route::prefix('v1')->group(function () {
         ->middleware('throttle:15,1');
 
     // ==========================================
-    // مسارات محمية (Protected Routes) - تتطلب Sanctum Token وحساب نشط
+    // مسارات محمية (Protected Routes) - تتطلب Sanctum Token وحساب مستخدم بوابة نشط (غير إداري)
     // ==========================================
-    Route::middleware(['auth:sanctum', 'active'])->group(function () {
+    Route::middleware(['auth:sanctum', 'active', 'portal'])->group(function () {
 
         // 1. المصادقة والجلسة (Auth Session)
         Route::get('/auth/me', [AuthController::class, 'me']);
