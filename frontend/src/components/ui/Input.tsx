@@ -77,12 +77,12 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           )}
         </div>
         {error && (
-          <p className="mt-1.5 text-xs font-bold text-red-500 animate-fade-in-up">
+          <p className="mt-1.5 text-xs font-bold text-red-600 animate-fade-in-up">
             {error}
           </p>
         )}
         {hint && !error && (
-          <p className="mt-1.5 text-xs font-medium text-gray-500">
+          <p className="mt-1.5 text-xs font-medium text-slate-600">
             {hint}
           </p>
         )}

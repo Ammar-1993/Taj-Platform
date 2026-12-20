@@ -169,7 +169,7 @@ export default function FAQPage() {
   }, [faqCategories, activeCategory, searchQuery]);
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-slate-50/80 text-slate-900 p-4 sm:p-6 lg:p-8" dir="rtl">
+    <main className="min-h-screen relative overflow-hidden bg-slate-50/80 text-slate-900 p-4 sm:p-6 lg:p-8" dir="rtl">
       
       {/* 🎭 الخلفية التفاعلية المضيئة وشبكة الماتريكس */}
       <DecorativeBackground />
@@ -177,7 +177,7 @@ export default function FAQPage() {
       <div className="relative z-10 max-w-4xl mx-auto space-y-8 py-8 md:py-12">
         
         {/* ✨ قسم الترويسة والشعار الملكي الفاخر */}
-        <div className="text-center space-y-4 animate-fade-in-up flex flex-col items-center">
+        <div className="text-center space-y-4 flex flex-col items-center">
           <BrandEmblem size="lg" className="mb-2" />
           
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-indigo-50/90 text-indigo-700 border border-indigo-100 shadow-sm">
@@ -188,32 +188,35 @@ export default function FAQPage() {
           <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
             الأسئلة الشائعة
           </h1>
-          <p className="text-slate-500 text-sm sm:text-base font-medium max-w-2xl mx-auto leading-relaxed">
+          <p className="text-slate-600 text-sm sm:text-base font-medium max-w-2xl mx-auto leading-relaxed">
             كل الإجابات التي تحتاجها لتبدأ رحلتك التعليمية مع منصة{" "}
             <span className="text-indigo-600 font-bold">تاج</span> بكل ثقة وأمان.
           </p>
         </div>
 
         {/* 🔍 شريط البحث الذكي الحي (Live Search Bar) */}
-        <div className="relative max-w-2xl mx-auto animate-fade-in-up">
+        <div className="relative max-w-2xl mx-auto">
           <div className="relative group">
-            <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-indigo-600 transition-colors">
+            <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-slate-500 group-focus-within:text-indigo-600 transition-colors">
               <Search className="w-5 h-5" />
             </div>
             
             <input
-              type="text"
+              type="search"
+              aria-label="ابحث في الأسئلة الشائعة"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ابحث في الأسئلة الشائعة (مثال: محفظة، حجز حصة، عمولة المعلم)..."
-              className="w-full pr-12 pl-12 py-3.5 text-sm sm:text-base bg-white/90 backdrop-blur-xl border border-white/90 rounded-2xl shadow-lg shadow-indigo-500/5 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 focus:border-indigo-400 transition-all font-medium placeholder:text-slate-400"
+              className="w-full pr-12 pl-12 py-3.5 text-sm sm:text-base bg-white/90 backdrop-blur-xl border border-white/90 rounded-2xl shadow-lg shadow-indigo-500/5 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 focus:border-indigo-400 transition-all font-medium placeholder:text-slate-500"
             />
 
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery("")}
-                className="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 hover:text-slate-600"
+                className="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-500 hover:text-slate-700"
                 title="مسح البحث"
+                aria-label="مسح البحث"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -224,6 +227,8 @@ export default function FAQPage() {
         {/* 🏷️ أشرطة تبويب التصنيفات السريعة (Category Filter Pills) */}
         <div className="flex items-center justify-start sm:justify-center gap-2 overflow-x-auto sm:overflow-x-visible pb-2 pt-1 px-1 scrollbar-hide select-none">
           <button
+            type="button"
+            aria-pressed={activeCategory === "all"}
             onClick={() => setActiveCategory("all")}
             className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 ${
               activeCategory === "all"
@@ -237,11 +242,13 @@ export default function FAQPage() {
           {faqCategories.map((cat) => (
             <button
               key={cat.id}
+              type="button"
+              aria-pressed={activeCategory === cat.id}
               onClick={() => setActiveCategory(cat.id)}
               className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all duration-200 flex items-center gap-1.5 ${
                 activeCategory === cat.id
                   ? "bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-md shadow-indigo-500/25 ring-2 ring-indigo-500/20"
-                  : "bg-white/80 backdrop-blur-md text-slate-600 hover:bg-white hover:text-indigo-600 border border-slate-200/60"
+                : "bg-white/80 backdrop-blur-md text-slate-600 hover:bg-white hover:text-indigo-600 border border-slate-200/60"
               }`}
             >
               <span>{cat.title}</span>
@@ -250,7 +257,7 @@ export default function FAQPage() {
         </div>
 
         {/* 🧩 قسم الأقسام والأسئلة (FAQ Accordion Cards) */}
-        <div className="space-y-8 animate-fade-in-up-delay">
+        <div className="space-y-8">
           {filteredCategories.length > 0 ? (
             filteredCategories.map((category, catIndex) => (
               <div key={category.id || catIndex} className="space-y-4">
@@ -286,6 +293,7 @@ export default function FAQPage() {
                         }`}
                       >
                         <button
+                          type="button"
                           onClick={() => setOpenId(isOpen ? null : currentId)}
                           className="w-full text-right p-4 sm:p-5 flex items-center justify-between gap-4 outline-none select-none cursor-pointer"
                           aria-expanded={isOpen}
@@ -345,12 +353,13 @@ export default function FAQPage() {
               <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center mx-auto">
                 <Search className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold text-slate-800">لا توجد نتائج تطابق بحثك</h3>
-              <p className="text-sm text-slate-500 max-w-sm mx-auto">
+              <h2 className="text-lg font-bold text-slate-800">لا توجد نتائج تطابق بحثك</h2>
+              <p className="text-sm text-slate-600 max-w-sm mx-auto">
                 لم نجد أي سؤال يطابق عبارة &quot;{searchQuery}&quot;، يمكنك تجربة كلمة بحث أخرى أو سؤال المساعد الذكي مباشرة.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-2 pt-2">
                 <button
+                  type="button"
                   onClick={() => {
                     if (typeof window !== "undefined") {
                       window.dispatchEvent(
@@ -366,6 +375,7 @@ export default function FAQPage() {
                   <span>اسأل مساعد تاج الذكي عن &quot;{searchQuery}&quot;</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => {
                     setSearchQuery("");
                     setActiveCategory("all");
@@ -380,7 +390,7 @@ export default function FAQPage() {
         </div>
 
         {/* 🚀 قسم الدعم والمساعدة النهائي (Luxury Support CTA Card) */}
-        <div className="pt-6 animate-fade-in-up-delay-2">
+        <div className="pt-6">
           <div className="relative group bg-white/85 backdrop-blur-2xl p-8 sm:p-10 rounded-3xl border border-white/90 shadow-2xl shadow-indigo-500/10 text-center space-y-6 overflow-hidden ring-1 ring-slate-900/5">
             {/* خط التدرج العلوي */}
             <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-indigo-500 via-blue-600 to-purple-600" />
@@ -389,8 +399,8 @@ export default function FAQPage() {
               <div className="w-14 h-14 bg-gradient-to-tr from-indigo-600 to-blue-600 text-white rounded-2xl flex items-center justify-center mb-2 shadow-lg shadow-indigo-500/25 group-hover:scale-105 transition-transform duration-300">
                 <Headphones className="w-7 h-7" />
               </div>
-              <h3 className="text-2xl font-black text-slate-900">لم تجد إجابة لسؤالك؟</h3>
-              <p className="text-slate-500 text-sm font-medium max-w-md">
+              <h2 className="text-2xl font-black text-slate-900">لم تجد إجابة لسؤالك؟</h2>
+              <p className="text-slate-600 text-sm font-medium max-w-md">
                 فريق الدعم الفني متواجد دائماً للإجابة على استفساراتك وتقديم المساعدة في أي وقت.
               </p>
             </div>
@@ -426,14 +436,14 @@ export default function FAQPage() {
             </div>
 
             {/* شارة الثقة والسرعة */}
-            <div className="pt-2 flex items-center justify-center gap-4 text-xs text-slate-400 font-semibold">
+            <div className="pt-2 flex items-center justify-center gap-4 text-xs text-slate-600 font-semibold">
               <span className="flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-emerald-500" />
+                <Clock className="w-3.5 h-3.5 text-emerald-600" />
                 متوسط الرد أقل من 5 دقائق
               </span>
               <span>•</span>
               <span className="flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-indigo-500" />
+                <ShieldCheck className="w-3.5 h-3.5 text-indigo-600" />
                 دعم متواصل 24/7
               </span>
             </div>
@@ -441,6 +451,6 @@ export default function FAQPage() {
         </div>
 
       </div>
-    </div>
+    </main>
   );
 }

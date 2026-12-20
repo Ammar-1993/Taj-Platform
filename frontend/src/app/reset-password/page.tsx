@@ -103,14 +103,14 @@ function ResetPasswordForm() {
 
   if (!token || !email) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center py-8 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-slate-50">
+      <main className="min-h-screen flex flex-col items-center justify-center py-8 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-slate-50">
         <DecorativeBackground />
 
-        <div className="w-full max-w-md animate-fade-in-up relative z-10">
+        <div className="w-full max-w-md relative z-10">
           <Card variant="glass">
             <CardContent className="p-6 sm:p-8 text-center">
-              <h2 className="text-2xl font-bold text-gray-900 mb-3">رابط غير صالح</h2>
-              <p className="text-gray-500 text-sm mb-6">
+              <h1 className="text-2xl font-bold text-gray-900 mb-3">رابط غير صالح</h1>
+              <p className="text-slate-600 text-sm mb-6">
                 لم يتم العثور على الرمز أو البريد الإلكتروني اللازم لإعادة التعيين. يرجى طلب رابط جديد.
               </p>
               <div className="flex flex-col gap-3">
@@ -124,21 +124,21 @@ function ResetPasswordForm() {
             </CardContent>
           </Card>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center py-8 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-slate-50">
+    <main className="min-h-screen flex flex-col items-center justify-center py-8 px-4 sm:px-6 lg:px-8 relative overflow-hidden bg-slate-50">
       <DecorativeBackground />
 
-      <div className="w-full max-w-md animate-fade-in-up relative z-10">
+      <div className="w-full max-w-md relative z-10">
         <div className="text-center mb-8 flex flex-col items-center">
           <BrandEmblem size="lg" className="mb-4" />
-          <h2 className="text-2xl font-bold text-gray-900 tracking-tight">
+          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
             إعادة تعيين كلمة المرور
-          </h2>
-          <p className="mt-1.5 text-gray-500 text-sm font-medium">
+          </h1>
+          <p className="mt-1.5 text-slate-600 text-sm font-medium">
             أدخل كلمة مرور جديدة لتفعيل حسابك مرة أخرى.
           </p>
         </div>
@@ -215,7 +215,7 @@ function ResetPasswordForm() {
           </p>
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -223,9 +223,9 @@ export default function ResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-slate-900">
-          <Loader2 className="w-8 h-8 text-indigo-500 animate-spin" />
-        </div>
+        <main className="min-h-screen flex items-center justify-center bg-slate-50">
+          <Loader2 className="w-8 h-8 text-indigo-600 animate-spin" />
+        </main>
       }
     >
       <ResetPasswordForm />

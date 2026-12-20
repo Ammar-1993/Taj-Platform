@@ -172,15 +172,16 @@ export function RegistrationForm({
   };
 
   return (
-    <div className="min-h-screen py-8 px-4 sm:px-6 lg:px-8 flex justify-center items-center relative overflow-hidden bg-slate-50">
+    <main className="min-h-screen py-8 px-4 sm:px-6 lg:px-8 flex justify-center items-center relative overflow-hidden bg-slate-50">
       <DecorativeBackground />
       {siteKey && (
         <Script
           src={`https://www.google.com/recaptcha/api.js?render=${siteKey}`}
+          strategy="lazyOnload"
         />
       )}
 
-      <div className="w-full max-w-2xl animate-fade-in-up relative z-10">
+      <div className="w-full max-w-2xl relative z-10">
         <Card variant="glass" className="overflow-hidden">
           <div
             className={`${headerBgClass} p-6 sm:p-8 text-center relative overflow-hidden`}
@@ -188,30 +189,32 @@ export function RegistrationForm({
             {/* Decorative blobs for header */}
             <div
               className={`absolute top-0 right-0 w-32 h-32 ${topBlobClass} rounded-full blur-3xl -translate-y-1/2 translate-x-1/2`}
+              aria-hidden="true"
             ></div>
             <div
               className={`absolute bottom-0 left-0 w-24 h-24 ${bottomBlobClass} rounded-full blur-2xl translate-y-1/2 -translate-x-1/2`}
+              aria-hidden="true"
             ></div>
 
             <div className="w-16 h-16 bg-white/80 backdrop-blur-sm rounded-2xl flex items-center justify-center mx-auto shadow-sm border border-white/50 mb-4 relative z-10">
-              <span className="text-3xl">{emoji}</span>
+              <span className="text-3xl" aria-hidden="true">{emoji}</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-2 relative z-10">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mb-2 relative z-10">
               {title}
-            </h2>
-            <p className="text-gray-600 font-medium relative z-10 text-sm sm:text-base">
+            </h1>
+            <p className="text-slate-600 font-medium relative z-10 text-sm sm:text-base">
               {subtitle}
             </p>
           </div>
 
           <CardContent className="p-6 sm:p-8">
             {successMsg ? (
-              <div className="bg-emerald-50 border border-emerald-100 p-6 rounded-[2rem] text-center animate-fade-in-up shadow-sm">
+              <div className="bg-emerald-50 border border-emerald-100 p-6 rounded-[2rem] text-center shadow-sm">
                 <CheckCircle className="w-14 h-14 text-emerald-500 mx-auto mb-3 animate-subtle-pulse" />
-                <h3 className="text-xl font-bold text-emerald-800 mb-2">
+                <h2 className="text-xl font-bold text-emerald-800 mb-2">
                   {successMsg}
-                </h3>
-                <p className="text-emerald-600 text-sm font-medium flex items-center justify-center gap-2">
+                </h2>
+                <p className="text-emerald-700 text-sm font-medium flex items-center justify-center gap-2">
                   <Loader2 className="w-4 h-4 animate-spin" />
                   {redirectSubtitle}
                 </p>
@@ -360,7 +363,7 @@ export function RegistrationForm({
                 <div className="text-center mt-4">
                   <Link
                     href="/register"
-                    className={`inline-flex items-center gap-1 text-sm text-gray-500 ${backLinkHoverClass} font-bold transition-colors`}
+                    className={`inline-flex items-center gap-1 text-sm text-slate-600 ${backLinkHoverClass} font-bold transition-colors`}
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
                     العودة لاختيار نوع الحساب
@@ -371,7 +374,7 @@ export function RegistrationForm({
           </CardContent>
         </Card>
       </div>
-    </div>
+    </main>
   );
 }
 
