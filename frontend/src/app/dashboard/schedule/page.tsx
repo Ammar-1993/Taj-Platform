@@ -135,21 +135,22 @@ export default function TeacherSchedulePage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* عمود إضافة المواعيد */}
           <Card className="lg:col-span-1 bg-white/90 backdrop-blur-md rounded-[2rem] border-white/50 p-8 h-fit">
-            <h3 className="font-bold text-xl text-indigo-900 mb-6 flex items-center gap-3">
+            <h2 className="font-bold text-xl text-indigo-900 mb-6 flex items-center gap-3">
               <span className="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center shadow-inner">
                 <Plus className="w-5 h-5" />
               </span>
               إضافة موعد جديد
-            </h3>
+            </h2>
 
 
 
             <form onSubmit={handleAddSlot} className="space-y-6">
               <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2 mr-1">
+                <label htmlFor="slot-date" className="block text-sm font-bold text-gray-700 mb-2 mr-1">
                   تاريخ اليوم:
                 </label>
                 <Input
+                  id="slot-date"
                   type="date"
                   required
                   min={today}
@@ -159,10 +160,11 @@ export default function TeacherSchedulePage() {
               </div>
               <div className="flex gap-4">
                 <div className="w-1/2">
-                  <label className="block text-sm font-bold text-gray-700 mb-2 mr-1">
+                  <label htmlFor="slot-start-time" className="block text-sm font-bold text-gray-700 mb-2 mr-1">
                     يبدأ من:
                   </label>
                   <Input
+                    id="slot-start-time"
                     type="time"
                     required
                     value={startTime}
@@ -179,10 +181,11 @@ export default function TeacherSchedulePage() {
                   />
                 </div>
                 <div className="w-1/2">
-                  <label className="block text-sm font-bold text-gray-700 mb-2 mr-1">
+                  <label htmlFor="slot-end-time" className="block text-sm font-bold text-gray-700 mb-2 mr-1">
                     ينتهي في:
                   </label>
                   <Input
+                    id="slot-end-time"
                     type="time"
                     required
                     value={endTime}
@@ -213,16 +216,16 @@ export default function TeacherSchedulePage() {
 
           {/* عمود عرض الجدول الحالي */}
           <Card className="lg:col-span-2 bg-white/80 backdrop-blur-md rounded-[2.5rem] border-white/50 h-fit p-8">
-            <h3 className="font-bold text-2xl text-gray-900 mb-8 flex items-center gap-3 underline underline-offset-8 decoration-indigo-100">
+            <h2 className="font-bold text-2xl text-gray-900 mb-8 flex items-center gap-3 underline underline-offset-8 decoration-indigo-100">
                <span className="w-10 h-10 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center shadow-inner">
                     <CalendarRange className="w-5 h-5" />
                </span>
               جدول أوقاتي المتاحة والمحجوزة
-            </h3>
+            </h2>
 
             {Object.keys(slots).length === 0 ? (
-              <div className="text-center py-20 bg-gray-50/50 rounded-3xl border-4 border-dashed border-gray-100 text-gray-400 font-bold flex flex-col items-center gap-4">
-                <CalendarX2 className="w-16 h-16 text-gray-300" />
+              <div className="text-center py-20 bg-gray-50/50 rounded-3xl border-4 border-dashed border-gray-100 text-slate-600 font-bold flex flex-col items-center gap-4">
+                <CalendarX2 className="w-16 h-16 text-gray-300" aria-hidden="true" />
                 <span>ليس لديك أي مواعيد مضافة في المستقبل.</span>
                 <p className="text-xs font-bold">ابدأ بإضافة أوقات فراغك ليتمكن الطلاب من الحجز معك.</p>
               </div>
@@ -234,11 +237,11 @@ export default function TeacherSchedulePage() {
                       key={dayDate}
                       className="relative bg-white/40 p-6 rounded-[2rem] border-2 border-gray-50 shadow-sm"
                     >
-                      <h4 className="font-bold text-gray-900 text-xl mb-6 flex items-center gap-2">
+                      <h3 className="font-bold text-gray-900 text-xl mb-6 flex items-center gap-2">
                         <span className="bg-indigo-100 text-indigo-700 px-4 py-1.5 rounded-2xl text-sm shadow-sm inline-flex items-center gap-2 mr-1">
                              <CalendarDays className="w-4 h-4" /> {formatDate(dayDate, "long")}
                         </span>
-                      </h4>
+                      </h3>
                       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {daySlots.map((slot) => (
                           <div
@@ -276,11 +279,13 @@ export default function TeacherSchedulePage() {
 
                                 {slot.status === "available" && (
                                 <button
+                                    type="button"
                                     onClick={() => setDeleteConfirm({ isOpen: true, slotId: slot.id })}
-                                    className="opacity-0 group-hover:opacity-100 w-9 h-9 bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white rounded-xl transition-all duration-300 flex items-center justify-center shadow-sm group-hover:rotate-12"
+                                    className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 w-9 h-9 bg-rose-50 text-rose-600 hover:bg-rose-500 hover:text-white rounded-xl transition-all duration-300 flex items-center justify-center shadow-sm group-hover:rotate-12"
                                     title="حذف الموعد"
+                                    aria-label="حذف الموعد"
                                 >
-                                    <Trash2 className="w-4 h-4" />
+                                    <Trash2 className="w-4 h-4" aria-hidden="true" />
                                 </button>
                                 )}
                             </div>

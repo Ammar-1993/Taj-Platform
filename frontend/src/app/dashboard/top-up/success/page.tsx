@@ -97,14 +97,14 @@ function PaymentSuccessContent() {
                                     <Loader2 className="w-8 h-8 text-green-600 animate-spin" />
                                 </div>
                                 <div>
-                                    <h3 className="text-lg font-bold text-gray-900 mb-2">جاري التحقق من الدفع</h3>
-                                    <p className="text-sm text-gray-600">
+                                    <h2 className="text-lg font-bold text-gray-900 mb-2">جاري التحقق من الدفع</h2>
+                                    <p className="text-sm text-slate-600">
                                         قد يستغرق الأمر بضع ثوانٍ لتحديث رصيد محفظتك
                                     </p>
                                 </div>
                             </div>
                         ) : paymentStatus === 'success' ? (
-                            <div className="space-y-6 animate-fade-in-up">
+                            <div className="space-y-6">
                                 <div className="relative w-24 h-24 mx-auto">
                                   <div className="absolute inset-0 bg-emerald-400/20 rounded-full animate-ping" />
                                   <div className="relative w-24 h-24 bg-emerald-50 border border-emerald-100 rounded-full flex items-center justify-center shadow-inner">
@@ -113,8 +113,8 @@ function PaymentSuccessContent() {
                                 </div>
 
                                 <div>
-                                    <h3 className="text-2xl font-bold text-gray-900 mb-2">تم الشحن بنجاح! 🎉</h3>
-                                    <p className="text-sm text-gray-500 font-medium leading-relaxed">
+                                    <h1 className="text-2xl font-bold text-gray-900 mb-2">تم الشحن بنجاح! 🎉</h1>
+                                    <p className="text-sm text-slate-600 font-medium leading-relaxed">
                                         تم إضافة الرصيد لمحفظتك بنجاح. يمكنك الآن استخدام رصيدك لحجز حصص مع المعلمين.
                                     </p>
                                 </div>
@@ -134,14 +134,14 @@ function PaymentSuccessContent() {
                                 </Button>
                             </div>
                         ) : paymentStatus === 'pending' ? (
-                            <div className="space-y-6 animate-fade-in-up">
+                            <div className="space-y-6">
                                 <div className="w-24 h-24 bg-amber-50 border border-amber-100 rounded-full flex items-center justify-center mx-auto shadow-inner">
                                     <Clock className="w-12 h-12 text-amber-500" />
                                 </div>
 
                                 <div>
-                                    <h3 className="text-xl font-bold text-gray-900 mb-2">جاري معالجة الدفع</h3>
-                                    <p className="text-sm text-gray-500 font-medium leading-relaxed">
+                                    <h1 className="text-xl font-bold text-gray-900 mb-2">جاري معالجة الدفع</h1>
+                                    <p className="text-sm text-slate-600 font-medium leading-relaxed">
                                         {statusMessage}
                                     </p>
                                 </div>
@@ -157,14 +157,14 @@ function PaymentSuccessContent() {
                                 </div>
                             </div>
                         ) : (
-                            <div className="space-y-6 animate-fade-in-up">
+                            <div className="space-y-6">
                                 <div className="w-24 h-24 bg-rose-50 border border-rose-100 rounded-full flex items-center justify-center mx-auto shadow-inner">
                                     <XCircle className="w-12 h-12 text-rose-500" />
                                 </div>
 
                                 <div>
-                                    <h3 className="text-xl font-bold text-gray-900 mb-2">فشل في عملية الدفع</h3>
-                                    <p className="text-sm text-gray-500 font-medium leading-relaxed">
+                                    <h1 className="text-xl font-bold text-gray-900 mb-2">فشل في عملية الدفع</h1>
+                                    <p className="text-sm text-slate-600 font-medium leading-relaxed">
                                         حدث خطأ أثناء معالجة الدفع. يرجى المحاولة مرة أخرى أو التواصل مع الدعم.
                                     </p>
                                 </div>

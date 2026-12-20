@@ -114,7 +114,7 @@ function DashboardContent() {
                 ? "بوابة المعلم لإدارة الحصص والأرباح"
                 : "بوابة الطالب لإدارة الحجوزات والمحفظة"
           }
-          icon={<Shield className="w-7 h-7" />}
+          icon={<Shield className="w-7 h-7" aria-hidden="true" />}
           variant="indigo"
           showBack={false}
           actions={
@@ -126,7 +126,7 @@ function DashboardContent() {
                   className="bg-white/20 border-white/20 text-white hover:bg-white/30 h-11 px-5 rounded-taj-md"
                 >
                   <Link href="/">
-                    <Search className="w-4 h-4 mr-2" />
+                    <Search className="w-4 h-4 mr-2" aria-hidden="true" />
                     {isParent
                       ? "اختر المعلم المفضل لأبنائك"
                       : "اختر معلمك المفضل"}

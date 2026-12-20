@@ -147,16 +147,16 @@ export default function TeacherProfilePage() {
                             <div className="bg-emerald-50/80 backdrop-blur-sm text-emerald-800 p-6 rounded-[2.5rem] font-bold flex items-center gap-4 border border-emerald-100 shadow-lg shadow-emerald-500/5">
                                 <div className="w-14 h-14 bg-emerald-500 text-white rounded-2xl flex items-center justify-center shadow-lg"><CheckCircle2 className="w-7 h-7" /></div>
                                 <div>
-                                    <h4 className="text-xl">حسابك موثق ونشط!</h4>
-                                    <p className="text-emerald-600/80 text-sm font-medium mt-0.5 font-bold">أنت تظهر الآن في نتائج بحث الطلاب ويمكنك استقبال الحجوزات.</p>
+                                    <h2 className="text-xl">حسابك موثق ونشط!</h2>
+                                    <p className="text-emerald-700 text-sm font-medium mt-0.5 font-bold">أنت تظهر الآن في نتائج بحث الطلاب ويمكنك استقبال الحجوزات.</p>
                                 </div>
                             </div>
                         ) : (
                             <div className="bg-amber-50/80 backdrop-blur-sm text-amber-800 p-6 rounded-[2.5rem] font-bold flex items-center gap-4 border border-amber-100 shadow-lg shadow-amber-500/5">
                                 <div className="w-14 h-14 bg-amber-500 text-white rounded-2xl flex items-center justify-center shadow-lg animate-pulse"><Clock className="w-7 h-7" /></div>
                                 <div>
-                                    <h4 className="text-xl">حسابك قيد المراجعة الإدارية</h4>
-                                    <p className="text-amber-600/80 text-sm font-medium mt-0.5 font-bold">سيتم تنشيط ملفك فور التحقق من مستنداتك المرفوعة.</p>
+                                    <h2 className="text-xl">حسابك قيد المراجعة الإدارية</h2>
+                                    <p className="text-amber-800 text-sm font-medium mt-0.5 font-bold">سيتم تنشيط ملفك فور التحقق من مستنداتك المرفوعة.</p>
                                 </div>
                             </div>
                         )
@@ -164,8 +164,8 @@ export default function TeacherProfilePage() {
                         <div className="bg-indigo-50/80 backdrop-blur-sm text-indigo-800 p-6 rounded-[2.5rem] font-bold flex items-center gap-4 border border-indigo-100 shadow-lg shadow-indigo-500/5">
                             <div className="w-14 h-14 bg-indigo-500 text-white rounded-2xl flex items-center justify-center shadow-lg"><Info className="w-7 h-7" /></div>
                             <div>
-                                <h4 className="text-xl font-bold">مرحباً بك في فريق تاج!</h4>
-                                <p className="text-indigo-600/80 text-sm font-medium mt-0.5 font-bold">يرجى إكمال بياناتك ورفع المستندات المطلوبة أدناه لتقديم طلب الانضمام.</p>
+                                <h2 className="text-xl font-bold">مرحباً بك في فريق تاج!</h2>
+                                <p className="text-indigo-700 text-sm font-medium mt-0.5 font-bold">يرجى إكمال بياناتك ورفع المستندات المطلوبة أدناه لتقديم طلب الانضمام.</p>
                             </div>
                         </div>
                     )}
@@ -182,15 +182,16 @@ export default function TeacherProfilePage() {
                                     <span className="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center shadow-inner">
                                         <User className="w-6 h-6" />
                                     </span>
-                                    <h3 className="text-2xl font-bold text-gray-900">
+                                    <h2 className="text-2xl font-bold text-gray-900">
                                         المعلومات الأساسية
-                                    </h3>
+                                    </h2>
                                 </div>
                                 
                                 <div className="space-y-8 flex-1">
                                     <div>
-                                        <label className="block text-sm font-bold text-gray-700 mb-3 mr-1">المادة التي تدرسها *</label>
+                                        <label htmlFor="teacher-subject" className="block text-sm font-bold text-gray-700 mb-3 mr-1">المادة التي تدرسها *</label>
                                         <Select 
+                                            id="teacher-subject"
                                             required 
                                             value={subjectId} 
                                             onChange={(e) => setSubjectId(e.target.value)} 
@@ -222,21 +223,21 @@ export default function TeacherProfilePage() {
                                     <span className="w-12 h-12 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center shadow-inner">
                                         <FileText className="w-6 h-6" />
                                     </span>
-                                    <h3 className="text-2xl font-bold text-gray-900">
+                                    <h2 className="text-2xl font-bold text-gray-900">
                                         المستندات المهنية
-                                    </h3>
+                                    </h2>
                                 </div>
 
                                 <div className="space-y-6 flex-1">
                                     <div className="group bg-indigo-50/50 p-6 rounded-[2rem] border-2 border-dashed border-indigo-100 hover:border-indigo-400 hover:bg-white transition-all duration-300 relative overflow-hidden">
                                         <div className="absolute -top-10 -right-10 w-24 h-24 bg-indigo-500/5 rounded-full blur-2xl group-hover:blur-xl transition-all"></div>
-                                        <label className="text-sm font-bold text-indigo-900 mb-4 flex items-center justify-between">
+                                        <div className="text-sm font-bold text-indigo-900 mb-4 flex items-center justify-between">
                                             <span className="flex items-center gap-2">
                                                 <ShieldCheck className="w-5 h-5 text-indigo-600" /> 
                                                 صورة الهوية الوطنية
                                             </span>
                                             {profile?.national_id_path && <span className="text-[10px] bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full font-bold shadow-sm">مرفوعة مسبقاً</span>}
-                                        </label>
+                                        </div>
                                         
                                         <div className="flex flex-col gap-3">
                                             <input 
@@ -261,13 +262,13 @@ export default function TeacherProfilePage() {
 
                                     <div className="group bg-purple-50/50 p-6 rounded-[2rem] border-2 border-dashed border-purple-100 hover:border-purple-400 hover:bg-white transition-all duration-300 relative overflow-hidden">
                                         <div className="absolute -top-10 -right-10 w-24 h-24 bg-purple-500/5 rounded-full blur-2xl group-hover:blur-xl transition-all"></div>
-                                        <label className="text-sm font-bold text-purple-900 mb-4 flex items-center justify-between">
+                                        <div className="text-sm font-bold text-purple-900 mb-4 flex items-center justify-between">
                                             <span className="flex items-center gap-2">
                                                 <GraduationCap className="w-5 h-5 text-purple-600" /> 
                                                 الشهادة الجامعية
                                             </span>
                                             {profile?.degree_path && <span className="text-[10px] bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full font-bold shadow-sm">مرفوعة مسبقاً</span>}
-                                        </label>
+                                        </div>
                                         
                                         <div className="flex flex-col gap-3">
                                             <input 
@@ -292,8 +293,8 @@ export default function TeacherProfilePage() {
                                     
                                     <div className="pt-4">
                                         <div className="bg-gray-50/80 p-4 rounded-2xl border border-gray-100 flex items-start gap-3">
-                                            <Info className="w-5 h-5 text-gray-400 shrink-0 mt-0.5" />
-                                            <p className="text-[11px] text-gray-500 font-bold leading-relaxed">
+                                            <Info className="w-5 h-5 text-slate-500 shrink-0 mt-0.5" />
+                                            <p className="text-[11px] text-slate-600 font-bold leading-relaxed">
                                                 يرجى التأكد من أن جميع الملفات واضحة وقابلة للقراءة. 
                                                 الصيغ المقبولة: <span className="text-indigo-600">JPG, PNG, PDF</span> بحد أقصى <span className="text-indigo-600">5 ميجابايت</span> للملف الواحد.
                                             </p>

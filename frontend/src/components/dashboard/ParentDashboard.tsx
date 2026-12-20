@@ -179,10 +179,10 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                     <WalletCards className="w-5 h-5 sm:w-6 sm:h-6 text-indigo-600" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-slate-800 text-xs sm:text-sm font-black tracking-tight truncate">
+                    <h2 className="text-slate-800 text-xs sm:text-sm font-black tracking-tight truncate">
                       رصيد المحفظة الأساسية
-                    </h3>
-                    <span className="text-[10px] text-slate-400 font-bold block truncate">
+                    </h2>
+                    <span className="text-[10px] text-slate-600 font-bold block truncate">
                       المحفظة الرئيسية لولي الأمر
                     </span>
                   </div>
@@ -206,7 +206,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                       : "text-2xl sm:text-3xl xl:text-4xl"
                   )}
                 />
-                <p className="text-[11px] text-slate-400 font-medium mt-1">
+                <p className="text-[11px] text-slate-600 font-medium mt-1">
                   الرصيد المتاح للتحويل وحجز حصص الأبناء
                 </p>
               </div>
@@ -232,10 +232,10 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                     <GraduationCap className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-wider block truncate">
+                    <span className="text-[10px] font-black text-slate-600 uppercase tracking-wider block truncate">
                       إجمالي الاستثمار التعليمي
                     </span>
-                    <span className="text-[10px] text-slate-400 font-medium block truncate">
+                    <span className="text-[10px] text-slate-600 font-medium block truncate">
                       نفقات الحصص المكتملة
                     </span>
                   </div>
@@ -253,9 +253,9 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
               <div className="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-slate-200/60">
                 <div className="flex items-center justify-between mb-3.5">
                   <div className="flex items-center gap-2">
-                    <h4 className="text-xs font-black text-slate-700 tracking-wide">
+                    <h3 className="text-xs font-black text-slate-700 tracking-wide">
                       أرصدة محافظ الأبناء
-                    </h4>
+                    </h3>
                     {parentData.wallets && parentData.wallets.length > 0 && (
                       <span className="text-[10px] font-bold text-indigo-600 bg-indigo-50 border border-indigo-100/80 px-2 py-0.5 rounded-full">
                         {parentData.wallets.length}
@@ -314,7 +314,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                                 <span className="font-bold text-xs sm:text-sm text-slate-800 block truncate group-hover/child:text-indigo-600 transition-colors">
                                   {w.user.name}
                                 </span>
-                                <span className="text-[10px] text-slate-400 font-medium block truncate">
+                                <span className="text-[10px] text-slate-600 font-medium block truncate">
                                   حساب الطالب
                                 </span>
                               </div>
@@ -362,12 +362,12 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
           className="h-full flex flex-col p-4 sm:p-5 lg:p-4 xl:p-6 border border-white/80 dark:border-white/10 shadow-[0_10px_35px_rgba(0,0,0,0.03)] rounded-[2rem]"
         >
           <div className="flex flex-wrap justify-between items-center gap-3 mb-5 sm:mb-6">
-            <h3 className="font-black text-lg sm:text-xl text-text-primary flex items-center gap-3">
+            <h2 className="font-black text-lg sm:text-xl text-text-primary flex items-center gap-3">
               <span className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center shadow-2xs">
                 <Calendar className="w-5 h-5" />
               </span>
               سجل حجوزات الأبناء الموحد
-            </h3>
+            </h2>
             {bookings.length > 0 && (
               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-700 bg-indigo-50/90 border border-indigo-100/80 px-3 py-1 rounded-full">
                 <span>{bookings.length}</span>

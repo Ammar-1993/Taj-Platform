@@ -49,41 +49,50 @@ function BookingDropdown({
   return (
     <div className="relative" ref={dropdownRef}>
       <Button
+        type="button"
         size="sm"
         variant="ghost"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-7 h-7 sm:w-8 sm:h-8 p-0 text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0"
+        className="w-7 h-7 sm:w-8 sm:h-8 p-0 text-slate-500 hover:text-brand-600 hover:bg-brand-50 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0"
         title="خيارات إضافية"
+        aria-label="خيارات إضافية"
+        aria-expanded={isOpen}
+        aria-haspopup="menu"
       >
-        <MoreVertical className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+        <MoreVertical className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
       </Button>
 
       {isOpen && (
         <div 
+          role="menu"
           className="absolute left-0 top-full mt-1 bg-white rounded-xl shadow-lg border border-gray-100 py-1 min-w-[160px] z-50 animate-in fade-in slide-in-from-top-2 duration-200" 
           dir="rtl"
         >
           {isTeacher && booking.status === "scheduled" && (
             <button
+              type="button"
+              role="menuitem"
               onClick={() => {
                 setIsOpen(false);
                 onCancelClick?.(booking.id);
               }}
               className="flex items-center gap-3 px-4 py-3 cursor-pointer w-full transition-colors text-error-text font-medium hover:bg-error-bg text-sm"
             >
-              <XCircle className="w-4 h-4 shrink-0" />
+              <XCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>إلغاء طارئ</span>
             </button>
           )}
           {isTeacher && booking.status === "in_progress" && (
             <button
+              type="button"
+              role="menuitem"
               onClick={() => {
                 setIsOpen(false);
                 onCompleteClick?.(booking.id);
               }}
               className="flex items-center gap-3 px-4 py-3 cursor-pointer w-full transition-colors text-success-text font-medium hover:bg-success-bg text-sm"
             >
-              <Coins className="w-4 h-4 shrink-0" />
+              <Coins className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>إنهاء وتحصيل</span>
             </button>
           )}
@@ -117,10 +126,10 @@ export const ResponsiveBookingTable: React.FC<ResponsiveBookingTableProps> = ({
         <div className="w-20 h-20 bg-brand-50 text-brand-300 rounded-full flex items-center justify-center mx-auto mb-5">
           <BookOpen className="w-10 h-10" />
         </div>
-        <h4 className="text-xl font-bold text-text-primary mb-2">
+        <h3 className="text-xl font-bold text-text-primary mb-2">
           {isParent ? "لا توجد حجوزات لأبنائك حتى الآن" : "ليس لديك أي حجوزات حتى الآن"}
-        </h4>
-        <p className="text-text-muted text-sm mb-6">
+        </h3>
+        <p className="text-slate-600 text-sm mb-6">
           {isParent ? "ابدأ بحجز حصص لأبنائك مع نخبة المعلمين" : "ابدأ رحلتك التعليمية بحجز حصتك الأولى مع نخبة المعلمين"}
         </p>
         {!isTeacher && (
@@ -316,7 +325,7 @@ export const ResponsiveBookingTable: React.FC<ResponsiveBookingTableProps> = ({
                     <div className="font-bold text-text-primary text-xs sm:text-sm">
                       {formatDate(booking.booking_date, "medium")}
                     </div>
-                    <div className="text-[10px] sm:text-[11px] text-text-muted mt-0.5">
+                    <div className="text-[10px] sm:text-[11px] text-slate-600 mt-0.5">
                       {formatTime(booking.teacher_slot?.start_time)}
                     </div>
                   </div>

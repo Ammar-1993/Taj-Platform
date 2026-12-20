@@ -117,12 +117,12 @@ export default function SupportPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-1 space-y-6">
             <Card className="bg-white/90 backdrop-blur-md rounded-[2rem] border-white/50 p-8">
-              <h3 className="font-bold text-xl text-gray-900 mb-6 flex items-center gap-3">
+              <h2 className="font-bold text-xl text-gray-900 mb-6 flex items-center gap-3">
                 <span className="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center shadow-inner">
                   <PenSquare className="w-5 h-5" />
                 </span>
                 فتح تذكرة جديدة
-              </h3>
+              </h2>
 
                 <form onSubmit={handleSubmitTicket} className="space-y-5">
                   <Input
@@ -135,10 +135,11 @@ export default function SupportPage() {
                   />
 
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-2 mr-1">
+                    <label htmlFor="support-booking-id" className="block text-sm font-bold text-gray-700 mb-2 mr-1">
                       مرتبطة بحجز؟ (اختياري):
                     </label>
                     <Select
+                      id="support-booking-id"
                       value={bookingId}
                       onChange={(e) => setBookingId(e.target.value)}
                     >
@@ -183,12 +184,12 @@ export default function SupportPage() {
           </div>
 
           <Card className="lg:col-span-2 bg-white/80 backdrop-blur-md rounded-[2rem] border-white/50 h-fit p-8">
-            <h3 className="font-bold text-2xl text-gray-900 mb-8 flex items-center gap-3 underline underline-offset-8 decoration-indigo-100">
+            <h2 className="font-bold text-2xl text-gray-900 mb-8 flex items-center gap-3 underline underline-offset-8 decoration-indigo-100">
               <span className="w-10 h-10 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center shadow-inner">
                 <FolderOpen className="w-5 h-5" />
               </span>
               تذاكري السابقة
-            </h3>
+            </h2>
 
             {tickets.length === 0 ? (
               <EmptyState
@@ -205,14 +206,14 @@ export default function SupportPage() {
                   >
                     <div className="flex flex-col sm:flex-row justify-between items-start mb-5 gap-3">
                       <div>
-                        <h4 className="font-bold text-gray-900 text-xl group-hover:text-indigo-600 transition-colors">
+                        <h3 className="font-bold text-gray-900 text-xl group-hover:text-indigo-600 transition-colors">
                           {ticket.subject}
-                        </h4>
+                        </h3>
                         <div className="flex flex-wrap items-center gap-2 mt-2">
-                          <span className="text-xs bg-indigo-50 text-indigo-600 px-3 py-1 rounded-full font-bold">
+                          <span className="text-xs bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full font-bold">
                             #{ticket.id}
                           </span>
-                          <span className="text-xs text-gray-400 font-medium italic">
+                          <span className="text-xs text-slate-600 font-medium italic">
                             آخر تحديث: {formatDate(ticket.updated_at, "medium")}
                           </span>
                           {ticket.booking_id && (

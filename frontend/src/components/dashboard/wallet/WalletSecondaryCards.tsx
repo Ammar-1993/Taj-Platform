@@ -40,12 +40,12 @@ export const WalletSecondaryCards: React.FC<WalletSecondaryCardsProps> = ({
         )}
       >
         <div className="flex items-center justify-between mb-4 sm:mb-5">
-          <h3 className="text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2.5">
+          <h2 className="text-xs sm:text-sm font-black text-slate-800 flex items-center gap-2.5">
             <span className="w-8 h-8 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center shadow-2xs">
               <BarChart2 className="w-4 h-4" />
             </span>
             آخر العمليات المالية
-          </h3>
+          </h2>
           <Link
             href="/dashboard/financial-record"
             className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors group/link"
@@ -68,12 +68,11 @@ export const WalletSecondaryCards: React.FC<WalletSecondaryCardsProps> = ({
               const absAmount = Math.abs(parseFloat(tx.amount)).toFixed(2);
 
               return (
-                <Link
-                  key={tx.id}
-                  href="/dashboard/financial-record"
-                  className="block"
-                >
-                  <li className="flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-2xl bg-white/40 hover:bg-white/90 border border-white/60 hover:border-indigo-100 shadow-2xs cursor-pointer transition-all duration-300 group/item hover:-translate-x-0.5">
+                <li key={tx.id}>
+                  <Link
+                    href="/dashboard/financial-record"
+                    className="flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-2xl bg-white/40 hover:bg-white/90 border border-white/60 hover:border-indigo-100 shadow-2xs cursor-pointer transition-all duration-300 group/item hover:-translate-x-0.5"
+                  >
                     {/* Status Icon */}
                     <div
                       className={cn(
@@ -99,7 +98,7 @@ export const WalletSecondaryCards: React.FC<WalletSecondaryCardsProps> = ({
                           roleContext
                         )}
                       </p>
-                      <p className="text-[10px] sm:text-[11px] font-medium text-slate-400 mt-0.5">
+                      <p className="text-[10px] sm:text-[11px] font-medium text-slate-600 mt-0.5">
                         {formatDate(tx.created_at, "medium")}
                       </p>
                     </div>
@@ -112,21 +111,21 @@ export const WalletSecondaryCards: React.FC<WalletSecondaryCardsProps> = ({
                       <span
                         className={cn(
                           "text-[10px] font-bold opacity-80",
-                          isNegative ? "text-rose-600" : "text-emerald-600"
+                          isNegative ? "text-rose-700" : "text-emerald-700"
                         )}
                       >
                         ر.س
                       </span>
                       <span
                         className={
-                          isNegative ? "text-rose-600" : "text-emerald-600"
+                          isNegative ? "text-rose-700" : "text-emerald-700"
                         }
                       >
                         {isNegative ? `-${absAmount}` : `+${absAmount}`}
                       </span>
                     </div>
-                  </li>
-                </Link>
+                  </Link>
+                </li>
               );
             })}
           </ul>
@@ -140,7 +139,10 @@ export const WalletSecondaryCards: React.FC<WalletSecondaryCardsProps> = ({
           isCollapsed ? "p-5 sm:p-6" : "p-4 sm:p-5"
         )}
       >
-        <div className="absolute -right-8 -bottom-8 text-blue-200/40 opacity-30 group-hover:scale-125 group-hover:rotate-12 transition-transform duration-1000 ease-out pointer-events-none">
+        <div
+          aria-hidden="true"
+          className="absolute -right-8 -bottom-8 text-blue-200/40 opacity-30 group-hover:scale-125 group-hover:rotate-12 transition-transform duration-1000 ease-out pointer-events-none"
+        >
           <LifeBuoy size={140} strokeWidth={1} />
         </div>
 
@@ -150,16 +152,16 @@ export const WalletSecondaryCards: React.FC<WalletSecondaryCardsProps> = ({
               <LifeBuoy className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
-              <h3 className="font-bold text-slate-800 text-xs sm:text-sm leading-none">
+              <h2 className="font-bold text-slate-800 text-xs sm:text-sm leading-none">
                 مركز المساعدة
-              </h3>
-              <span className="text-[9px] text-blue-600 font-black uppercase tracking-widest">
+              </h2>
+              <span className="text-[9px] text-blue-700 font-black uppercase tracking-widest">
                 Support Hub
               </span>
             </div>
           </div>
 
-          <p className="text-[11px] sm:text-xs text-slate-500 mb-4 sm:mb-5 leading-relaxed font-bold">
+          <p className="text-[11px] sm:text-xs text-slate-600 mb-4 sm:mb-5 leading-relaxed font-bold">
             هل تواجه مشكلة؟ فريق الدعم متاح لمساعدتك في أي وقت لحل جميع
             استفساراتك.
           </p>

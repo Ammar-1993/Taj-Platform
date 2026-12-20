@@ -19,7 +19,7 @@ export default function FinancialRecordPage() {
       <PageHeader
         title="السجل المالي"
         subtitle="تتبع جميع حركات محفظتك المالية، من شحن رصيد وأرباح وسحوبات."
-        icon={<Wallet />}
+        icon={<Wallet aria-hidden="true" />}
       />
 
       {error && (

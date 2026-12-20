@@ -14,9 +14,9 @@ export function WalletSummary({ balance }: WalletSummaryProps) {
   const { isTeacher, isParent, isStudent } = useUserRole();
 
   return (
-    <div className="bg-white rounded-xl shadow-sm p-6 mb-8 flex items-center justify-between border border-slate-100">
+    <div className="bg-white rounded-xl shadow-sm p-6 mt-6 mb-8 flex items-center justify-between border border-slate-100">
       <div className="flex flex-col gap-1">
-        <p className="text-sm text-slate-500 font-medium">الرصيد المتاح</p>
+        <h2 className="text-sm text-slate-600 font-bold">الرصيد المتاح</h2>
         <div className="text-2xl font-bold text-slate-900">
           <CurrencyDisplay amount={balance} />
         </div>
@@ -24,21 +24,21 @@ export function WalletSummary({ balance }: WalletSummaryProps) {
 
       <div className="flex gap-3">
         {(isParent || isStudent) && (
-          <Link href="/dashboard/top-up">
-            <Button className="flex items-center gap-2 rounded-lg font-bold h-11 px-6 shadow-sm">
-              <PlusCircle size={18} />
+          <Button asChild className="flex items-center gap-2 rounded-lg font-bold h-11 px-6 shadow-sm">
+            <Link href="/dashboard/top-up">
+              <PlusCircle size={18} aria-hidden="true" />
               <span>شحن المحفظة</span>
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         )}
 
         {isTeacher && (
-          <Link href="/dashboard/payout">
-            <Button variant="outline" className="flex items-center gap-2 rounded-lg font-bold h-11 px-6 border-slate-200 hover:bg-slate-50">
-              <ArrowUpCircle size={18} />
+          <Button asChild variant="outline" className="flex items-center gap-2 rounded-lg font-bold h-11 px-6 border-slate-200 hover:bg-slate-50">
+            <Link href="/dashboard/payout">
+              <ArrowUpCircle size={18} aria-hidden="true" />
               <span>سحب الأرباح</span>
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         )}
       </div>
     </div>

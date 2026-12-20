@@ -148,31 +148,32 @@ export default function ChildrenManagementPage() {
                 {/* فورم الإضافة المحدث */}
                 {showForm && (
                     <Card className="bg-white/90 backdrop-blur-md rounded-[2.5rem] border-white/50 p-8 md:p-10">
-                        <h3 className="font-bold text-xl text-indigo-900 mb-8 flex items-center gap-3">
+                        <h2 className="font-bold text-xl text-indigo-900 mb-8 flex items-center gap-3">
                             <span className="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center shadow-inner">
                                 <GraduationCap className="w-5 h-5" />
                             </span>
                             إنشاء حساب جديد للابن
-                        </h3>
+                        </h2>
                         <form onSubmit={handleAddChild} className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-4">
                                 <div>
-                                    <label className="block text-sm font-bold mb-2 text-gray-700 mr-1">اسم الابن الكامل *</label>
-                                    <Input type="text" required value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} placeholder="مثال: أحمد محمد" />
+                                    <label htmlFor="child-name" className="block text-sm font-bold mb-2 text-gray-700 mr-1">اسم الابن الكامل *</label>
+                                    <Input id="child-name" type="text" required value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} placeholder="مثال: أحمد محمد" />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-bold mb-2 text-gray-700 mr-1">البريد الإلكتروني (للدخول) *</label>
-                                    <Input type="email" required value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} dir="ltr" placeholder="child@taj-platform.com" className="tracking-tight" />
+                                    <label htmlFor="child-email" className="block text-sm font-bold mb-2 text-gray-700 mr-1">البريد الإلكتروني (للدخول) *</label>
+                                    <Input id="child-email" type="email" required value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} dir="ltr" placeholder="child@taj-platform.com" className="tracking-tight" />
                                 </div>
                             </div>
                             <div className="space-y-4">
                                 <div>
-                                    <label className="block text-sm font-bold mb-2 text-gray-700 mr-1">كلمة المرور *</label>
-                                    <Input type="password" required minLength={6} value={formData.password} onChange={e => setFormData({ ...formData, password: e.target.value })} dir="ltr" placeholder="••••••••" />
+                                    <label htmlFor="child-password" className="block text-sm font-bold mb-2 text-gray-700 mr-1">كلمة المرور *</label>
+                                    <Input id="child-password" type="password" required minLength={6} value={formData.password} onChange={e => setFormData({ ...formData, password: e.target.value })} dir="ltr" placeholder="••••••••" />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-bold mb-2 text-gray-700 mr-1">المرحلة الدراسية *</label>
+                                    <label htmlFor="child-grade-level" className="block text-sm font-bold mb-2 text-gray-700 mr-1">المرحلة الدراسية *</label>
                                     <Select
+                                        id="child-grade-level"
                                         required
                                         value={formData.grade_level_id}
                                         onChange={e => setFormData({ ...formData, grade_level_id: e.target.value })}
@@ -222,14 +223,14 @@ export default function ChildrenManagementPage() {
                                         {child.name.charAt(0)}
                                     </div>
                                     <div className="space-y-1">
-                                        <h3 className="font-bold text-xl text-gray-900 group-hover:text-indigo-700 transition-colors">{child.name}</h3>
-                                        <p className="text-xs text-gray-400 font-bold opacity-60 tracking-tight">{child.email}</p>
+                                        <h2 className="font-bold text-xl text-gray-900 group-hover:text-indigo-700 transition-colors">{child.name}</h2>
+                                        <p className="text-xs text-slate-600 font-bold tracking-tight">{child.email}</p>
                                     </div>
                                 </div>
 
                                 <div className="space-y-4">
                                     <div className="flex justify-between items-center bg-gray-50/50 p-4 rounded-2xl border border-gray-100 shadow-sm">
-                                        <span className="text-[10px] font-bold text-gray-400">المرحلة الدراسية</span>
+                                        <span className="text-[10px] font-bold text-slate-600">المرحلة الدراسية</span>
                                         <span className="bg-white/50 backdrop-blur-sm text-indigo-700 px-4 py-1.5 rounded-xl text-sm font-bold shadow-sm ring-1 ring-indigo-100/50">
                                             {child.student_profile?.grade_level?.name || 'غير محدد'}
                                         </span>
@@ -240,9 +241,11 @@ export default function ChildrenManagementPage() {
                                         <div className="flex items-center justify-between gap-4">
                                             <div className="flex flex-col gap-0.5">
                                                 <span className="text-xs font-bold text-gray-800">إذن الحجز المباشر</span>
-                                                <p className="text-[9px] text-gray-400 font-bold leading-tight">تفعيل إمكانية حجز الحصص والدفع بشكل مستقل.</p>
+                                                <p className="text-[9px] text-slate-600 font-bold leading-tight">تفعيل إمكانية حجز الحصص والدفع بشكل مستقل.</p>
                                             </div>
                                             <button
+                                                type="button"
+                                                aria-pressed={Boolean(child.student_profile?.can_book_independently)}
                                                 onClick={() => handleTogglePermission(child.id)}
                                                 className={`min-w-[80px] px-3 py-2.5 rounded-2xl text-[10px] font-bold transition-all duration-300 shadow-sm flex items-center justify-center gap-1.5 ${child.student_profile?.can_book_independently
                                                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-100 hover:bg-emerald-100'

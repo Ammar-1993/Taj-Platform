@@ -77,11 +77,12 @@ export const TeacherNotifications: React.FC<TeacherNotificationsProps> = ({
               </span>
             </p>
             <button
+              type="button"
               onClick={() => {
                 setHiddenIds(prev => new Set(prev).add(notif.id));
                 markNotificationAsRead(notif.id);
               }}
-              className="text-sm font-medium text-amber-700 hover:text-amber-900 hover:bg-amber-100/50 px-3 py-1.5 rounded-md transition-all whitespace-nowrap flex items-center gap-1.5"
+              className="text-sm font-medium text-amber-800 hover:text-amber-950 hover:bg-amber-100/50 px-3 py-1.5 rounded-md transition-all whitespace-nowrap flex items-center gap-1.5"
             >
               <span>تحديد كمقروء</span>
               <Check className="w-3.5 h-3.5 opacity-70" />
