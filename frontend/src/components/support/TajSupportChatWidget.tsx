@@ -153,7 +153,11 @@ export const TajSupportChatWidget: React.FC = () => {
             >
               <input
                 ref={inputRef}
+                id="taj-support-chat-input"
+                name="support_message"
                 type="text"
+                autoComplete="off"
+                aria-label="اكتب سؤالك لمساعد تاج الذكي"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder="اكتب سؤالك هنا (مثال: كيف أضمن حقي المالي؟)..."

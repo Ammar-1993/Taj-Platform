@@ -126,6 +126,9 @@ export default function SupportPage() {
 
                 <form onSubmit={handleSubmitTicket} className="space-y-5">
                   <Input
+                    id="support-subject"
+                    name="subject"
+                    autoComplete="off"
                     label="موضوع المشكلة:"
                     type="text"
                     required
@@ -140,6 +143,7 @@ export default function SupportPage() {
                     </label>
                     <Select
                       id="support-booking-id"
+                      name="booking_id"
                       value={bookingId}
                       onChange={(e) => setBookingId(e.target.value)}
                     >
@@ -154,6 +158,9 @@ export default function SupportPage() {
                   </div>
 
                   <Textarea
+                    id="support-description"
+                    name="description"
+                    autoComplete="off"
                     label="تفاصيل المشكلة:"
                     required
                     rows={4}

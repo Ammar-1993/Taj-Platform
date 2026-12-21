@@ -265,6 +265,8 @@ export default function SettingsPage() {
                 </div>
 
                 <input 
+                  id="settings-avatar-upload"
+                  name="avatar"
                   type="file" 
                   ref={avatarInputRef} 
                   aria-label="رفع الصورة الشخصية"
@@ -294,6 +296,8 @@ export default function SettingsPage() {
 
               {/* Full Name */}
               <Input
+                id="settings-name"
+                autoComplete="name"
                 label="الاسم الكامل"
                 {...register("name", { required: "الاسم مطلوب" })}
                 error={errors.name?.message}
@@ -312,7 +316,9 @@ export default function SettingsPage() {
                   </div>
                   <input
                     id="settings-email"
+                    name="email"
                     type="email"
+                    autoComplete="email"
                     value={user.email}
                     disabled
                     dir="ltr"
@@ -335,7 +341,9 @@ export default function SettingsPage() {
                   </div>
                   <input
                     id="settings-phone"
+                    name="phone"
                     type="tel"
+                    autoComplete="tel"
                     value={user.phone || "غير محدد"}
                     disabled
                     dir="ltr"
@@ -355,7 +363,9 @@ export default function SettingsPage() {
                   </div>
                   <input
                     id="settings-role"
+                    name="account_role"
                     type="text"
+                    autoComplete="off"
                     value={
                       user.roles?.map(r => 
                         r.name === 'parent' ? 'ولي أمر' : 
@@ -380,7 +390,9 @@ export default function SettingsPage() {
                   </div>
                   <input
                     id="settings-member-id"
+                    name="member_id"
                     type="text"
+                    autoComplete="off"
                     value={`TAJ-${user.id?.toString().padStart(6, '0')}`}
                     disabled
                     dir="ltr"
@@ -408,6 +420,8 @@ export default function SettingsPage() {
 
               <div className="px-10 pb-10 pt-4 space-y-6">
                 <Input
+                  id="settings-current-password"
+                  autoComplete="current-password"
                   label="كلمة المرور الحالية"
                   type="password"
                   dir="ltr"
@@ -417,6 +431,8 @@ export default function SettingsPage() {
                 />
 
                 <Input
+                  id="settings-new-password"
+                  autoComplete="new-password"
                   label="كلمة المرور الجديدة"
                   type="password"
                   dir="ltr"
@@ -429,6 +445,8 @@ export default function SettingsPage() {
                 />
 
                 <Input
+                  id="settings-password-confirmation"
+                  autoComplete="new-password"
                   label="تأكيد كلمة المرور الجديدة"
                   type="password"
                   dir="ltr"

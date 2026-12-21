@@ -61,8 +61,15 @@ describe("LoginPage", () => {
 
     render(<LoginPage />);
 
-    await user.type(screen.getByPlaceholderText("name@taj.com"), "teacher@taj.com");
-    await user.type(screen.getByPlaceholderText("••••••••"), "12345678");
+    const emailInput = screen.getByPlaceholderText("name@taj.com");
+    const passwordInput = screen.getByPlaceholderText("••••••••");
+    expect(emailInput).toHaveAttribute("name", "email");
+    expect(emailInput).toHaveAttribute("autocomplete", "email");
+    expect(passwordInput).toHaveAttribute("name", "password");
+    expect(passwordInput).toHaveAttribute("autocomplete", "current-password");
+
+    await user.type(emailInput, "teacher@taj.com");
+    await user.type(passwordInput, "12345678");
     await user.click(screen.getByRole("button", { name: /تسجيل الدخول/i }));
 
     await waitFor(() => {

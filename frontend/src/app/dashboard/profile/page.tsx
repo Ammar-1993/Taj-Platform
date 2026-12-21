@@ -192,6 +192,7 @@ export default function TeacherProfilePage() {
                                         <label htmlFor="teacher-subject" className="block text-sm font-bold text-gray-700 mb-3 mr-1">المادة التي تدرسها *</label>
                                         <Select 
                                             id="teacher-subject"
+                                            name="subject_id"
                                             required 
                                             value={subjectId} 
                                             onChange={(e) => setSubjectId(e.target.value)} 
@@ -204,6 +205,9 @@ export default function TeacherProfilePage() {
                                     </div>
 
                                     <Textarea
+                                        id="teacher-bio"
+                                        name="bio"
+                                        autoComplete="off"
                                         label="نبذة تعريفية (Bio) *"
                                         required 
                                         minLength={10}
@@ -242,6 +246,7 @@ export default function TeacherProfilePage() {
                                         <div className="flex flex-col gap-3">
                                             <input 
                                                 id="national_id"
+                                                name="national_id"
                                                 type="file" 
                                                 accept=".jpg,.jpeg,.png,.pdf"
                                                 required={!profile?.national_id_path}
@@ -273,6 +278,7 @@ export default function TeacherProfilePage() {
                                         <div className="flex flex-col gap-3">
                                             <input 
                                                 id="degree"
+                                                name="degree"
                                                 type="file" 
                                                 accept=".jpg,.jpeg,.png,.pdf"
                                                 required={!profile?.degree_path}

@@ -155,6 +155,9 @@ function ResetPasswordForm() {
 
               <div className="space-y-4">
                 <Input
+                  id="reset-email"
+                  name="email"
+                  autoComplete="email"
                   label="البريد الإلكتروني"
                   type="email"
                   required
@@ -166,6 +169,9 @@ function ResetPasswordForm() {
                   disabled
                 />
                 <Input
+                  id="reset-password"
+                  name="password"
+                  autoComplete="new-password"
                   label="كلمة المرور الجديدة"
                   type="password"
                   required
@@ -181,6 +187,9 @@ function ResetPasswordForm() {
                   icon={<Lock className="w-4 h-4" />}
                 />
                 <Input
+                  id="reset-password-confirmation"
+                  name="password_confirmation"
+                  autoComplete="new-password"
                   label="تأكيد كلمة المرور"
                   type="password"
                   required

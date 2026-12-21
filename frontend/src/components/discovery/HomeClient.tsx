@@ -207,7 +207,10 @@ export default function HomeClient({
             {/* حقل البحث باسم المعلم */}
             <div className="w-full md:flex-1 relative">
               <Input
+                id="home-teacher-search"
+                name="teacher_search"
                 type="text"
+                autoComplete="off"
                 placeholder="ابحث باسم المعلم أو المادة..."
                 aria-label="ابحث باسم المعلم أو المادة"
                 value={search}
@@ -231,6 +234,8 @@ export default function HomeClient({
             {/* قائمة تصفية المواد */}
             <div className="w-full md:w-1/4 relative">
               <Select
+                id="home-subject-filter"
+                name="subject_filter"
                 aria-label="تصفية المعلمين حسب المادة الدراسية"
                 value={subjectId}
                 onChange={(e) => setSubjectId(e.target.value)}
@@ -249,6 +254,8 @@ export default function HomeClient({
             {/* قائمة خيارات الترتيب */}
             <div className="w-full md:w-1/4 relative">
               <Select
+                id="home-sort-filter"
+                name="sort_filter"
                 aria-label="ترتيب المعلمين"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}

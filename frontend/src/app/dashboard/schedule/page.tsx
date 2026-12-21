@@ -151,6 +151,8 @@ export default function TeacherSchedulePage() {
                 </label>
                 <Input
                   id="slot-date"
+                  name="slot_date"
+                  autoComplete="off"
                   type="date"
                   required
                   min={today}
@@ -165,6 +167,8 @@ export default function TeacherSchedulePage() {
                   </label>
                   <Input
                     id="slot-start-time"
+                    name="start_time"
+                    autoComplete="off"
                     type="time"
                     required
                     value={startTime}
@@ -186,6 +190,8 @@ export default function TeacherSchedulePage() {
                   </label>
                   <Input
                     id="slot-end-time"
+                    name="end_time"
+                    autoComplete="off"
                     type="time"
                     required
                     value={endTime}

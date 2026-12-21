@@ -76,6 +76,9 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ pendingReview, onSucce
       </div>
 
       <Textarea
+        id="review-comment"
+        name="comment"
+        autoComplete="off"
         label="تعليقك (اختياري):"
         placeholder="اكتب تعليقك هنا..."
         value={comment}

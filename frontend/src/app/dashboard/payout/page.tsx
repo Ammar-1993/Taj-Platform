@@ -158,6 +158,8 @@ export default function PayoutPage() {
                                     <label htmlFor="payout-amount" className="block text-xs font-black text-slate-600 uppercase tracking-wider mb-2 mr-1">المبلغ المراد سحبه (ر.س):</label>
                                     <Input 
                                         id="payout-amount"
+                                        name="amount"
+                                        autoComplete="off"
                                         type="number" 
                                         min="50"
                                         step="0.01"
@@ -173,6 +175,8 @@ export default function PayoutPage() {
                                     <label htmlFor="payout-bank" className="block text-xs font-black text-slate-600 uppercase tracking-wider mb-2 mr-1">اسم البنك:</label>
                                     <Select
                                         id="payout-bank"
+                                        name="bank_name"
+                                        autoComplete="off"
                                         required
                                         value={bankName}
                                         onChange={(e) => setBankName(e.target.value)}
@@ -191,6 +195,8 @@ export default function PayoutPage() {
                                     <label htmlFor="payout-iban" className="block text-xs font-black text-slate-600 uppercase tracking-wider mb-2 mr-1">رقم الآيبان (IBAN):</label>
                                     <Input 
                                         id="payout-iban"
+                                        name="iban"
+                                        autoComplete="off"
                                         type="text" 
                                         required 
                                         value={iban} 

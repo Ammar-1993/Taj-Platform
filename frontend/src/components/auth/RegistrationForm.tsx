@@ -228,6 +228,9 @@ export function RegistrationForm({
                   {/* حقل الاسم (يأخذ العرض كاملاً) */}
                   <div className="sm:col-span-2">
                     <Input
+                      id="register-name"
+                      name="name"
+                      autoComplete="name"
                       label={nameLabel}
                       type="text"
                       required
@@ -246,6 +249,9 @@ export function RegistrationForm({
                   {/* حقل البريد الإلكتروني (يأخذ نصف العرض) */}
                   <div className="flex flex-col gap-1">
                     <Input
+                      id="register-email"
+                      name="email"
+                      autoComplete="email"
                       label="البريد الإلكتروني *"
                       type="email"
                       required
@@ -284,6 +290,9 @@ export function RegistrationForm({
                   {/* حقل رقم الجوال (يأخذ نصف العرض) */}
                   <div className="flex flex-col gap-1">
                     <Input
+                      id="register-phone"
+                      name="phone"
+                      autoComplete="tel"
                       label="رقم الجوال *"
                       type="tel"
                       required
@@ -325,6 +334,9 @@ export function RegistrationForm({
                   {/* حقل كلمة المرور (يأخذ العرض كاملاً) */}
                   <div className="sm:col-span-2">
                     <Input
+                      id="register-password"
+                      name="password"
+                      autoComplete="new-password"
                       label="كلمة المرور *"
                       type="password"
                       required
