@@ -384,6 +384,7 @@ export default function TeacherProfileClient({
                     </label>
                     <Select
                       id="booking-child-select"
+                      name="child_id"
                       value={selectedChildId}
                       onChange={(e) => setSelectedChildId(e.target.value)}
                       className="h-11 bg-white/90 border-slate-200/90 rounded-xl text-xs sm:text-sm font-bold focus:border-indigo-400"
@@ -407,7 +408,9 @@ export default function TeacherProfileClient({
                   </label>
                   <Input
                     id="booking-promo-code"
+                    name="promo_code"
                     type="text"
+                    autoComplete="off"
                     placeholder="أدخل الكود إن وجد (مثل: TAJ2026)"
                     value={promoCode}
                     onChange={(e) => setPromoCode(e.target.value)}

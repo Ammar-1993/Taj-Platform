@@ -33,7 +33,11 @@ describe('TajSupportChatWidget', () => {
     fireEvent.click(fab)
 
     expect(screen.getByText('متصل الآن • جاهز لمساعدتك')).toBeInTheDocument()
-    expect(screen.getByPlaceholderText(/اكتب سؤالك هنا/i)).toBeInTheDocument()
+    const chatInput = screen.getByPlaceholderText(/اكتب سؤالك هنا/i)
+    expect(chatInput).toBeInTheDocument()
+    expect(chatInput).toHaveAttribute('id', 'taj-support-chat-input')
+    expect(chatInput).toHaveAttribute('name', 'support_message')
+    expect(chatInput).toHaveAttribute('autocomplete', 'off')
     expect(screen.getByText(/كيف أبدأ بحجز أول حصة؟/)).toBeInTheDocument()
   })
 

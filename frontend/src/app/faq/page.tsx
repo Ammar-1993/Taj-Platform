@@ -202,7 +202,10 @@ export default function FAQPage() {
             </div>
             
             <input
+              id="faq-search-input"
+              name="faq_search"
               type="search"
+              autoComplete="off"
               aria-label="ابحث في الأسئلة الشائعة"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}

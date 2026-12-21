@@ -158,22 +158,23 @@ export default function ChildrenManagementPage() {
                             <div className="space-y-4">
                                 <div>
                                     <label htmlFor="child-name" className="block text-sm font-bold mb-2 text-gray-700 mr-1">اسم الابن الكامل *</label>
-                                    <Input id="child-name" type="text" required value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} placeholder="مثال: أحمد محمد" />
+                                    <Input id="child-name" name="child_name" autoComplete="off" type="text" required value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} placeholder="مثال: أحمد محمد" />
                                 </div>
                                 <div>
                                     <label htmlFor="child-email" className="block text-sm font-bold mb-2 text-gray-700 mr-1">البريد الإلكتروني (للدخول) *</label>
-                                    <Input id="child-email" type="email" required value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} dir="ltr" placeholder="child@taj-platform.com" className="tracking-tight" />
+                                    <Input id="child-email" name="child_email" autoComplete="off" type="email" required value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} dir="ltr" placeholder="child@taj-platform.com" className="tracking-tight" />
                                 </div>
                             </div>
                             <div className="space-y-4">
                                 <div>
                                     <label htmlFor="child-password" className="block text-sm font-bold mb-2 text-gray-700 mr-1">كلمة المرور *</label>
-                                    <Input id="child-password" type="password" required minLength={6} value={formData.password} onChange={e => setFormData({ ...formData, password: e.target.value })} dir="ltr" placeholder="••••••••" />
+                                    <Input id="child-password" name="child_password" autoComplete="new-password" type="password" required minLength={6} value={formData.password} onChange={e => setFormData({ ...formData, password: e.target.value })} dir="ltr" placeholder="••••••••" />
                                 </div>
                                 <div>
                                     <label htmlFor="child-grade-level" className="block text-sm font-bold mb-2 text-gray-700 mr-1">المرحلة الدراسية *</label>
                                     <Select
                                         id="child-grade-level"
+                                        name="grade_level_id"
                                         required
                                         value={formData.grade_level_id}
                                         onChange={e => setFormData({ ...formData, grade_level_id: e.target.value })}

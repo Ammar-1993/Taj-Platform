@@ -103,6 +103,9 @@ export default function ForgotPasswordPage() {
 
                 <div className="space-y-4">
                   <Input
+                    id="forgot-email"
+                    name="email"
+                    autoComplete="email"
                     label="البريد الإلكتروني"
                     type="email"
                     value={email}

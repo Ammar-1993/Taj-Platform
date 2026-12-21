@@ -116,6 +116,9 @@ function LoginFormContent() {
 
               <div className="space-y-4">
                 <Input
+                  id="login-email"
+                  name="email"
+                  autoComplete="email"
                   label="البريد الإلكتروني"
                   type="email"
                   required
@@ -132,6 +135,9 @@ function LoginFormContent() {
                 />
 
                 <Input
+                  id="login-password"
+                  name="password"
+                  autoComplete="current-password"
                   label="كلمة المرور"
                   labelAction={
                     <Link

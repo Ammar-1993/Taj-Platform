@@ -224,6 +224,8 @@ export default function TopUpPage() {
                                         </label>
                                         <Input
                                             id="topup-custom-amount"
+                                            name="custom_amount"
+                                            autoComplete="off"
                                             type="number"
                                             min="10"
                                             step="1"
