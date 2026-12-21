@@ -23,14 +23,22 @@ const sampleTransactions: WalletTransaction[] = [
 ];
 
 describe("WalletSecondaryCards", () => {
-  it("renders empty state when transactions list is empty", () => {
-    render(<WalletSecondaryCards transactions={[]} isCollapsed={false} />);
+  it("renders empty state when transactions list is empty without injecting skipped heading levels", () => {
+    const { container } = render(
+      <WalletSecondaryCards transactions={[]} isCollapsed={false} />
+    );
     expect(screen.getByText("لا توجد عمليات سابقة")).toBeInTheDocument();
-    expect(screen.getByText("مركز المساعدة")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: /آخر العمليات المالية/i })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "مركز المساعدة" })
+    ).toBeInTheDocument();
+    expect(container.querySelector("h3, h4")).toBeNull();
     expect(screen.getByText("فتح تذكرة دعم فني")).toBeInTheDocument();
   });
 
-  it("renders formatted transactions for parent roleContext", () => {
+  it("renders formatted transactions for parent roleContext with valid <ul> -> <li> -> <a> list nesting", () => {
     render(
       <WalletSecondaryCards
         transactions={sampleTransactions}
@@ -38,6 +46,11 @@ describe("WalletSecondaryCards", () => {
         roleContext="parent"
       />
     );
+
+    const list = screen.getByRole("list");
+    expect(
+      Array.from(list.children).every((child) => child.tagName === "LI")
+    ).toBe(true);
 
     expect(screen.getByText("شحن المحفظة الإلكترونية")).toBeInTheDocument();
     expect(screen.getByText("خصم حجز موعد (ريان)")).toBeInTheDocument();
