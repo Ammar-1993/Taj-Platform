@@ -1,8 +1,18 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import DecorativeBackground from "@/components/layout/DecorativeBackground";
 import BrandEmblem from "@/components/ui/BrandEmblem";
 import { Card } from "@/components/ui/Card";
 import { ArrowLeft, GraduationCap, Presentation, Users, Sparkles, ShieldCheck, CheckCircle2 } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "إنشاء حساب جديد",
+  description:
+    "انضم إلى منصة تاج التعليمية كطالب أو معلم معتمد أو ولي أمر، وابدأ تجربة التعليم التفاعلي المباشر مع نظام الضمان المالي الآمن.",
+  alternates: {
+    canonical: "/register",
+  },
+};
 
 export default function RegisterHubPage() {
   return (

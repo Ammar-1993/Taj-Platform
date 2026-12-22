@@ -58,7 +58,8 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn (): HtmlString => new HtmlString(
-                    '<link rel="icon" href="'.asset('icon.svg').'" type="image/svg+xml">'
+                    '<meta name="robots" content="noindex, nofollow">'
+                    .'<link rel="icon" href="'.asset('icon.svg').'" type="image/svg+xml">'
                     .'<link rel="icon" href="'.asset('icon-192.png').'" sizes="192x192" type="image/png">'
                     .'<link rel="apple-touch-icon" href="'.asset('apple-icon.png').'">'
                     .'<link rel="stylesheet" href="'.asset('css/filament-custom.css').'">'

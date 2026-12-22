@@ -1,4 +1,14 @@
+import type { Metadata } from "next";
 import RegistrationForm from "@/components/auth/RegistrationForm";
+
+export const metadata: Metadata = {
+  title: "إنشاء حساب معلم",
+  description:
+    "انضم لنخبة المعلمين المعتمدين في منصة تاج التعليمية، أدر جدول حصصك المباشرة واسحب أرباحك المضمونة بكل سهولة.",
+  alternates: {
+    canonical: "/register/teacher",
+  },
+};
 
 export default function TeacherRegistrationPage() {
   return (

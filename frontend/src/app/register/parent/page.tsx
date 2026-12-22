@@ -1,4 +1,14 @@
+import type { Metadata } from "next";
 import RegistrationForm from "@/components/auth/RegistrationForm";
+
+export const metadata: Metadata = {
+  title: "إنشاء حساب ولي أمر",
+  description:
+    "أنشئ حساب ولي أمر في منصة تاج التعليمية لإدارة محافظ وحجوزات أبنائك ومتابعة تقدمهم الأكاديمي بشفافية وأمان.",
+  alternates: {
+    canonical: "/register/parent",
+  },
+};
 
 export default function ParentRegistrationPage() {
   return (

@@ -1,4 +1,14 @@
+import type { Metadata } from "next";
 import RegistrationForm from "@/components/auth/RegistrationForm";
+
+export const metadata: Metadata = {
+  title: "إنشاء حساب طالب",
+  description:
+    "أنشئ حساب طالب في منصة تاج التعليمية واحجز حصصك الخصوصية المباشرة مع نخبة المعلمين المعتمدين في جميع المواد والمراحل الدراسية.",
+  alternates: {
+    canonical: "/register/student",
+  },
+};
 
 export default function StudentRegistrationPage() {
   return (
