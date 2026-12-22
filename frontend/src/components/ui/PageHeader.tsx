@@ -83,6 +83,7 @@ export default function PageHeader({
           {showBack && (
             <Link
               href={backHref}
+              prefetch={false}
               className={cn(
                 "flex px-4 py-2 sm:px-5 sm:py-2.5 rounded-taj-md text-xs sm:text-sm font-bold transition-all duration-200 items-center justify-center gap-2",
                 isIndigo 

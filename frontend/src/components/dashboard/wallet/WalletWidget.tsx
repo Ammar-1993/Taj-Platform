@@ -90,6 +90,7 @@ export const WalletWidget: React.FC<WalletWidgetProps> = ({
               >
                 <Link
                   href="/dashboard/payout"
+                  prefetch={false}
                   className="flex items-center justify-center gap-2 text-sm sm:text-base"
                 >
                   <span>طلب سحب الأرباح</span>
@@ -103,6 +104,7 @@ export const WalletWidget: React.FC<WalletWidgetProps> = ({
               >
                 <Link
                   href="/dashboard/top-up"
+                  prefetch={false}
                   className="flex items-center justify-center gap-2 text-sm sm:text-base"
                 >
                   <span>شحن المحفظة</span>

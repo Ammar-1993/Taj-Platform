@@ -124,6 +124,7 @@ export default function MobileHeader() {
               <Link 
                 key={link.href} 
                 href={link.href}
+                prefetch={false}
                 aria-current={isActive ? "page" : undefined}
                 className={`flex items-center gap-3 px-4 py-3.5 rounded-taj-md font-bold transition-all ${
                   isActive 

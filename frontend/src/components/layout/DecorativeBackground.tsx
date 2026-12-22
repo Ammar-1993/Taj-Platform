@@ -31,30 +31,33 @@ export default function DecorativeBackground({
         />
       )}
 
-      {/* 2. Top-Right Ambient Mesh Blob */}
-      <div
-        className="absolute -top-32 -right-32 w-[550px] h-[550px] rounded-full blur-[100px] opacity-70"
-        style={{
-          background: `radial-gradient(circle, ${topLeftColor} 0%, rgba(99, 102, 241, 0.2) 50%, transparent 70%)`,
-        }}
-      />
+      {/* Viewport-locked ambient mesh blobs: keeps 100vh reference height static so async content growth never shifts top-1/2 or -bottom-32 (0.000 CLS) */}
+      <div className="absolute top-0 inset-x-0 h-screen overflow-hidden">
+        {/* 2. Top-Right Ambient Mesh Blob */}
+        <div
+          className="absolute -top-32 -right-32 w-[550px] h-[550px] rounded-full blur-[100px] opacity-70"
+          style={{
+            background: `radial-gradient(circle, ${topLeftColor} 0%, rgba(99, 102, 241, 0.2) 50%, transparent 70%)`,
+          }}
+        />
 
-      {/* 3. Bottom-Left Ambient Mesh Blob with Warm Gold Accent */}
-      <div
-        className="absolute -bottom-32 -left-32 w-[600px] h-[600px] rounded-full blur-[120px] opacity-60"
-        style={{
-          background: `radial-gradient(circle, ${bottomRightColor} 0%, rgba(245, 158, 11, 0.15) 45%, transparent 70%)`,
-        }}
-      />
+        {/* 3. Bottom-Left Ambient Mesh Blob with Warm Gold Accent */}
+        <div
+          className="absolute -bottom-32 -left-32 w-[600px] h-[600px] rounded-full blur-[120px] opacity-60"
+          style={{
+            background: `radial-gradient(circle, ${bottomRightColor} 0%, rgba(245, 158, 11, 0.15) 45%, transparent 70%)`,
+          }}
+        />
 
-      {/* 4. Center Subtle Radial Illumination */}
-      <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full blur-[140px] opacity-35"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(129, 140, 248, 0.25) 0%, rgba(192, 132, 252, 0.15) 50%, transparent 75%)",
-        }}
-      />
+        {/* 4. Center Subtle Radial Illumination */}
+        <div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full blur-[140px] opacity-35"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(129, 140, 248, 0.25) 0%, rgba(192, 132, 252, 0.15) 50%, transparent 75%)",
+          }}
+        />
+      </div>
     </div>
   );
 }

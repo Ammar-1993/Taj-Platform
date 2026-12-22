@@ -8,40 +8,96 @@ import PageHeader from "@/components/ui/PageHeader";
 import { Button } from "@/components/ui/Button";
 import Link from "next/link";
 import { Shield, Search } from "lucide-react";
-import { ParentDashboard } from "@/components/dashboard/ParentDashboard";
 import { StudentTeacherDashboard } from "@/components/dashboard/StudentTeacherDashboard";
 import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
 import { ProfileDropdown } from "@/components/layout";
 import dynamic from "next/dynamic";
+import { Role } from "@/types";
+
+const ParentDashboard = dynamic(() =>
+  import("@/components/dashboard/ParentDashboard").then(
+    (mod) => mod.ParentDashboard,
+  ),
+);
+
+const DashboardRealtimeBridge = dynamic(
+  () =>
+    import("@/components/dashboard/DashboardRealtimeBridge").then(
+      (mod) => mod.DashboardRealtimeBridge,
+    ),
+  { ssr: false },
+);
+
 const ReviewModal = dynamic(
   () =>
     import("@/components/dashboard/ReviewModal").then((mod) => mod.ReviewModal),
   { ssr: false },
 );
-import { Role } from "@/types";
-import { useEcho } from "@/hooks/useEcho";
-
-function DashboardRealtimeBridge() {
-  useEcho();
-  return null;
-}
 
 function DashboardContent() {
   const { user, loading: authLoading, logout } = useAuth();
   const router = useRouter();
   const [realtimeReady, setRealtimeReady] = useState(false);
 
-  // تأجيل تهيئة اتصال WebSocket (Reverb / Pusher) لما بعد اكتمال الرسم الأولي (LCP/TBT)
+  // تأجيل تهيئة اتصال WebSocket (Reverb / Pusher) لما بعد التفاعل الفعلي أو فترة الخمول خارج نافذة TBT
   useEffect(() => {
     if (!user?.id || realtimeReady) return;
 
-    const timer = window.setTimeout(() => {
-      setRealtimeReady(true);
-    }, 1500);
+    let activated = false;
+    let fallbackTimer: number | undefined;
+    let idleHandle: number | undefined;
 
-    return () => {
-      window.clearTimeout(timer);
+    const activate = () => {
+      if (activated) return;
+      activated = true;
+      cleanup();
+      setRealtimeReady(true);
     };
+
+    const interactionEvents = [
+      "pointerdown",
+      "keydown",
+      "touchstart",
+      "scroll",
+    ] as const;
+
+    const cleanup = () => {
+      for (const evt of interactionEvents) {
+        window.removeEventListener(evt, activate);
+      }
+      window.removeEventListener("load", scheduleIdleActivation);
+      if (fallbackTimer !== undefined) {
+        window.clearTimeout(fallbackTimer);
+      }
+      if (
+        idleHandle !== undefined &&
+        typeof window.cancelIdleCallback === "function"
+      ) {
+        window.cancelIdleCallback(idleHandle);
+      }
+    };
+
+    for (const evt of interactionEvents) {
+      window.addEventListener(evt, activate, { once: true, passive: true });
+    }
+
+    const scheduleIdleActivation = () => {
+      fallbackTimer = window.setTimeout(() => {
+        if (typeof window.requestIdleCallback === "function") {
+          idleHandle = window.requestIdleCallback(activate, { timeout: 2000 });
+        } else {
+          activate();
+        }
+      }, 6500);
+    };
+
+    if (document.readyState === "complete") {
+      scheduleIdleActivation();
+    } else {
+      window.addEventListener("load", scheduleIdleActivation, { once: true });
+    }
+
+    return cleanup;
   }, [user?.id, realtimeReady]);
 
   const isTeacher =
@@ -125,7 +181,7 @@ function DashboardContent() {
                   variant="outline"
                   className="bg-white/20 border-white/20 text-white hover:bg-white/30 h-11 px-5 rounded-taj-md"
                 >
-                  <Link href="/">
+                  <Link href="/" prefetch={false}>
                     <Search className="w-4 h-4 mr-2" aria-hidden="true" />
                     {isParent
                       ? "اختر المعلم المفضل لأبنائك"

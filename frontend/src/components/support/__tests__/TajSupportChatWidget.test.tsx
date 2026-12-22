@@ -22,7 +22,13 @@ describe('TajSupportChatWidget', () => {
   it('renders the floating action button (FAB)', () => {
     render(<TajSupportChatWidget />)
 
-    expect(screen.getByRole('button', { name: /فتح المساعد الذكي للدعم الفني/i })).toBeInTheDocument()
+    const fab = screen.getByRole('button', { name: /فتح المساعد الذكي للدعم الفني/i })
+    expect(fab).toBeInTheDocument()
+    // WCAG 2.5.3 Label in Name: accessible name includes visible text on both mobile & desktop
+    expect(fab).toHaveAttribute(
+      'aria-label',
+      expect.stringContaining('مساعد تاج الذكي دعم فوري')
+    )
     expect(screen.getByText('مساعد تاج الذكي')).toBeInTheDocument()
   })
 

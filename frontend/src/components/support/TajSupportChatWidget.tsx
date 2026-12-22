@@ -41,19 +41,26 @@ export const TajSupportChatWidget: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          aria-label="فتح المساعد الذكي للدعم الفني"
+          aria-label={
+            isOpen
+              ? "إغلاق المساعد"
+              : "مساعد تاج الذكي دعم فوري - فتح المساعد الذكي للدعم الفني"
+          }
           className="group relative flex items-center gap-2.5 px-4 py-2.5 sm:py-3 rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-slate-800 shadow-lg transition-colors duration-200 motion-reduce:transition-none active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
         >
           {isOpen ? (
             <>
-              <ChevronDown className="w-4 h-4 text-slate-300 transition-transform duration-200 motion-reduce:transition-none" />
+              <ChevronDown
+                aria-hidden="true"
+                className="w-4 h-4 text-slate-300 transition-transform duration-200 motion-reduce:transition-none"
+              />
               <span className="text-xs sm:text-sm font-bold">إغلاق المساعد</span>
             </>
           ) : (
             <>
               <div className="relative">
                 <div className="w-7 h-7 rounded-full bg-brand-600 flex items-center justify-center">
-                  <Bot className="w-4 h-4 text-white" />
+                  <Bot className="w-4 h-4 text-white" aria-hidden="true" />
                 </div>
                 {hasUnread && (
                   <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-red-500 rounded-full ring-2 ring-slate-900" />
@@ -103,17 +110,19 @@ export const TajSupportChatWidget: React.FC = () => {
                 type="button"
                 onClick={handleClearChat}
                 title="مسح المحادثة والبدء من جديد"
+                aria-label="مسح المحادثة والبدء من جديد"
                 className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
               >
-                <RotateCcw className="w-4 h-4" />
+                <RotateCcw className="w-4 h-4" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
                 title="إغلاق النافذة"
+                aria-label="إغلاق النافذة"
                 className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           </div>

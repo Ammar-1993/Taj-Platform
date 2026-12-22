@@ -218,6 +218,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
               >
                 <Link
                   href="/dashboard/top-up"
+                  prefetch={false}
                   className="flex items-center justify-center gap-2 text-sm sm:text-base"
                 >
                   <span>شحن المحفظة</span>
@@ -264,6 +265,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                   </div>
                   <Link
                     href="/dashboard/children"
+                    prefetch={false}
                     className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 hover:underline transition-colors"
                   >
                     إدارة الأبناء
@@ -278,6 +280,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                     </p>
                     <Link
                       href="/dashboard/children"
+                      prefetch={false}
                       className="inline-flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:text-indigo-700 hover:underline"
                     >
                       إضافة حساب ابن جديد
@@ -293,6 +296,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                         <Link
                           key={w.id}
                           href="/dashboard/children"
+                          prefetch={false}
                           className="block group/child"
                         >
                           <div

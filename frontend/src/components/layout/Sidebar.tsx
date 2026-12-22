@@ -77,6 +77,7 @@ export default function Sidebar() {
             <Link 
               key={link.href} 
               href={link.href}
+              prefetch={false}
               aria-label={link.name}
               aria-current={isActive ? "page" : undefined}
               className={cn(

@@ -21,9 +21,15 @@ describe("DeferredSupportChat", () => {
   it("renders the lightweight FAB shell without loading the full widget", () => {
     render(<DeferredSupportChat />);
 
-    expect(
-      screen.getByRole("button", { name: /فتح المساعد الذكي للدعم الفني/ })
-    ).toBeInTheDocument();
+    const fab = screen.getByRole("button", {
+      name: /فتح المساعد الذكي للدعم الفني/,
+    });
+    expect(fab).toBeInTheDocument();
+    // WCAG 2.5.3 Label in Name: accessible name must include visible text ("مساعد تاج الذكي دعم فوري")
+    expect(fab).toHaveAttribute(
+      "aria-label",
+      expect.stringContaining("مساعد تاج الذكي دعم فوري")
+    );
     expect(screen.getByText("مساعد تاج الذكي")).toBeInTheDocument();
     expect(screen.queryByTestId("full-chat-widget")).not.toBeInTheDocument();
   });

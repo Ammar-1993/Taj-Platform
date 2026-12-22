@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { User, LogOut } from "lucide-react";
 
 interface ProfileDropdownProps {
@@ -9,6 +10,22 @@ interface ProfileDropdownProps {
   imageUrl: string | null;
   settingsPath: string;
   onLogout: () => void;
+}
+
+function canOptimizeAvatarUrl(url: string): boolean {
+  if (url.startsWith("/") && !url.startsWith("//")) return true;
+  try {
+    const { protocol, hostname } = new URL(url);
+    if (protocol !== "https:") return false;
+    return (
+      hostname === "api.taj-edu.online" ||
+      hostname === "ui-avatars.com" ||
+      hostname.endsWith(".r2.dev") ||
+      hostname.endsWith(".cloudflarestorage.com")
+    );
+  } catch {
+    return false;
+  }
 }
 
 export default function ProfileDropdown({
@@ -94,10 +111,13 @@ export default function ProfileDropdown({
         aria-haspopup="true"
       >
         {resolvedImageUrl && !imgError ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             src={resolvedImageUrl}
             alt=""
+            width={40}
+            height={40}
+            sizes="40px"
+            unoptimized={!canOptimizeAvatarUrl(resolvedImageUrl)}
             className="object-cover w-full h-full"
             onError={() => setImgError(true)}
           />
@@ -123,6 +143,7 @@ export default function ProfileDropdown({
           {/* Account Settings */}
           <Link
             href={settingsPath}
+            prefetch={false}
             onClick={() => setIsOpen(false)}
             className="flex items-center gap-3 px-4 py-3 cursor-pointer w-full transition-colors text-text-secondary font-bold hover:text-brand-600 hover:bg-brand-50/50"
             role="menuitem"

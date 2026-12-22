@@ -48,6 +48,7 @@ export const WalletSecondaryCards: React.FC<WalletSecondaryCardsProps> = ({
           </h2>
           <Link
             href="/dashboard/financial-record"
+            prefetch={false}
             className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors group/link"
           >
             <span>عرض الكل</span>
@@ -71,6 +72,7 @@ export const WalletSecondaryCards: React.FC<WalletSecondaryCardsProps> = ({
                 <li key={tx.id}>
                   <Link
                     href="/dashboard/financial-record"
+                    prefetch={false}
                     className="flex items-center gap-2.5 sm:gap-3 p-2.5 sm:p-3 rounded-2xl bg-white/40 hover:bg-white/90 border border-white/60 hover:border-indigo-100 shadow-2xs cursor-pointer transition-all duration-300 group/item hover:-translate-x-0.5"
                   >
                     {/* Status Icon */}
@@ -172,6 +174,7 @@ export const WalletSecondaryCards: React.FC<WalletSecondaryCardsProps> = ({
           >
             <Link
               href="/dashboard/support"
+              prefetch={false}
               className="flex items-center justify-center gap-2"
             >
               <span className="relative z-10 text-xs sm:text-sm">

@@ -25,12 +25,12 @@ function SupportChatFabShell({
         onClick={onActivate}
         onPointerEnter={onPrefetch}
         onFocus={onPrefetch}
-        aria-label="فتح المساعد الذكي للدعم الفني"
+        aria-label="مساعد تاج الذكي دعم فوري - فتح المساعد الذكي للدعم الفني"
         className="group relative flex items-center gap-2.5 px-4 py-2.5 sm:py-3 rounded-full bg-slate-900 hover:bg-slate-800 text-white border border-slate-800 shadow-lg transition-colors duration-200 motion-reduce:transition-none active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
       >
         <div className="relative">
           <div className="w-7 h-7 rounded-full bg-brand-600 flex items-center justify-center">
-            <Bot className="w-4 h-4 text-white" />
+            <Bot className="w-4 h-4 text-white" aria-hidden="true" />
           </div>
         </div>
         <div className="flex flex-col text-start leading-tight">

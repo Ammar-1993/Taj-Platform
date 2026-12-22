@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ReactDOM from "react-dom";
 import * as Sentry from "@sentry/nextjs";
 import { Cairo, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
@@ -76,11 +77,29 @@ export function generateMetadata(): Metadata {
 import { ViewTransitions } from "@/components/providers/ViewTransitions";
 import { DeferredSupportChat } from "@/components/support/DeferredSupportChat";
 
+const API_ORIGIN = (() => {
+  try {
+    const raw = process.env.NEXT_PUBLIC_API_URL;
+    if (!raw) return null;
+    const parsed = new URL(raw);
+    return parsed.protocol === "https:" || parsed.protocol === "http:"
+      ? parsed.origin
+      : null;
+  } catch {
+    return null;
+  }
+})();
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  if (API_ORIGIN) {
+    ReactDOM.preconnect(API_ORIGIN, { crossOrigin: "anonymous" });
+    ReactDOM.prefetchDNS(API_ORIGIN);
+  }
+
   return (
     <html lang="ar" dir="rtl" className={`${cairo.variable} ${mono.variable}`} suppressHydrationWarning>
       <body className={cairo.className} suppressHydrationWarning>
