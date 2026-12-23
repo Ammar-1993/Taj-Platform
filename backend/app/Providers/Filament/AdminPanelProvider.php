@@ -33,7 +33,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('منصة تاج التعليمية')
             ->brandLogo(fn () => view('filament.components.brand-logo'))
             ->brandLogoHeight('2.25rem')
-            ->favicon(asset('favicon.ico'))
+            ->favicon('/favicon.ico')
             ->path('admin')
             ->login(CustomLogin::class)
             ->profile(CustomProfile::class)
@@ -56,13 +56,45 @@ class AdminPanelProvider extends PanelProvider
             ->maxContentWidth(MaxWidth::Full)
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
             ->renderHook(
+                PanelsRenderHook::STYLES_BEFORE,
+                fn (): HtmlString => new HtmlString(
+                    '<link rel="preconnect" href="https://fonts.bunny.net" crossorigin>'
+                )
+            )
+            ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn (): HtmlString => new HtmlString(
                     '<meta name="robots" content="noindex, nofollow">'
-                    .'<link rel="icon" href="'.asset('icon.svg').'" type="image/svg+xml">'
-                    .'<link rel="icon" href="'.asset('icon-192.png').'" sizes="192x192" type="image/png">'
-                    .'<link rel="apple-touch-icon" href="'.asset('apple-icon.png').'">'
-                    .'<link rel="stylesheet" href="'.asset('css/filament-custom.css').'">'
+                    .'<meta name="description" content="بوابة الإدارة والحوكمة لمنصة تاج التعليمية">'
+                    .'<link rel="icon" href="/icon.svg" type="image/svg+xml">'
+                    .'<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">'
+                    .'<link rel="apple-touch-icon" href="/apple-icon.png">'
+                    .'<link rel="stylesheet" href="/css/filament-custom.css">'
+                )
+            )
+            ->renderHook(
+                PanelsRenderHook::BODY_END,
+                fn (): HtmlString => new HtmlString(
+                    '<script data-navigate-once>'
+                    .'(function(){'
+                    .'var sync=function(){'
+                    .'document.querySelectorAll(\'.fi-modal[role="dialog"]\').forEach(function(el){'
+                    .'if(el.hasAttribute("aria-labelledby")){'
+                    .'if(el.hasAttribute("data-taj-fallback-aria")){el.removeAttribute("aria-label");el.removeAttribute("data-taj-fallback-aria");}'
+                    .'}else if(!el.hasAttribute("aria-label")){'
+                    .'el.setAttribute("aria-label","نافذة إجراءات النظام");'
+                    .'el.setAttribute("data-taj-fallback-aria","1");'
+                    .'}'
+                    .'});'
+                    .'};'
+                    .'sync();'
+                    .'document.addEventListener("DOMContentLoaded",sync);'
+                    .'document.addEventListener("livewire:navigated",sync);'
+                    .'if(typeof MutationObserver!=="undefined"&&document.body){'
+                    .'new MutationObserver(sync).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["aria-labelledby"]});'
+                    .'}'
+                    .'})();'
+                    .'</script>'
                 )
             )
             ->renderHook(

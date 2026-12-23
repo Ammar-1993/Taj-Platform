@@ -21,7 +21,7 @@ class CustomLogin extends BaseLogin
             ->autocomplete()
             ->autofocus()
             ->suffixIcon('heroicon-m-envelope') // Moved prefix to suffix (left in RTL)
-            ->extraInputAttributes(['dir' => 'ltr', 'tabindex' => 1]);
+            ->extraInputAttributes(['dir' => 'ltr']);
     }
 
     protected function getPasswordFormComponent(): Component
@@ -38,7 +38,7 @@ class CustomLogin extends BaseLogin
             ->suffixIcon('heroicon-m-lock-closed') // Moved prefix to suffix (left in RTL)
             ->autocomplete('current-password')
             ->required()
-            ->extraInputAttributes(['dir' => 'ltr', 'tabindex' => 2]);
+            ->extraInputAttributes(['dir' => 'ltr']);
     }
 
     public function getHeading(): string|Htmlable

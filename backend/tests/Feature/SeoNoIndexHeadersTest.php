@@ -23,6 +23,25 @@ class SeoNoIndexHeadersTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('<meta name="robots" content="noindex, nofollow">', false);
-        $response->assertSee('icon-192.png', false);
+        $response->assertSee('<meta name="description" content="بوابة الإدارة والحوكمة لمنصة تاج التعليمية">', false);
+        $response->assertSee('<link rel="preconnect" href="https://fonts.bunny.net" crossorigin>', false);
+        $response->assertSee('href="/favicon.ico"', false);
+        $response->assertSee('href="/icon.svg"', false);
+        $response->assertSee('href="/icon-192.png"', false);
+        $response->assertSee('href="/apple-icon.png"', false);
+        $response->assertSee('href="/css/filament-custom.css"', false);
+        $response->assertDontSee('http://api.taj-edu.online/favicon.ico', false);
+        $response->assertDontSee('tabindex="1"', false);
+        $response->assertDontSee('tabindex="2"', false);
+        $response->assertSee('data-taj-fallback-aria', false);
+    }
+
+    public function test_production_nginx_csp_enforces_upgrade_insecure_requests_and_noindex(): void
+    {
+        $headersConfig = file_get_contents(base_path('docker/8.3/nginx-security-headers.conf'));
+
+        $this->assertNotFalse($headersConfig);
+        $this->assertStringContainsString('add_header X-Robots-Tag "noindex, nofollow" always;', $headersConfig);
+        $this->assertStringContainsString('upgrade-insecure-requests;', $headersConfig);
     }
 }
