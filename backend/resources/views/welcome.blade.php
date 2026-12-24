@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="منصة تاج التعليمية — البوابة السحابية الموحدة لمنظومة التعليم التفاعلي المباشر">
     <title>منصة تاج التعليمية — البوابة السحابية الرسمية</title>
     
     <!-- Favicon (Unified Taj Brand Icons — Local, Zero External Dependency) -->
@@ -12,14 +13,11 @@
     <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
     <link rel="apple-touch-icon" href="/apple-icon.png">
 
-    <!-- Fonts: Bunny CDN is whitelisted in Nginx CSP (works in both production & local) -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=cairo:400,500,600,700,800,900&display=swap" rel="stylesheet" />
-
-    <!-- Compiled Vite Assets (if available) -->
-    @if(file_exists(public_path('build/manifest.json')))
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @endif
+    <!-- Fonts: Bunny CDN is whitelisted in Nginx CSP; load only used weights non-blocking -->
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+    <link rel="preload" as="style" href="https://fonts.bunny.net/css?family=cairo:600,700,800,900&display=swap">
+    <link rel="stylesheet" href="https://fonts.bunny.net/css?family=cairo:600,700,800,900&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.bunny.net/css?family=cairo:600,700,800,900&display=swap"></noscript>
 
     <style>
         /* ── Base & Typography ────────────────────────────────────────── */
@@ -63,6 +61,8 @@
             mix-blend-mode: multiply;
             opacity: 0.45;
             pointer-events: none;
+            contain: layout paint;
+            will-change: transform;
             animation: blobFloat 12s infinite alternate ease-in-out;
         }
 
@@ -104,7 +104,7 @@
             position: relative;
             z-index: 10;
             width: 100%;
-            max-w-md: 32rem;
+            max-width: 31rem;
             background: rgba(255, 255, 255, 0.78);
             backdrop-filter: blur(28px);
             -webkit-backdrop-filter: blur(28px);
@@ -115,7 +115,7 @@
                 inset 0 1px 2px rgba(255, 255, 255, 0.9);
             border-radius: 2.5rem;
             padding: 2.75rem 2.25rem 2rem;
-            animation: cardEntrance 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: cardEntrance 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
         @media (min-width: 640px) {
@@ -127,12 +127,20 @@
 
         @keyframes cardEntrance {
             from {
-                opacity: 0;
-                transform: translateY(30px) scale(0.97);
+                opacity: 1;
+                transform: translateY(14px);
             }
             to {
                 opacity: 1;
-                transform: translateY(0) scale(1);
+                transform: translateY(0);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .blob,
+            .glass-card,
+            .pulse-dot-ping {
+                animation: none;
             }
         }
 

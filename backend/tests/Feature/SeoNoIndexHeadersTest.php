@@ -12,6 +12,10 @@ class SeoNoIndexHeadersTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+        $response->assertSee('<meta name="description" content="منصة تاج التعليمية — البوابة السحابية الموحدة لمنظومة التعليم التفاعلي المباشر">', false);
+        $response->assertSee('<link rel="preconnect" href="https://fonts.bunny.net" crossorigin>', false);
+        $response->assertSee('family=cairo:600,700,800,900&display=swap', false);
+        $response->assertDontSee('/build/assets/', false);
         $response->assertSee('href="/favicon.ico"', false);
         $response->assertSee('href="/icon.svg"', false);
         $response->assertSee('href="/icon-192.png"', false);
@@ -42,6 +46,7 @@ class SeoNoIndexHeadersTest extends TestCase
 
         $this->assertNotFalse($headersConfig);
         $this->assertStringContainsString('add_header X-Robots-Tag "noindex, nofollow" always;', $headersConfig);
+        $this->assertStringContainsString('add_header Cross-Origin-Opener-Policy "same-origin" always;', $headersConfig);
         $this->assertStringContainsString('upgrade-insecure-requests;', $headersConfig);
     }
 }
