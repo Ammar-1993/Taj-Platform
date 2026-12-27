@@ -1,5 +1,5 @@
 <x-filament-widgets::widget class="fi-account-widget">
-    <x-filament::section class="relative overflow-hidden transition-all duration-300 hover:shadow-md border border-gray-200/80 dark:border-white/10 bg-white/90 dark:bg-gray-900/80 backdrop-blur-md rounded-2xl">
+    <x-filament::section class="relative overflow-hidden transition duration-300 hover:shadow-md border border-gray-200/80 dark:border-white/10 bg-white/90 dark:bg-gray-900/80 backdrop-blur-md rounded-2xl">
         <div class="flex items-center justify-between gap-x-3">
             
             {{-- الجانب الأيمن: الصورة الرمزية والبيانات --}}
@@ -10,7 +10,7 @@
                     <x-filament-panels::avatar.user 
                         size="lg" 
                         :user="auth()->user()" 
-                        class="h-11 w-11 rounded-full ring-2 ring-primary-500/25 group-hover:ring-primary-500 transition-all duration-200 object-cover shadow-sm" />
+                        class="h-11 w-11 rounded-full ring-2 ring-primary-500/25 group-hover:ring-primary-500 transition duration-200 object-cover shadow-sm" />
                     <span class="absolute bottom-0 end-0 block h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-gray-900"></span>
                 </a>
                 

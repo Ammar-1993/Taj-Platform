@@ -1,5 +1,5 @@
 <x-filament-widgets::widget class="fi-info-widget">
-    <x-filament::section class="relative overflow-hidden transition-all duration-300 hover:shadow-md border border-gray-200/80 dark:border-white/10 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md rounded-2xl">
+    <x-filament::section class="relative overflow-hidden transition duration-300 hover:shadow-md border border-gray-200/80 dark:border-white/10 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md rounded-2xl">
         <div class="flex items-center justify-between gap-x-3">
             
             {{-- الجانب الأيمن: أيقونة المنصة والبيانات الأساسية --}}
