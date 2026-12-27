@@ -14,6 +14,8 @@ class LatestBookings extends BaseWidget
 
     protected int|string|array $columnSpan = 'full'; // يأخذ عرض الشاشة بالكامل
 
+    protected ?string $placeholderHeight = '24rem';
+
     public function table(Table $table): Table
     {
         return $table

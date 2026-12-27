@@ -27,6 +27,7 @@
 /* Modern Stat Overview Cards */
 .fi-wi-stats-overview-stat {
     position: relative;
+    min-height: 8.875rem;
     border-radius: 1rem !important;
     border: 1px solid rgba(226, 232, 240, 0.8) !important;
     background: rgba(255, 255, 255, 0.85) !important;
@@ -127,6 +128,21 @@ a.fi-wi-stats-overview-stat,
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4) !important;
 }
 
+/* Reserve responsive widget dimensions to prevent hydration and Chart.js CLS */
+@media (min-width: 768px) {
+    .fi-wi-chart .fi-section {
+        min-height: 25.6875rem;
+    }
+
+    .fi-wi-chart [x-data^="chart("] {
+        min-height: 280px;
+    }
+}
+
+.fi-wi-table .fi-section {
+    min-height: 16rem;
+}
+
 /* Table Row Clickable Hover Effect */
 .fi-ta-row {
     transition: background-color 0.15s ease-in-out !important;
@@ -150,6 +166,7 @@ a.fi-wi-stats-overview-stat,
 /* Remove awkward outer section padding on custom widgets */
 .fi-account-widget .fi-section,
 .fi-info-widget .fi-section {
+    min-height: 4.625rem;
     border-radius: 1rem !important;
     border: 1px solid rgba(226, 232, 240, 0.8) !important;
     background: rgba(255, 255, 255, 0.9) !important;
@@ -338,5 +355,17 @@ a.fi-wi-stats-overview-stat,
 .fi-simple-main .fi-btn-color-primary:active {
     transform: translateY(0.5px) !important;
     box-shadow: 0 4px 8px -2px rgba(29, 78, 216, 0.3) !important;
+}
+
+/* Reserve exact 1:1 circular avatar slot before FilePond mounts (eliminates profile CLS) */
+.fi-fo-file-upload > .w-32 {
+    min-height: 8rem;
+}
+
+.fi-fo-file-upload > .w-32 > input[type="file"] {
+    display: block;
+    width: 8rem;
+    height: 8rem;
+    opacity: 0;
 }
 

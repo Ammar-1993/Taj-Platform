@@ -19,6 +19,8 @@ class RevenueChart extends ChartWidget
 
     protected static ?string $maxHeight = '280px';
 
+    protected ?string $placeholderHeight = '25.6875rem';
+
     protected function getData(): array
     {
         $dailySums = Cache::remember('dashboard_daily_completed_sums', now()->addMinutes(5), function () {
