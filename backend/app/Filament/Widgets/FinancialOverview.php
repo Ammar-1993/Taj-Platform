@@ -10,16 +10,27 @@ use App\Models\PayoutRequest;
 use App\Models\Wallet;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
+use Illuminate\Support\Facades\Cache;
 
 class FinancialOverview extends BaseWidget
 {
     protected static ?int $sort = 3;
 
+    protected ?string $placeholderHeight = '8.875rem';
+
     protected function getStats(): array
     {
-        $totalSales = Booking::where('status', 'completed')->sum('net_paid');
-        $totalWalletsBalance = Wallet::sum('balance');
-        $pendingPayouts = PayoutRequest::where('status', 'pending')->sum('amount');
+        $financialData = Cache::remember('filament_financial_overview', now()->addMinutes(5), function (): array {
+            return [
+                'total_sales' => (float) Booking::where('status', 'completed')->sum('net_paid'),
+                'total_wallets_balance' => (float) Wallet::sum('balance'),
+                'pending_payouts' => (float) PayoutRequest::where('status', 'pending')->sum('amount'),
+            ];
+        });
+
+        $totalSales = $financialData['total_sales'];
+        $totalWalletsBalance = $financialData['total_wallets_balance'];
+        $pendingPayouts = $financialData['pending_payouts'];
 
         return [
             Stat::make('إجمالي المبيعات', number_format($totalSales, 2).' SAR')

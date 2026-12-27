@@ -18,6 +18,8 @@ class DashboardStats extends BaseWidget
 {
     protected static ?int $sort = 1;
 
+    protected static bool $isLazy = false;
+
     protected function getStats(): array
     {
         $commissionRate = (float) config('taj.commission_rate', 0.20);
