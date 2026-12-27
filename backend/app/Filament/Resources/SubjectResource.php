@@ -51,6 +51,7 @@ class SubjectResource extends Resource
                             ->label('أيقونة المادة (اختياري)')
                             ->image()
                             ->directory('subjects-icons')
+                            ->fetchFileInformation(false)
                             ->imageEditor() // يتيح للمدير قص وتعديل الصورة قبل الرفع!
                             ->columnSpanFull(),
 
@@ -69,6 +70,7 @@ class SubjectResource extends Resource
                 Tables\Columns\ImageColumn::make('icon_path')
                     ->label('الأيقونة')
                     ->circular()
+                    ->checkFileExistence(false)
                     ->defaultImageUrl('/images/subject-placeholder.svg') // صورة افتراضية محلية (بدون طلب خارجي)
                     ->extraImgAttributes(fn (Subject $record): array => [
                         'alt' => 'أيقونة مادة '.$record->name,

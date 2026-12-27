@@ -30,6 +30,7 @@ class CustomProfile extends BaseEditProfile
                             ->disk(config('filesystems.default', 'public'))
                             ->directory('avatars')
                             ->visibility('public')
+                            ->fetchFileInformation(false)
                             ->imageEditor()
                             ->circleCropper()
                             ->maxSize(3072) // 3MB
