@@ -74,7 +74,9 @@ class TeacherProfileResource extends Resource
                 Tables\Columns\TextColumn::make('subject.name')
                     ->label('المادة')
                     ->searchable()
-                    ->color('primary'),
+                    ->color('primary')
+                    ->visibleFrom('md')
+                    ->toggleable(),
 
                 Tables\Columns\IconColumn::make('is_verified')
                     ->label('حالة التوثيق')
@@ -87,7 +89,9 @@ class TeacherProfileResource extends Resource
                 Tables\Columns\TextColumn::make('updated_at')
                     ->label('تاريخ الطلب / التحديث')
                     ->since()
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('md')
+                    ->toggleable(),
             ])
             ->filters([
                 // فلتر سريع للوصول للطلبات المعلقة

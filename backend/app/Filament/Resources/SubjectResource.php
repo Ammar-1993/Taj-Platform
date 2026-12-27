@@ -94,7 +94,9 @@ class SubjectResource extends Resource
                     ->counts('teacherProfiles')
                     ->label('عدد المعلمين')
                     ->badge()
-                    ->color('info'),
+                    ->color('info')
+                    ->visibleFrom('md')
+                    ->toggleable(),
 
                 Tables\Columns\ToggleColumn::make('is_active')
                     ->label('الحالة (مفعل/معطل)'),

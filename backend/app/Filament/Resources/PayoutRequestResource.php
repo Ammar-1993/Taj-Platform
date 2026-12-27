@@ -8,8 +8,11 @@ use App\Models\PayoutRequest;
 use App\Services\PayoutService;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Form;
+use Filament\Infolists;
+use Filament\Infolists\Infolist;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Support\Enums\FontFamily;
 use Filament\Tables;
 use Filament\Tables\Actions\Action;
 use Filament\Tables\Table;
@@ -39,6 +42,58 @@ class PayoutRequestResource extends Resource
         return $form->schema([]);
     }
 
+    public static function infolist(Infolist $infolist): Infolist
+    {
+        return $infolist
+            ->schema([
+                Infolists\Components\Section::make('بيانات طلب السحب والحساب البنكي')
+                    ->schema([
+                        Infolists\Components\TextEntry::make('user.name')
+                            ->label('المعلم (طالب السحب)')
+                            ->weight('bold'),
+
+                        Infolists\Components\TextEntry::make('amount')
+                            ->label('المبلغ المطلوب')
+                            ->formatStateUsing(fn ($state) => number_format((float) $state, 2).' SAR')
+                            ->badge()
+                            ->color('success'),
+
+                        Infolists\Components\TextEntry::make('bank_name')
+                            ->label('البنك')
+                            ->weight('medium'),
+
+                        Infolists\Components\TextEntry::make('iban')
+                            ->label('الآيبان (IBAN)')
+                            ->copyable()
+                            ->copyMessage('تم النسخ بنجاح!')
+                            ->fontFamily(FontFamily::Mono)
+                            ->columnSpanFull(),
+
+                        Infolists\Components\TextEntry::make('status')
+                            ->label('الحالة')
+                            ->badge()
+                            ->color(fn (string $state): string => match ($state) {
+                                PayoutStatus::PENDING->value => 'warning',
+                                PayoutStatus::APPROVED->value => 'info',
+                                PayoutStatus::TRANSFERRED->value => 'success',
+                                PayoutStatus::REJECTED->value => 'danger',
+                                default => 'gray',
+                            })
+                            ->formatStateUsing(fn (string $state): string => PayoutStatus::tryFrom($state)?->label() ?? $state),
+
+                        Infolists\Components\TextEntry::make('created_at')
+                            ->label('تاريخ الطلب')
+                            ->dateTime('Y-m-d h:i A'),
+
+                        Infolists\Components\TextEntry::make('admin_notes')
+                            ->label('ملاحظات الإدارة / سبب الرفض')
+                            ->color('danger')
+                            ->columnSpanFull()
+                            ->visible(fn (PayoutRequest $record): bool => filled($record->admin_notes)),
+                    ])->columns(['sm' => 1, 'md' => 2]),
+            ]);
+    }
+
     public static function table(Table $table): Table
     {
         return $table
@@ -56,7 +111,9 @@ class PayoutRequestResource extends Resource
                     ->color('success'),
 
                 Tables\Columns\TextColumn::make('bank_name')
-                    ->label('البنك'),
+                    ->label('البنك')
+                    ->visibleFrom('md')
+                    ->toggleable(),
 
                 // مخفي افتراضياً لتجنب شريط التمرير الأفقي
                 Tables\Columns\TextColumn::make('iban')
@@ -80,7 +137,9 @@ class PayoutRequestResource extends Resource
                 Tables\Columns\TextColumn::make('created_at')
                     ->label('تاريخ الطلب')
                     ->since() // عرض "منذ يومين" بدلاً من تاريخ طويل
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('md')
+                    ->toggleable(),
             ])
             ->filters([
                 Tables\Filters\SelectFilter::make('status')
@@ -94,6 +153,11 @@ class PayoutRequestResource extends Resource
             ])
             ->actions([
                 Tables\Actions\ActionGroup::make([
+                    Tables\Actions\ViewAction::make()
+                        ->label('تفاصيل الطلب')
+                        ->modalHeading('تفاصيل طلب السحب البنكي')
+                        ->modalWidth('xl'),
+
                     // 1. زر الاعتماد (موافقة مبدئية)
                     Action::make('approve')
                         ->label('اعتماد')
