@@ -51,5 +51,13 @@ class SeoNoIndexHeadersTest extends TestCase
         $this->assertStringContainsString('add_header X-Robots-Tag "noindex, nofollow" always;', $headersConfig);
         $this->assertStringContainsString('add_header Cross-Origin-Opener-Policy "same-origin" always;', $headersConfig);
         $this->assertStringContainsString('upgrade-insecure-requests;', $headersConfig);
+
+        $nginxProdConfig = file_get_contents(base_path('docker/8.3/nginx-prod.conf'));
+
+        $this->assertNotFalse($nginxProdConfig);
+        $this->assertMatchesRegularExpression(
+            '/location\s+~\s+\^\/livewire\/\.\*\\\\\.map\$\s*\{[^}]*return\s+404;/s',
+            $nginxProdConfig
+        );
     }
 }
