@@ -175,7 +175,7 @@ class PayoutRequestResource extends Resource
                                     ->send();
                             }
                         }),
-                ])->icon('heroicon-m-ellipsis-vertical'),
+                ])->icon('heroicon-m-ellipsis-vertical')->extraAttributes(['aria-label' => 'الإجراءات']),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([

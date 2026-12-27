@@ -118,7 +118,7 @@ class TeacherProfileResource extends Resource
                         ->modalDescription('إذا قمت بتجميد التوثيق، سيختفي المعلم من نتائج البحث ولن يتمكن الطلاب من الحجز لديه. هل أنت متأكد؟')
                         ->visible(fn (TeacherProfile $record): bool => (bool) $record->is_verified)
                         ->action(fn (TeacherProfile $record) => $record->update(['is_verified' => false])),
-                ])->icon('heroicon-m-ellipsis-vertical'),
+                ])->icon('heroicon-m-ellipsis-vertical')->extraAttributes(['aria-label' => 'الإجراءات']),
             ])
             ->bulkActions([]);
     }
