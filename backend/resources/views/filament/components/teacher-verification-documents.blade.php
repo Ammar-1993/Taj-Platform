@@ -16,20 +16,36 @@
             ? \Illuminate\Support\Facades\URL::temporarySignedRoute('admin.teacher.kyc.document', now()->addMinutes(15), ['profile' => $record->id, 'type' => 'national_id', 'download' => 1])
             : $idUrl);
 
+    $resolveDocumentSize = static function (?string $path) use ($disk): ?string {
+        if (! $path) {
+            return null;
+        }
+
+        $bytes = \Illuminate\Support\Facades\Cache::remember(
+            "kyc_size:{$path}",
+            86400,
+            static function () use ($disk, $path): ?int {
+                try {
+                    return $disk->size($path);
+                } catch (\Throwable) {
+                    return null;
+                }
+            }
+        );
+
+        if ($bytes === null) {
+            return null;
+        }
+
+        return $bytes >= 1048576
+            ? number_format($bytes / 1048576, 1) . ' MB'
+            : number_format($bytes / 1024, 0) . ' KB';
+    };
+
     $idExt = $idPath ? strtolower(pathinfo($idPath, PATHINFO_EXTENSION)) : '';
     $idIsImage = in_array($idExt, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
     $idIsPdf = ($idExt === 'pdf');
-    $idSize = null;
-    if ($idPath) {
-        try {
-            $bytes = $disk->size($idPath);
-            $idSize = $bytes >= 1048576 
-                ? number_format($bytes / 1048576, 1) . ' MB' 
-                : number_format($bytes / 1024, 0) . ' KB';
-        } catch (\Throwable) {
-            $idSize = null;
-        }
-    }
+    $idSize = $resolveDocumentSize($idPath);
 
     // 2. معالجة وثيقة الشهادة الجامعية / الأكاديمية
     $degreePath = $record?->degree_path;
@@ -48,17 +64,7 @@
     $degreeExt = $degreePath ? strtolower(pathinfo($degreePath, PATHINFO_EXTENSION)) : '';
     $degreeIsImage = in_array($degreeExt, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
     $degreeIsPdf = ($degreeExt === 'pdf');
-    $degreeSize = null;
-    if ($degreePath) {
-        try {
-            $bytes = $disk->size($degreePath);
-            $degreeSize = $bytes >= 1048576 
-                ? number_format($bytes / 1048576, 1) . ' MB' 
-                : number_format($bytes / 1024, 0) . ' KB';
-        } catch (\Throwable) {
-            $degreeSize = null;
-        }
-    }
+    $degreeSize = $resolveDocumentSize($degreePath);
 
     $documents = [
         [
@@ -138,7 +144,7 @@
 
                             {{-- شارة الحجم --}}
                             @if ($doc['size'])
-                                <span class="inline-flex items-center rounded bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-600 dark:bg-white/10 dark:text-gray-300 font-mono">
+                                <span class="inline-flex items-center rounded bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-600 dark:bg-white/10 dark:text-gray-200 font-mono">
                                     {{ $doc['size'] }}
                                 </span>
                             @endif

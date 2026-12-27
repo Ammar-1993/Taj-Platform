@@ -228,12 +228,20 @@ class BookingResource extends Resource
                     ->query(function (Builder $query, array $data): Builder {
                         return $query
                             ->when(
-                                $data['booked_from'],
-                                fn (Builder $query, $date): Builder => $query->whereDate('booking_date', '>=', $date),
+                                $data['booked_from'] ?? null,
+                                fn (Builder $query, $date): Builder => $query->where(
+                                    'booking_date',
+                                    '>=',
+                                    Carbon::parse($date)->startOfDay()->toDateString(),
+                                ),
                             )
                             ->when(
-                                $data['booked_until'],
-                                fn (Builder $query, $date): Builder => $query->whereDate('booking_date', '<=', $date),
+                                $data['booked_until'] ?? null,
+                                fn (Builder $query, $date): Builder => $query->where(
+                                    'booking_date',
+                                    '<',
+                                    Carbon::parse($date)->startOfDay()->addDay()->toDateString(),
+                                ),
                             );
                     })
                     ->indicateUsing(function (array $data): array {
