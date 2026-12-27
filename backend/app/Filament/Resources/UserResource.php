@@ -104,13 +104,15 @@ class UserResource extends Resource
                     ->label('البريد الإلكتروني')
                     ->searchable()
                     ->copyable()
-                    ->visibleFrom('md'),
+                    ->visibleFrom('md')
+                    ->toggleable(),
 
                 // مخفي افتراضياً
                 Tables\Columns\TextColumn::make('phone')
                     ->label('الجوال')
                     ->searchable()
-                    ->visibleFrom('lg'),
+                    ->visibleFrom('lg')
+                    ->toggleable(),
 
                 Tables\Columns\TextColumn::make('roles.name')
                     ->label('الدور')

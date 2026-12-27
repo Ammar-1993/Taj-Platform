@@ -82,7 +82,9 @@ class WalletResource extends Resource
                 Tables\Columns\TextColumn::make('updated_at')
                     ->label('آخر حركة مالية')
                     ->since()
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('md')
+                    ->toggleable(),
             ])
             ->defaultSort('balance', 'desc')
             ->filters([

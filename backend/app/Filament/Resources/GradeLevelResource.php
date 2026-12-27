@@ -77,7 +77,9 @@ class GradeLevelResource extends Resource
                     ->counts('studentProfiles')
                     ->label('عدد الطلاب المنضمين')
                     ->badge()
-                    ->color('warning'),
+                    ->color('warning')
+                    ->visibleFrom('md')
+                    ->toggleable(),
 
                 Tables\Columns\ToggleColumn::make('is_active')
                     ->label('حالة التفعيل'),
@@ -85,7 +87,9 @@ class GradeLevelResource extends Resource
                 Tables\Columns\TextColumn::make('updated_at')
                     ->label('آخر تحديث للسعر')
                     ->since() // يظهر بشكل "منذ يومين" بدلاً من تاريخ جامد
-                    ->sortable(),
+                    ->sortable()
+                    ->visibleFrom('md')
+                    ->toggleable(),
             ])
             ->filters([
                 Tables\Filters\TernaryFilter::make('is_active')
