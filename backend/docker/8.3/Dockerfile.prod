@@ -3,9 +3,17 @@
 # ==========================================
 FROM node:20-slim AS node-builder
 WORKDIR /app
-COPY package.json package-lock.json vite.config.js* postcss.config.js* tailwind.config.js* ./
+COPY package.json package-lock.json ./
+# npm يتجاهل بصمت أي حزمة اختيارية (optional) فشل تنزيلها (شبكة/ذاكرة) مثل lightningcss-linux-x64-gnu؛
+# لذلك نضاعف إعادة المحاولة ونتحقق مبكراً من وجود الثنائيات الأصلية بدل الفشل لاحقاً أثناء vite build.
+RUN npm config set fetch-retries 5 \
+    && npm config set fetch-retry-mintimeout 20000 \
+    && npm config set fetch-retry-maxtimeout 120000 \
+    && (npm ci --no-audit --no-fund \
+        || (rm -rf node_modules && npm ci --no-audit --no-fund)) \
+    && node -e "require('lightningcss'); require('@tailwindcss/oxide'); require('rollup'); require('esbuild'); console.log('native bindings OK')"
 COPY . .
-RUN npm ci && npm run build
+RUN npm run build
 
 # ==========================================
 # Stage 2: PHP/Composer Dependencies Builder
