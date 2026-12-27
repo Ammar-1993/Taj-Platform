@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Auth\CustomLogin;
 use App\Filament\Auth\CustomProfile;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -27,6 +28,9 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
+        $cairoCssPath = public_path('css/cairo.css');
+        $cairoCssVersion = is_file($cairoCssPath) ? filemtime($cairoCssPath) : 1;
+
         return $panel
             ->default()
             ->id('admin')
@@ -41,7 +45,11 @@ class AdminPanelProvider extends PanelProvider
                 'profile' => MenuItem::make()->label('إعدادات الحساب')->icon('heroicon-o-user-circle'),
                 'logout' => MenuItem::make()->label('تسجيل الخروج')->icon('heroicon-o-arrow-right-on-rectangle'),
             ])
-            ->font('Cairo')
+            ->font(
+                'Cairo',
+                url: '/css/cairo.css?v='.$cairoCssVersion,
+                provider: LocalFontProvider::class,
+            )
             ->colors([
                 'primary' => '#1D4ED8', // Royal Blue
                 'success' => '#10B981', // Emerald
@@ -58,19 +66,24 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::STYLES_BEFORE,
                 fn (): HtmlString => new HtmlString(
-                    '<link rel="preconnect" href="https://fonts.bunny.net" crossorigin>'
+                    '<link rel="preload" href="/fonts/cairo/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>'
                 )
             )
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
-                fn (): HtmlString => new HtmlString(
-                    '<meta name="robots" content="noindex, nofollow">'
-                    .'<meta name="description" content="بوابة الإدارة والحوكمة لمنصة تاج التعليمية">'
-                    .'<link rel="icon" href="/icon.svg" type="image/svg+xml">'
-                    .'<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">'
-                    .'<link rel="apple-touch-icon" href="/apple-icon.png">'
-                    .'<link rel="stylesheet" href="/css/filament-custom.css">'
-                )
+                function (): HtmlString {
+                    $customCssPath = public_path('css/filament-custom.css');
+                    $customCssVersion = is_file($customCssPath) ? filemtime($customCssPath) : 1;
+
+                    return new HtmlString(
+                        '<meta name="robots" content="noindex, nofollow">'
+                        .'<meta name="description" content="بوابة الإدارة والحوكمة لمنصة تاج التعليمية">'
+                        .'<link rel="icon" href="/icon.svg" type="image/svg+xml">'
+                        .'<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">'
+                        .'<link rel="apple-touch-icon" href="/apple-icon.png">'
+                        .'<link rel="stylesheet" href="/css/filament-custom.css?v='.$customCssVersion.'">'
+                    );
+                }
             )
             ->renderHook(
                 PanelsRenderHook::BODY_END,

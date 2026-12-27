@@ -93,7 +93,7 @@
 <div class="w-full">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
         @foreach ($documents as $doc)
-            <div class="group relative flex flex-col justify-between rounded-xl border border-gray-200/90 bg-white p-3.5 shadow-sm transition-all duration-200 hover:shadow-md dark:border-white/10 dark:bg-gray-900/70">
+            <div class="group relative flex flex-col justify-between rounded-xl border border-gray-200/90 bg-white p-3.5 shadow-sm transition duration-200 hover:shadow-md dark:border-white/10 dark:bg-gray-900/70">
                 
                 {{--  الشريط العلوي الموحد للبطاقة --}}
                 <div class="flex items-center justify-between gap-2 border-b border-gray-100 pb-3 dark:border-white/10">

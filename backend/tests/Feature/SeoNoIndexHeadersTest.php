@@ -28,12 +28,14 @@ class SeoNoIndexHeadersTest extends TestCase
         $response->assertOk();
         $response->assertSee('<meta name="robots" content="noindex, nofollow">', false);
         $response->assertSee('<meta name="description" content="بوابة الإدارة والحوكمة لمنصة تاج التعليمية">', false);
-        $response->assertSee('<link rel="preconnect" href="https://fonts.bunny.net" crossorigin>', false);
+        $response->assertDontSee('fonts.bunny.net', false);
+        $response->assertSee('<link rel="preload" href="/fonts/cairo/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>', false);
+        $response->assertSee('href="/css/cairo.css?v=', false);
         $response->assertSee('href="/favicon.ico"', false);
         $response->assertSee('href="/icon.svg"', false);
         $response->assertSee('href="/icon-192.png"', false);
         $response->assertSee('href="/apple-icon.png"', false);
-        $response->assertSee('href="/css/filament-custom.css"', false);
+        $response->assertSee('href="/css/filament-custom.css?v=', false);
         $response->assertDontSee('http://api.taj-edu.online/favicon.ico', false);
         $response->assertDontSee('tabindex="1"', false);
         $response->assertDontSee('tabindex="2"', false);
