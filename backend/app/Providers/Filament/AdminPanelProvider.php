@@ -98,6 +98,17 @@ class AdminPanelProvider extends PanelProvider
                 )
             )
             ->renderHook(
+                PanelsRenderHook::BODY_END,
+                function (): HtmlString {
+                    $path = public_path('js/taj-a11y.js');
+                    $version = is_file($path) ? filemtime($path) : 1;
+
+                    return new HtmlString(
+                        '<script src="/js/taj-a11y.js?v='.$version.'" defer data-navigate-once></script>'
+                    );
+                }
+            )
+            ->renderHook(
                 PanelsRenderHook::AUTH_LOGIN_FORM_AFTER,
                 fn () => view('filament.components.auth-footer')
             )

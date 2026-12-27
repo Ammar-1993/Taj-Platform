@@ -38,6 +38,7 @@ class SeoNoIndexHeadersTest extends TestCase
         $response->assertDontSee('tabindex="1"', false);
         $response->assertDontSee('tabindex="2"', false);
         $response->assertSee('data-taj-fallback-aria', false);
+        $response->assertSee('js/taj-a11y.js', false);
     }
 
     public function test_production_nginx_csp_enforces_upgrade_insecure_requests_and_noindex(): void

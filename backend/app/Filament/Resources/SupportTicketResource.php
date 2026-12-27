@@ -170,7 +170,7 @@ class SupportTicketResource extends Resource
                                 ->success()
                                 ->send();
                         }),
-                ])->icon('heroicon-m-ellipsis-vertical'),
+                ])->icon('heroicon-m-ellipsis-vertical')->extraAttributes(['aria-label' => 'الإجراءات']),
             ])
             ->bulkActions([]);
     }

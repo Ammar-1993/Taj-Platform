@@ -69,7 +69,10 @@ class SubjectResource extends Resource
                 Tables\Columns\ImageColumn::make('icon_path')
                     ->label('الأيقونة')
                     ->circular()
-                    ->defaultImageUrl(url('https://ui-avatars.com/api/?name=مادة&color=1E40AF&background=DBEAFE')), // صورة افتراضية إن لم تكن موجودة
+                    ->defaultImageUrl('/images/subject-placeholder.svg') // صورة افتراضية محلية (بدون طلب خارجي)
+                    ->extraImgAttributes(fn (Subject $record): array => [
+                        'alt' => 'أيقونة مادة '.$record->name,
+                    ]),
 
                 Tables\Columns\TextColumn::make('name')
                     ->label('اسم المادة')
@@ -112,7 +115,7 @@ class SubjectResource extends Resource
                 Tables\Actions\ActionGroup::make([
                     Tables\Actions\EditAction::make(),
                     Tables\Actions\DeleteAction::make(),
-                ])->icon('heroicon-m-ellipsis-vertical'),
+                ])->icon('heroicon-m-ellipsis-vertical')->extraAttributes(['aria-label' => 'الإجراءات']),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([

@@ -14,7 +14,7 @@
                     </div>
                     
                     <div class="flex items-center gap-x-2 mt-1 text-xs text-gray-500 dark:text-gray-400">
-                        <span class="inline-flex items-center gap-1 font-mono font-medium text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded">
+                        <span class="inline-flex items-center gap-1 font-mono font-medium text-gray-600 dark:text-gray-200 bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded">
                             v2.0.0
                         </span>
                         <span>•</span>

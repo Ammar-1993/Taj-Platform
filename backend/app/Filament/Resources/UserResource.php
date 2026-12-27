@@ -316,7 +316,7 @@ class UserResource extends Resource
                         ->disabled(fn (User $record): bool => $record->id === auth()->id())
                         ->tooltip(fn (User $record): ?string => $record->id === auth()->id() ? 'لا يمكنك حذف حسابك الحالي' : null),
                     Tables\Actions\RestoreAction::make(),
-                ])->icon('heroicon-m-ellipsis-vertical'),
+                ])->icon('heroicon-m-ellipsis-vertical')->extraAttributes(['aria-label' => 'الإجراءات']),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
