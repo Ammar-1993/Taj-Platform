@@ -13,7 +13,7 @@
   </p>
 
   <p>
-    <a href="#"><img src="https://img.shields.io/badge/Release-v2.6.0-emerald?style=for-the-badge&logo=git&logoColor=white" alt="Release v2.6.0" /></a>
+    <a href="#"><img src="https://img.shields.io/badge/Release-v2.7.0-emerald?style=for-the-badge&logo=git&logoColor=white" alt="Release v2.7.0" /></a>
     <a href="https://laravel.com"><img src="https://img.shields.io/badge/Laravel-12.70-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 12.70" /></a>
     <a href="https://nextjs.org"><img src="https://img.shields.io/badge/Next.js-15.3-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 15" /></a>
     <a href="https://react.dev"><img src="https://img.shields.io/badge/React-19.3-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React 19" /></a>
@@ -37,7 +37,7 @@
 ## 📖 Table of Contents
 
 1. [🏗️ System Architecture](#️-system-architecture)
-2. [⚡ Architectural Evolution & Optimization Matrix (v1.0 → v2.6)](#-architectural-evolution--optimization-matrix-v10--v26)
+2. [⚡ Architectural Evolution & Optimization Matrix (v1.0 → v2.7)](#-architectural-evolution--optimization-matrix-v10--v27)
 3. [🌐 Live Beta Access](#-live-beta-access)
 4. [🆕 What's New](#-whats-new)
 5. [✨ Key Features](#-key-features)
@@ -64,7 +64,7 @@ The platform operates on a high-performance decoupled monorepo architecture engi
 3. **Async Queue, Classroom Pre-Provisioning & Task Scheduler**: A background Redis queue worker (`ProvisionVirtualClassroom` on the `high` queue) pre-provisions Netless whiteboard rooms/tokens via REST API and locally pre-signs Agora RTC/RTM tokens into Redis ahead of time (with synchronous fallback in `ClassroomController`), ensuring instant cold-join Redis cache hits without blocking on external REST calls, while a dedicated `taj_scheduler` container (`php artisan schedule:work`) runs `classrooms:close-abandoned` every 5 minutes.
 4. **ACID Financial Ledger & Synchronous Escrow Economy**: MySQL 8.0 executes overdraft-proof wallet transactions, bookings, configurable escrow releases (`config('taj.commission_rate', 0.20)` — default 80% teacher / 20% platform split), refunds, and payout freezes **synchronously inside atomic transactions** with pessimistic row locks (`lockForUpdate()`) and composite indexing (`idx_bookings_status_date`, `idx_bookings_booked_by_status_date`).
 5. **Zero-Egress Cloud Storage & Persistent Isolated KYC Privacy**: Cloudflare R2 Object Storage (via S3-compatible API & `league/flysystem-aws-s3-v3`) stores and streams public user profile avatars directly to browsers through Cloudflare's global edge CDN with zero egress fees. Meanwhile, sensitive teacher KYC credentials (national ID & degrees) never leave the backend server boundary — they reside on an isolated local private disk (`kyc` / `storage/app/private/kyc`) persisted across container deployments via a Named Docker Volume (`taj_storage_data:/var/www/html/storage/app`), protected by attribute serialization masking (`$hidden`), fail-closed ephemeral HMAC-signed URLs, and zero direct web exposure.
-6. **Hardened Multi-Stage Debian Runtime & Administrative Governance**: Production backend containers run on a Multi-Stage **PHP 8.3 FPM Debian** image (`Dockerfile.prod`) with a bounded FPM worker pool (`zz-taj-fpm.conf`, `pm.max_children = 6`), a shared Nginx security-headers snippet (`/etc/nginx/snippets/taj-security-headers.conf` enforcing modern OWASP CSP/HSTS headers), and a fully localized FilamentPHP v3 dashboard for teacher KYC audits, dispute adjudication, abandoned booking resolution, and bank payout reconciliation.
+6. **Hardened Multi-Stage Debian Runtime & High-Performance Admin Portal**: Production backend containers run on a Multi-Stage **PHP 8.3 FPM Debian** image (`Dockerfile.prod` with cached `npm ci` + native binding checks for `lightningcss`/`oxide`/`rollup`/`esbuild`), tuned `OPcache` (`max_accelerated_files = 20000`, `realpath_cache_size = 4096K`, `JIT` disabled to reclaim `16 MB` on `384M` / `1 vCPU`), a bounded FPM worker pool (`zz-taj-fpm.conf`, `pm.max_children = 6`), a shared Nginx security-headers snippet (`/etc/nginx/snippets/taj-security-headers.conf` enforcing modern OWASP CSP/HSTS headers) paired with fast `404` termination for `/livewire/.*\.map$`, Redis-backed admin sessions (`SESSION_DRIVER=redis` on `DB 0`), and a fully localized FilamentPHP v3 dashboard with self-hosted `Cairo Variable WOFF2` fonts, `taj-a11y.js` accessibility sync, zero-CLS widget/profile reservations, and mobile-responsive tables.
 7. **Multi-Tier Tagged Invalidation & Cloud Security**: Redis 7 cache tags with automated Eloquent lifecycle hooks (`saved`, `deleted` via `DB::afterCommit`), Moyasar hosted checkout + HMAC-signed webhooks, Google reCAPTCHA v3 bot protection, and full-stack Sentry APM observability with first-party `/monitoring` tunneling.
 8. **AI Guidance & Session Intelligence Engine**: OpenAI `gpt-4o-mini` integration with domain knowledge grounding ([`SupportKnowledgeBase`](../backend/app/Services/SupportKnowledgeBase.php)), rate-limited SSE REST API (`POST /api/v1/support/chat` with `throttle:15,1`), queued post-lesson summary & quiz generation (`GenerateSessionSummaryJob` on the `low` queue), interactive quiz auto-grading, and dual human support escalation (configurable WhatsApp & Support Ticket `/dashboard/support`).
 
@@ -102,7 +102,7 @@ flowchart TB
         Reverb["⚡ Laravel Reverb (WebSockets Server)"]
         MySQL[("🐬 MySQL 8.0 (ACID Escrow Ledger)")]
         KYCDisk[("🔒 Private KYC Volume (taj_storage_data • app/private/kyc)")]
-        Redis[("⚡ Redis 7 (Tagged Cache & Job Queue)")]
+        Redis[("⚡ Redis 7 (Tagged Cache, Sessions & Queues)")]
         Worker["🔄 Queue Worker (Token Pre-Provisioning & Async Jobs)"]
         Scheduler["⏰ Task Scheduler (taj_scheduler • schedule:work)"]
     end
@@ -177,29 +177,30 @@ flowchart TB
 | Layer / Tier | Primary Technologies | Architectural Role & Implementation Details |
 | :--- | :--- | :--- |
 | **0. External Actors & Roles** | RBAC (Student, Teacher, Parent, Admin) | Distinct personas partitioned by Spatie RBAC, accessing tailored functional portals and localized Arabic RTL interfaces. |
-| **1. Presentation & API Gateway Tier** | Next.js 15.3 App Router (React 19.3) & Laravel 12 API / Filament v3 / Laravel Reverb | `28` App Router routes (`25` static + `3` dynamic, generating `29` static pages with `104 kB` shared First Load JS), React Server Components (RSC), and ISR & Vercel Edge CDN caching (`300s–3600s` + on-demand tag/path revalidation) on the frontend; Multi-Stage **PHP 8.3 FPM Debian** container (`taj_admin_web`) with bounded FPM pool (`zz-taj-fpm.conf`, `pm.max_children = 6`), shared Nginx security-headers snippet (enforcing modern OWASP CSP/HSTS headers), Sanctum Bearer tokens, and Filament v3 admin governance on the backend, paired with Laravel Reverb WebSockets (`taj_reverb` / port 8080). |
+| **1. Presentation & API Gateway Tier** | Next.js 15.3 App Router (React 19.3) & Laravel 12 API / Filament v3 / Laravel Reverb | `28` App Router routes (`25` static + `3` dynamic, generating `29` static pages with `104 kB` shared First Load JS), React Server Components (RSC), and ISR & Vercel Edge CDN caching (`300s–3600s` + on-demand tag/path revalidation) on the frontend; Multi-Stage **PHP 8.3 FPM Debian** container (`taj_admin_web`) with hardened `node-builder` native-binding checks, tuned `OPcache` (`20,000` files, `JIT` off), bounded FPM pool (`zz-taj-fpm.conf`, `pm.max_children = 6`), shared Nginx security-headers snippet + fast `404` for `/livewire/*.map`, Sanctum Bearer tokens (strictly isolating admin accounts from public API login), and Filament v3 admin governance on the backend, paired with Laravel Reverb WebSockets (`taj_reverb` / port 8080). |
 | **2. Async Queue & Task Scheduler Tier** | Laravel Queue Worker (`taj_queue_worker`) & Scheduler (`taj_scheduler`) | Dedicated background CLI daemon draining Redis priority queues (`--queue=high,default,low`) for `ProvisionVirtualClassroom` (`high`), post-commit `ShouldBroadcast` events & notifications (`default`), and OpenAI session summaries/quizzes (`low`), paired with a dedicated `taj_scheduler` container running `php artisan schedule:work` (`classrooms:close-abandoned` every 5 minutes). |
-| **3. Distributed State, Caching & Database Tier** | MySQL 8.0 (`mysql` / `SHARED_DB_NETWORK`) & Redis 7 (`taj_redis`) | InnoDB ACID financial ledger built on a consolidated 20-migration one-file-per-table baseline, executing synchronous bookings, configurable 80/20 escrow settlements, refunds, and payout freezes with Read/Write connection splitting (`sticky: true`), composite indexing (`idx_bookings_status_date`, `idx_bookings_booked_by_status_date`), and pessimistic row locking (`lockForUpdate()`), paired with tagged Redis caching (`Cache::tags()`), AOF persistence (`appendfsync everysec`), and `volatile-lru` eviction protection. |
+| **3. Distributed State, Caching & Database Tier** | MySQL 8.0 (`mysql` / `SHARED_DB_NETWORK`) & Redis 7 (`taj_redis`) | InnoDB ACID financial ledger built on a **21-migration** schema (20 consolidated one-file-per-table baseline migrations + 8 `EXPLAIN`-backed admin portal indexes), executing synchronous bookings, configurable 80/20 escrow settlements, refunds, and payout freezes with Read/Write connection splitting (`sticky: true`), composite indexing (`idx_bookings_status_date`, `idx_bookings_booked_by_status_date`, `idx_support_tickets_status_created_at`, `idx_payout_requests_status_created_at`), SARGable date-range filtering, and pessimistic row locking (`lockForUpdate()`), paired with Redis 7 tagged caching (`DB 1`), isolated admin sessions (`SESSION_DRIVER=redis` on `DB 0`), AOF persistence (`appendfsync everysec`), and `volatile-lru` eviction protection. |
 | **Cloud Object Storage & Persistent KYC Isolation** | Cloudflare R2 (`league/flysystem-aws-s3-v3`) & Named Volume `taj_storage_data` | S3-compatible Cloudflare R2 bucket streaming public user/admin avatars directly to browsers via Edge CDN with zero egress fees, while sensitive teacher KYC credentials (national IDs & degrees) remain inside the backend boundary on an isolated local private disk (`storage/app/private/kyc`) persisted across deploys via `taj_storage_data:/var/www/html/storage/app` and served only through fail-closed ephemeral HMAC-signed URLs. |
 | **Real-Time Media Cloud (Zero Server Load)** | Agora SD-RTN (RTC/RTM) & Netless Cloud | **Direct browser-to-cloud streams**: Real-time 720p/120p simulcast video, independent screen sharing channel (`UID + 1_000_000_000`), WebSocket signaling, and collaborative vector whiteboard canvas (with rooms & tokens provisioned via Netless REST API v5). |
 | **Cloud SaaS & Security Integrations** | Moyasar + Google reCAPTCHA v3 + Sentry + OpenAI | Saudi-compliant hosted checkout & payment escrow with HMAC-SHA256 signed webhooks, Google reCAPTCHA v3 bot protection, full-stack Sentry APM with first-party `/monitoring` tunneling and automated production source maps, and OpenAI `gpt-4o-mini` for 24/7 SSE-streamed grounded support chat, post-lesson summaries, and auto-graded quizzes. |
 
 ---
 
-## ⚡ Architectural Evolution & Optimization Matrix (v1.0 → v2.6)
+## ⚡ Architectural Evolution & Optimization Matrix (v1.0 → v2.7)
 
-The progression of Taj Educational Platform from **v1.0** to **v2.6** replaced client-side request waterfalls, synchronous classroom provisioning, ephemeral container disk storage, and incremental patch migrations with verifiable, production-hardened architectural patterns across Next.js 15.3, Laravel 12, MySQL 8.0, Redis 7, and Docker:
+The progression of Taj Educational Platform from **v1.0** to **v2.7** replaced client-side request waterfalls, synchronous classroom provisioning, ephemeral container disk storage, render-blocking external fonts, and incremental patch migrations with verifiable, production-hardened architectural patterns across Next.js 15.3, Laravel 12, Filament v3, MySQL 8.0, Redis 7, Nginx, and Docker:
 
 ### 📈 Verifiable Architectural Improvements
 
-| Subsystem | v1.0 Baseline | v2.6 Production Architecture | Verified Engineering Outcome |
+| Subsystem | v1.0 Baseline | v2.7 Production Architecture | Verified Engineering Outcome |
 | :--- | :--- | :--- | :--- |
-| **Storefront, App Router & SEO** | Pure CSR pages with blocking client Axios waterfalls | **Next.js 15.3 RSC + ISR** (`300s–3600s` + `/api/revalidate`), `sitemap.ts`, `robots.ts`, `manifest.ts` | **`28` App Router routes** (`25` static + `3` dynamic, **`29` generated static pages**) with **`104 kB` shared First Load JS** |
+| **Storefront, App Router & SEO** | Pure CSR pages with blocking client Axios waterfalls | **Next.js 15.3 RSC + ISR** (`300s–3600s` + `/api/revalidate`), `sitemap.ts`, `robots.ts`, `manifest.ts`, deferred Support Chat & Echo, WCAG AA contrast/ARIA hardening | **`28` App Router routes** (`25` static + `3` dynamic, **`29` generated static pages**) with **`104 kB` shared First Load JS** and zero-CLS `DecorativeBackground` |
+| **Admin Portal (Filament v3)** | External Bunny Fonts, `transition: all`, lazy above-the-fold widgets (`CLS 0.37`), sync S3 `HEAD` calls, mobile horizontal overflow | Self-hosted `Cairo Variable WOFF2` + `preload` + `?v=filemtime`, `taj-a11y.js` (`SPA` + `Livewire Morph`), eager banner/`DashboardStats` + `$placeholderHeight` + `FilePond` slot, `fetchFileInformation(false)` / `checkFileExistence(false)`, `visibleFrom('md')` + `PayoutRequest` modal | Eliminates external font blocking & sync `S3/R2` latency, stabilizes Dashboard/Profile `CLS`, preserves full mobile bank/IBAN access, and cuts `/livewire/*.map` at Nginx (`404`) |
 | **Virtual Classroom & SDK Delivery** | Eager media SDK imports & synchronous join token signing | Dynamic `ssr: false` code-splitting + async `ProvisionVirtualClassroom` Redis pre-provisioning + memoized `ClassroomControlDock` | Heavy Agora/Netless SDKs isolated from non-classroom routes; pre-signed RTC/RTM/Netless tokens cached in Redis (`110m` TTL) |
-| **Multi-Tier Read Caching** | Direct uncached SQL queries on discovery & dashboards | **Tagged Redis 7 Cache** (`Cache::tags()`) invalidated via `DB::afterCommit` Eloquent hooks | Deterministic tag purging for teacher catalog, subjects, grade levels, availability slots, and parent dashboards |
-| **Financial Ledger & Schema** | Float arithmetic, sequential loops, and 27 incremental migrations | Integer halalas (`int`), `lockForUpdate()`, `O(1)` SQL `SUM(ROUND(amount * 100))`, composite indexes, **20 consolidated baseline migrations** | Zero floating-point drift, immutable `WalletTransaction` ledger, centralized `config('taj.commission_rate', 0.20)`, one-file-per-table schema |
-| **Production Container & KYC Runtime** | Ephemeral container storage, unscheduled session cleanup, duplicated Nginx headers | Multi-Stage **PHP 8.3 FPM Debian** (`pm.max_children = 6`), Named Volume `taj_storage_data`, `taj_scheduler` (`schedule:work`), shared Nginx snippet | Persistent isolated `storage/app/private/kyc` across deploys, automated 5-minute abandoned classroom closure, leak-free `.dockerignore` |
-| **Automated Quality & CI Gates** | `69` PHPUnit tests / `28` Jest tests (manual runs) | Dual GitHub Actions workflows (`deploy-backend.yml` & `ci-frontend.yml`) with Pint, TypeScript, ESLint, MySQL 8 PHPUnit & Jest | **`280` PHPUnit tests (`1,035` assertions)** + **Pint (`214` files)** + **`111` Jest tests (`20` suites)** = **`391` automated tests** |
+| **Multi-Tier Read Caching & Sessions** | Direct uncached SQL queries & DB-backed sessions | **Tagged Redis 7 Cache** (`DB 1`) invalidated via `DB::afterCommit` + **Redis Admin Sessions** (`SESSION_DRIVER=redis` on `DB 0`) + 5-min `FinancialOverview` & 24h KYC size caches | Deterministic tag purging across catalog/dashboards and zero MySQL session reads/writes on admin requests |
+| **Financial Ledger & Schema** | Float arithmetic, sequential loops, and 27 incremental migrations | Integer halalas (`int`), `lockForUpdate()`, `O(1)` SQL `SUM(ROUND(amount * 100))`, SARGable date ranges, **21 migrations** (`20` consolidated baseline + `8` `EXPLAIN`-backed admin indexes) | Zero floating-point drift, immutable `WalletTransaction` ledger, `Backward index scan` / `range` plans in MySQL 8 `EXPLAIN` |
+| **Production Container & KYC Runtime** | Ephemeral container storage, unscheduled session cleanup, `OPcache 10k + JIT 16M` | Multi-Stage **PHP 8.3 FPM Debian** (`pm.max_children = 6`, `OPcache 20k`, `realpath_cache 4096K`, `JIT off`), hardened `node-builder`, Named Volume `taj_storage_data`, `taj_scheduler`, shared Nginx snippet | Persistent isolated `storage/app/private/kyc`, `+16 MB` reclaimed RAM on `1 vCPU`, fast Nginx `404` on `.map`, resilient CI Docker builds |
+| **Automated Quality & CI Gates** | `69` PHPUnit tests / `28` Jest tests (manual runs) | Dual GitHub Actions workflows (`deploy-backend.yml` & `ci-frontend.yml`) with Pint, TypeScript, ESLint, MySQL 8 PHPUnit & Jest | **`300` PHPUnit tests (`1,194` assertions)** + **Pint (`221` files)** + **`138` Jest tests (`30` suites)** = **`438` automated tests** |
 
 ### 🔍 Core Engineering Drivers
 
@@ -213,8 +214,8 @@ The progression of Taj Educational Platform from **v1.0** to **v2.6** replaced c
    - Background job `ProvisionVirtualClassroom` (`high` queue) pre-mints student, teacher, and teacher screen-share tokens into Redis (`110m` TTL) ahead of session start, with a seamless synchronous fallback inside `ClassroomController`.
    - Dedicated `taj_scheduler` container runs `php artisan schedule:work`, executing `classrooms:close-abandoned` every 5 minutes without relying on host cron configuration.
 
-3. **Composite Database Indexing, Halalas Ledger & Consolidated Schema Baseline:**
-   - Consolidated the entire relational schema into **20 clean one-file-per-table migrations**, including composite indexes (`idx_bookings_status_date`, `idx_bookings_booked_by_status_date`) and selective eager-loading projections (`teacher:id,name,email`, `student:id,name,email`).
+3. **Composite Database Indexing, Halalas Ledger & EXPLAIN-Backed Performance Schema:**
+   - Built on **21 migrations** (20 consolidated one-file-per-table baseline migrations + `2026_12_27_080000_add_admin_portal_performance_indexes.php` adding 8 `EXPLAIN`-verified indexes across `bookings`, `support_tickets`, `payout_requests`, `users`, and `wallets`), SARGable half-open date-range filters (`BookingResource`), and selective eager-loading projections (`teacher:id,name,email`, `student:id,name,email`).
    - All financial mutations execute in integer halalas under `DB::transaction()` + `lockForUpdate()`, backed by an `O(1)` SQL `SUM(ROUND(amount * 100))` reconciliation query and configurable commission rate (`config('taj.commission_rate', 0.20)`).
 
 4. **Post-Commit Side-Effect Isolation & Multi-Tier Tagged Redis Invalidation:**
@@ -231,6 +232,14 @@ The progression of Taj Educational Platform from **v1.0** to **v2.6** replaced c
 ---
 
 ## 🆕 What's New
+
+### 🚀 Release v2.7.0 — Filament v3 Admin Portal 6-Phase Optimization, Full-Stack CWV/A11y Hardening & Docker Build Resilience
+- **♿ Phase 1 — Filament Accessibility & Local Subject Placeholder (`PR #25`)** — Added `aria-label="الإجراءات"` on `ActionGroup` triggers across all 7 resources, created the idempotent `'self'`-hosted [`public/js/taj-a11y.js`](../backend/public/js/taj-a11y.js) synced across `SPA` (`livewire:navigated`) and `Livewire` DOM morph updates (`morph.updated`) for sidebar links, `ToggleColumn` switches, `IconColumn` cell buttons, and `/admin/profile` heading order, fixed dark-mode contrast (`dark:text-gray-200`) on `taj-info-widget.blade.php`, and replaced `ui-avatars.com` in `SubjectResource` with local [`/images/subject-placeholder.svg`](../backend/public/images/subject-placeholder.svg) + dynamic `alt` attributes.
+- **🔤 Phase 2 — Self-Hosted `Cairo Variable WOFF2`, Preload & CSS Hardening (`PR #26`)** — Replaced external `fonts.bunny.net` on `/admin/*` with self-hosted `Cairo Variable WOFF2` subsets (`arabic`, `latin`, `latin-ext`) via Filament's `LocalFontProvider`, added `<link rel="preload" as="font">` matching [`cairo.css`](../backend/public/css/cairo.css), appended `?v=filemtime` cache-busting to `cairo.css` and `filament-custom.css` for Nginx `immutable` headers, and eliminated `transition: all` / `transition-all` across admin stylesheets and Blade components.
+- **📐 Phase 3 — Dashboard & Profile `CLS` Elimination (`PR #27`)** — Assigned deterministic negative `$sort` orders (`-3`, `-2`) and eager rendering (`$isLazy = false`) to `TajAccountWidget`, `TajInfoWidget`, and cached `DashboardStats`; added 5-minute `Cache::remember` to `FinancialOverview`; configured pixel-matched `$placeholderHeight` values (`25.6875rem`, `8.875rem`, `24rem`) on remaining lazy widgets; and reserved the exact `8rem × 8rem` circular `FilePond` slot on `/admin/profile` without removing `imageEditor()` or `circleCropper()`.
+- **⚡ Phase 4 — Measurement-Driven Backend `TTFB`, `S3/R2` & `OPcache` Tuning (`PR #28`)** — Eliminated synchronous remote `S3/R2` `HEAD` requests via `->fetchFileInformation(false)` (`CustomProfile`, `SubjectResource`) and `->checkFileExistence(false)` (`SubjectResource`); cached KYC document sizes (`kyc_size:{path}`, 24h TTL) in `teacher-verification-documents.blade.php`; added guarded reversible migration [`2026_12_27_080000_add_admin_portal_performance_indexes.php`](../backend/database/migrations/2026_12_27_080000_add_admin_portal_performance_indexes.php) (8 `EXPLAIN`-verified indexes) and SARGable half-open date-range filtering in `BookingResource`; tuned [`backend/php.ini`](../backend/php.ini) (`opcache.max_accelerated_files = 20000`, `realpath_cache_size = 4096K`, `opcache.jit = off` reclaiming `16 MB`); and switched production admin sessions to `SESSION_DRIVER=redis` (isolated on `DB 0`).
+- **📱 Phase 5 & Phase 6 — Mobile Table Responsiveness & Fast Nginx `.map` 404 (`PR #29`, `PR #30`)** — Applied `visibleFrom('md')` + `toggleable()` to secondary columns across admin tables while adding a full `ViewAction` + `Infolist` details modal (`تفاصيل الطلب`) in `PayoutRequestResource` so mobile admins retain full access to `bank_name`, copyable `iban`, and `admin_notes`; and configured [`nginx-prod.conf`](../backend/docker/8.3/nginx-prod.conf) to short-circuit `/livewire/.*\.map$` with an instant `404` while inheriting all security headers.
+- **🌐 Frontend CWV, WCAG AA Accessibility, Admin Portal Isolation & Docker Resilience (`PR #17`–`#24`, `PR #31`)** — Isolated admin accounts from public Sanctum SPA API login (`PR #18`), deferred Sentry Replay / Echo / `DeferredSupportChat` (`PR #19`, `PR #20`), converted `/register` to RSC and hardened WCAG AA contrast/ARIA/autofill + `/api/broadcasting/auth` (`PR #21`–`#24`), hardened [`Dockerfile.prod`](../backend/docker/8.3/Dockerfile.prod) `node-builder` layer caching and native binding verification (`PR #31`), and expanded automated verification to **`438` passing tests** (**`300` PHPUnit / `1,194` assertions** + **`138` Jest / `30` suites** + **Pint across `221` PHP files**).
 
 ### 🚀 Release v2.6.0 — Production Infrastructure Hardening, Modular Classroom Architecture, Brand Unification & Baseline Consolidation
 - **🐳 Persistent KYC Volume, Dedicated Scheduler & Hardened PHP 8.3 FPM Debian Runtime** — Mounted a persistent Named Docker Volume (`taj_storage_data:/var/www/html/storage/app`) across `taj_admin_web`, `taj_queue_worker`, and the new `taj_scheduler` container (`php artisan schedule:work` running `classrooms:close-abandoned` every 5 minutes) with automated one-time migration in [`deploy-backend.yml`](../.github/workflows/deploy-backend.yml); bounded PHP-FPM workers via [`zz-taj-fpm.conf`](../backend/docker/8.3/zz-taj-fpm.conf) (`pm.max_children = 6` within a `384M` container budget); extracted a shared Nginx security-headers snippet ([`nginx-security-headers.conf`](../backend/docker/8.3/nginx-security-headers.conf) enforcing modern OWASP CSP, HSTS, Frame, Content-Type, Referrer, and Permissions-Policy headers); and hardened [`backend/.dockerignore`](../backend/.dockerignore) & [`Dockerfile.prod`](../backend/docker/8.3/Dockerfile.prod) (`chmod 775/750`, zero `.env` or dev `bootstrap/cache/*.php` leakage).
@@ -815,8 +824,8 @@ sequenceDiagram
 
     Note over Admin,Edge: ── 1. Teacher KYC Verification & Edge Catalog Propagation ──
     Admin->>Filament: Inspect KYC application (National ID & Degree)
-    Filament->>Storage: Request 10m HMAC-Signed Route (TeacherKycDocumentController)
-    Storage-->>Filament: Stream Private KYC Document Binary Preview / Download
+    Filament->>Storage: Request 15m HMAC-Signed Route (TeacherKycDocumentController)
+    Storage-->>Filament: Stream Private KYC Document Binary Preview / Download (Cached Size)
     Admin->>Filament: Click "Approve Teacher" (is_verified = true)
     Filament->>DB: UPDATE teacher_profiles SET is_verified = true
     Note over DB,Redis: Eloquent booted() lifecycle hook triggers
@@ -843,7 +852,7 @@ sequenceDiagram
 
     Note over Admin,Teacher: ── 3. Teacher Payout Audit & Settlement Reconciliation ──
     Teacher->>Filament: Request bank withdrawal (from 80% earned balance)
-    Admin->>Filament: Review PayoutRequestResource (Verify IBAN)
+    Admin->>Filament: Review PayoutRequestResource (Table or Mobile Details Modal — Bank & IBAN)
     alt Approved & Wire Transferred
         Admin->>Filament: Click "Mark as Transferred"
         Filament->>DB: UPDATE payout_requests SET status = 'transferred'
@@ -873,15 +882,15 @@ sequenceDiagram
 
 ### Backend (`/backend`)
 
-> **Core:** Laravel 12.70 • PHP 8.3 FPM Debian (`Dockerfile.prod`, OPcache + JIT, `zz-taj-fpm.conf` `pm.max_children = 6`) • MySQL 8.0 (Read/Write Split, 20 Consolidated Migrations)
-> **Admin & Security:** Filament V3 • Laravel Sanctum • Spatie Permission • Shared Nginx Security Headers (`nginx-security-headers.conf`)
-> **Cloud & Private Storage:** Cloudflare R2 Object Storage (`league/flysystem-aws-s3-v3`) & Persistent Named Volume `taj_storage_data` (`storage/app/private/kyc`)
+> **Core:** Laravel 12.70 • PHP 8.3 FPM Debian (`Dockerfile.prod` hardened `node-builder`, OPcache `20,000` files, `realpath_cache 4096K`, `JIT` disabled, `zz-taj-fpm.conf` `pm.max_children = 6`) • MySQL 8.0 (Read/Write Split, 21 Migrations)
+> **Admin & Security:** Filament V3 (Self-Hosted `Cairo Variable WOFF2`, `taj-a11y.js`, Zero-CLS Widgets, Mobile Tables) • Laravel Sanctum • Spatie Permission • Shared Nginx Security Headers (`nginx-security-headers.conf`) + Fast `404` for `/livewire/.*\.map$`
+> **Cloud & Private Storage:** Cloudflare R2 Object Storage (`league/flysystem-aws-s3-v3`, `fetchFileInformation(false)` / `checkFileExistence(false)`) & Persistent Named Volume `taj_storage_data` (`storage/app/private/kyc` with 24h cached sizes)
 > **Real-Time & Media:** Laravel Reverb WebSockets • Agora RTC/RTM Token Generation • Netless Whiteboard REST API
 > **Payments & Ledger:** Moyasar Payment Gateway (SAR) • Integer Halalas Ledger (`config('taj.commission_rate', 0.20)`)
-> **Async Queue & Scheduler:** Laravel Priority Queues (`high,default,low`) on **Redis 7** (`taj_queue_worker`) + Dedicated Task Scheduler (`taj_scheduler` running `php artisan schedule:work`)
+> **Sessions, Async Queue & Scheduler:** Redis 7 Admin Sessions (`SESSION_DRIVER=redis` on `DB 0`) • Laravel Priority Queues (`high,default,low`) on **Redis 7** (`taj_queue_worker`) + Dedicated Task Scheduler (`taj_scheduler` running `php artisan schedule:work`)
 > **AI & Intelligence Engine:** OpenAI API (`gpt-4o-mini` SSE Streaming) • `SupportKnowledgeBase` grounding engine
 > **Monitoring:** Sentry (`sentry/sentry-laravel`)
-> **Quality & Testing:** PHPUnit (`php artisan test`) — **280 tests, 1,035 assertions** across 39 test files + **Laravel Pint** across **214 PHP files**
+> **Quality & Testing:** PHPUnit (`php artisan test`) — **300 tests, 1,194 assertions** across 44 test files + **Laravel Pint** across **221 PHP files**
 
 ### Frontend (`/frontend`)
 
@@ -889,9 +898,9 @@ sequenceDiagram
 > **Architecture & State:** Domain-Driven Design (`src/types`) • Centralized Query Key Factory (`src/lib/queryKeys.ts`) • Token Storage Abstraction (`src/lib/tokenStorage.ts`) • TanStack Query • Axios
 > **Styling, Brand & SEO:** Tailwind CSS 3.4 • Canonical Vector Brand Mark (`BrandLogo.tsx`) • Dynamic `sitemap.ts`, `robots.ts`, `manifest.ts` • SOLID Role-Driven Auth (`RegistrationForm`)
 > **Live Classroom:** `agora-rtc-sdk-ng` (video/audio/screen share) • `agora-rtm-sdk` (cursor & event sync) • `white-web-sdk` (modular whiteboard hooks + React 19 compatibility shim) • Memoized WCAG-accessible `ClassroomControlDock`
-> **AI Support & Real-Time:** Taj AI Support Assistant widget (SSE streaming & safe AST rendering) • Laravel Echo (`useEcho` with lifecycle cleanup)
-> **Monitoring:** `@sentry/nextjs` with `/monitoring` first-party tunnel & Source Maps
-> **Quality & Testing:** TypeScript (`tsc --noEmit`) • ESLint • Jest + React Testing Library — **111 tests across 20 test suites** (100% passing)
+> **AI Support & Real-Time:** On-demand Taj AI Support Assistant (`DeferredSupportChat`, SSE streaming & safe AST rendering) • Lazy-loaded Laravel Echo (`useEcho` with lifecycle cleanup)
+> **Monitoring:** `@sentry/nextjs` with `/monitoring` first-party tunnel, deferred Replay & Source Maps
+> **Quality & Testing:** TypeScript (`tsc --noEmit`) • ESLint • Jest + React Testing Library — **138 tests across 30 test suites** (100% passing)
 
 ---
 
@@ -911,8 +920,8 @@ sequenceDiagram
 | **🛰️ Monitoring**         | Sentry — full-stack with `/monitoring` tunnel & Source Maps      |
 | **🌍 Localization**       | 100% Arabic (RTL-native interface)                               |
 | **🛡️ Security**           | Next.js Edge Middleware + Sanctum + Spatie RBAC + Nginx CSP/HSTS snippet |
-| **🧪 Backend Tests**      | 280 tests · 1,035 assertions (PHPUnit) + Laravel Pint (214 PHP files) |
-| **🧪 Frontend Tests**     | 111 tests · 20 test suites (Jest + React Testing Library)        |
+| **🧪 Backend Tests**      | 300 tests · 1,194 assertions (PHPUnit, 44 files) + Laravel Pint (221 PHP files) |
+| **🧪 Frontend Tests**     | 138 tests · 30 test suites (Jest + React Testing Library)        |
 | **⚙️ CI/CD & Deployment** | GitHub Actions (`deploy-backend.yml` & `ci-frontend.yml`) → DigitalOcean VPS (Docker) & Vercel |
 
 ---
@@ -956,6 +965,8 @@ Edit `backend/.env` and fill in:
 | `MOYASAR_PUBLISHABLE_KEY` / `MOYASAR_SECRET_KEY` / `MOYASAR_WEBHOOK_SECRET` | Moyasar payment gateway credentials and webhook signature verification |
 | `FRONTEND_URL` | Used for CORS and for building Moyasar payment redirect URLs |
 | `QUEUE_CONNECTION` | Set to `redis` for production-grade async job processing |
+| `CACHE_STORE` | Set to `redis` (`DB 1`) for tagged catalog, dashboard, and KYC metadata caching |
+| `SESSION_DRIVER` | Set to `redis` in production (keep `SESSION_CONNECTION` unset/`default` on `DB 0`, isolated from `CACHE_STORE` `DB 1`) |
 | `REDIS_HOST` / `REDIS_PORT` | Redis server connection (defaults work with Docker Compose) |
 | `WHITEBOARD_REGION` | Netless whiteboard region (defaults to `sg` for MENA latency optimization) |
 | `RECAPTCHA_SECRET_KEY` | Google reCAPTCHA v3 secret key used on backend registration verification |
@@ -1056,12 +1067,15 @@ cd backend
 php artisan test
 ```
 
-**Current results:** `280 tests · 1,035 assertions` (across 39 test files) + Laravel Pint (`214` PHP files) — all passing ✅
+**Current results:** `300 tests · 1,194 assertions` (across 44 test files) + Laravel Pint (`221` PHP files) — all passing ✅
 
 The suite covers:
 
 | Test File | Area |
 |---|---|
+| `tests/Feature/Admin/AdminBackendPerformanceHardeningTest.php` | Guarded index migration reversibility, KYC size caching, S3/R2 metadata bypass, SARGable date filter & `php.ini` OPcache/JIT |
+| `tests/Feature/Admin/AdminMobileTableResponsivenessTest.php` | Mobile `visibleFrom('md')` breakpoints across 8 tables & `PayoutRequest` details modal (`bank_name`, `iban`, `admin_notes`) |
+| `tests/Feature/Admin/DashboardWidgetsStabilityTest.php` | Deterministic widget `$sort` order, eager/lazy flags, reserved `$placeholderHeight` & `FinancialOverview` 5-min caching |
 | `tests/Feature/Admin/TeacherKycDocumentTest.php` | Secure signed URL document streaming & authenticated admin KYC preview/download |
 | `tests/Feature/Admin/UserManagementSecurityTest.php` | Admin self-deactivation/deletion lockout prevention, token revocation & panel authorization |
 | `tests/Feature/AdminProfileTest.php` | Dynamic admin avatar resolution, storage URL generation & fallback |
@@ -1072,6 +1086,7 @@ The suite covers:
 | `tests/Feature/BookingAuthorizationTest.php` | Role-based booking ownership, cancellation & completion authorization policies |
 | `tests/Feature/BookingLifecycleTest.php` | Full booking → session → completion → escrow payout flow |
 | `tests/Feature/BookingServiceTest.php` | Race-condition-safe slot reservation |
+| `tests/Feature/BroadcastingAuthTest.php` | Sanctum `/api/broadcasting/auth` channel authorization & participant isolation |
 | `tests/Feature/ClassroomAccessTest.php` | Token generation, classroom join, time window guards, Agora token refresh |
 | `tests/Feature/DiscoveryTest.php` | Teacher search, subject & grade-level filtering with Redis tag caching |
 | `tests/Feature/DomainExceptionsAndEnumsTest.php` | Backed PHP 8.3 financial enums (`WalletTransactionType`, `PayoutStatus`) & typed domain exceptions |
@@ -1082,6 +1097,7 @@ The suite covers:
 | `tests/Feature/PayoutRequestTest.php` | Teacher payout request lifecycle |
 | `tests/Feature/ProfileTest.php` | Teacher KYC profile update, verification reset & document uploads |
 | `tests/Feature/ReviewTest.php` | Mandatory post-session review submission |
+| `tests/Feature/SeoNoIndexHeadersTest.php` | Gateway & admin `noindex`, local `Cairo` font preload, `taj-a11y.js`, Nginx CSP & `/livewire/.*\.map$` fast `404` |
 | `tests/Feature/SessionSummaryApiTest.php` | Session summary viewing, quiz submission & role permission checks |
 | `tests/Feature/SupportChatApiTest.php` | AI Support Chat API validation, guest/authenticated context & rate limits |
 | `tests/Feature/SupportTicketTest.php` | Support ticket creation & messaging |
@@ -1115,13 +1131,16 @@ cd frontend
 npm test -- --watchAll=false
 ```
 
-**Current results:** `111 tests · 20 test suites` — all passing ✅
+**Current results:** `138 tests · 30 test suites` — all passing ✅
 
 The suite covers:
 
 | Test File | Area |
 |---|---|
 | `src/app/classroom/__tests__/ClassroomPage.test.tsx` | Classroom page access control, lobby preview, whiteboard polling & call view |
+| `src/app/faq/__tests__/FAQPage.test.tsx` | FAQ page accordion accessibility, semantic structure & RTL rendering |
+| `src/app/login/__tests__/LoginPage.test.tsx` | Login page validation, autofill attributes, reCAPTCHA & error states |
+| `src/app/register/__tests__/RegisterHubPage.test.tsx` | RSC registration hub cards, links & semantic heading hierarchy |
 | `src/components/auth/__tests__/RegistrationForm.test.tsx` | Unified SOLID registration form, synchronous validation & 422 taken-field login links |
 | `src/components/classroom/__tests__/ClassroomControlDock.test.tsx` | Memoized floating classroom control dock, WCAG `aria-label`/`aria-pressed` states & role controls |
 | `src/components/classroom/__tests__/Whiteboard.test.tsx` | Whiteboard SDK integration, follower mode & connection lifecycle |
@@ -1131,10 +1150,17 @@ The suite covers:
 | `src/components/dashboard/bookings/__tests__/ResponsiveBookingTable.test.tsx` | Responsive booking table across Student, Teacher, and Parent roles |
 | `src/components/dashboard/financial/__tests__/WalletSummary.test.tsx` | Wallet summary component rendering & SAR balance formatting |
 | `src/components/dashboard/wallet/__tests__/WalletSecondaryCards.test.tsx` | Recent transactions & Help Center sidebar cards across role contexts |
+| `src/components/layout/__tests__/DecorativeBackground.test.tsx` | Zero-CLS ambient background layers & `aria-hidden` accessibility compliance |
+| `src/components/layout/__tests__/MobileHeader.test.tsx` | Mobile header drawer toggle, WCAG labels & navigation accessibility |
+| `src/components/layout/__tests__/ProfileDropdown.test.tsx` | User profile menu keyboard/ARIA semantics & sign-out flow |
+| `src/components/layout/__tests__/Sidebar.test.tsx` | Dashboard sidebar role-aware links, active states & ARIA landmarks |
+| `src/components/support/__tests__/DeferredSupportChat.test.tsx` | On-demand lazy loading of AI Support Chat widget to protect initial TBT |
 | `src/components/support/__tests__/TajSupportChatWidget.test.tsx` | AI Support Chat widget, SSE fallback, XSS sanitization & dual escalation cards |
+| `src/context/__tests__/AuthContext.test.tsx` | Auth state hydration, profile refresh & Echo disconnect on logout |
 | `src/hooks/__tests__/useEcho.test.tsx` | Laravel Echo private channel subscription, live callback refs & cleanup lifecycle |
 | `src/hooks/__tests__/useRecaptcha.test.tsx` | Google reCAPTCHA v3 execution hook & timeout fallback |
 | `src/lib/__tests__/axios.test.ts` | Axios Bearer interceptor, 401 session cleanup & public route redirect guards |
+| `src/lib/__tests__/chunkErrorRecovery.test.ts` | Stale Next.js chunk load recovery & bounded reload protection |
 | `src/lib/__tests__/financialUtils.test.ts` | Transaction type normalization, UUID stripping & Arabic description translation |
 | `src/lib/__tests__/formatters.test.ts` | Date, currency, and number formatting helpers |
 | `src/lib/__tests__/queryKeys.test.ts` | Centralized TanStack Query key factory determinism & user isolation |
